@@ -1,0 +1,58 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import AuthShell from '../AuthShell';
+import { getSupabase } from '../../lib/supabase';
+
+const fmt = (d) => new Date(d).toLocaleDateString('pl-PL');
+
+export default function Panel() {
+  const router = useRouter();
+  const [state, setState] = useState({ loading: true });
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const sb = getSupabase();
+      const { data } = await sb.auth.getSession();
+      const user = data.session?.user;
+      if (!user) return router.replace('/logowanie/');
+
+      const [{ data: profile }, { data: access }] = await Promise.all([
+        sb.from('profiles').select('nickname').eq('id', user.id).maybeSingle(),
+        sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(1).maybeSingle(),
+      ]);
+      if (!cancelled) setState({ loading: false, email: user.email, nickname: profile?.nickname, access });
+    })();
+    return () => { cancelled = true; };
+  }, [router]);
+
+  async function logout() {
+    await getSupabase().auth.signOut();
+    router.push('/');
+  }
+
+  if (state.loading) return <AuthShell><p className="hint">Ładuję…</p></AuthShell>;
+
+  const { access } = state;
+  const active = access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date();
+
+  return (
+    <AuthShell>
+      <h1>Cześć, {state.nickname || 'sportowcu'}!</h1>
+      <p className="hint">To jest wczesna wersja panelu. Treningi pojawią się tu w kolejnych etapach.</p>
+      <div className="panel-row"><span>E-mail</span><span>{state.email}</span></div>
+      <div className="panel-row">
+        <span>Dostęp</span>
+        <span>{active ? `aktywny do ${fmt(access.ends_at)}` : 'brak aktywnego dostępu'}</span>
+      </div>
+      {access && (
+        <div className="panel-row"><span>Okres dostępu</span><span>{fmt(access.starts_at)} – {fmt(access.ends_at)}</span></div>
+      )}
+      <div className="auth-links">
+        <button className="btn ghost" onClick={logout} style={{ marginTop: 8 }}>Wyloguj się</button>
+      </div>
+    </AuthShell>
+  );
+}
