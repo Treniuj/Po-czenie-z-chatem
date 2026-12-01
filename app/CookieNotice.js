@@ -34,7 +34,7 @@ export default function CookieNotice() {
           <Link className="cookie-notice-link" href="/polityka-cookies/">Szczegóły</Link>
         </div>
       </aside>}
-      <button type="button" className="cookie-settings" onClick={reopen} aria-label="Otwórz informację o cookies">Cookies</button>
+      {!visible && <button type="button" className="cookie-settings" onClick={reopen} aria-label="Otwórz informację o cookies">Cookies</button>}
     </>
   );
 }
