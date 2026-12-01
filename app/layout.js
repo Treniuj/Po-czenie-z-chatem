@@ -1,4 +1,5 @@
 import './globals.css';
+import CookieNotice from './CookieNotice';
 
 export const metadata = {
   title: 'Tren!uj – internetowa platforma treningowa',
@@ -24,7 +25,7 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>{children}<CookieNotice /></body>
     </html>
   );
 }
