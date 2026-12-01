@@ -103,3 +103,69 @@ footer a{margin-right:16px}
 .panel-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .panel-row:last-of-type{border-bottom:0}
 .panel-row span:first-child{color:var(--muted)}
+
+
+/* ---------- Tren!uj: wykonywanie treningu ---------- */
+.training-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:24px}
+.training-top h1{font-size:clamp(38px,7vw,56px);margin:4px 0 8px}
+.training-eyebrow{display:block;color:var(--pink-dark);font-size:11px;font-weight:800;letter-spacing:1.6px}
+.training-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;margin:18px 0}
+.training-card h2{font-size:32px;margin:7px 0 18px}
+.training-card h3{font-size:24px}
+.training-choice-list{display:grid;gap:10px;margin:18px 0}
+.training-choice{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:12px;padding:16px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);cursor:pointer;font:inherit}
+.training-choice.selected{border-color:var(--pink);background:#fff7fa}
+.training-choice span:first-child{display:grid;gap:3px}
+.training-choice small,.training-reps,.training-rest span{color:var(--muted);font-size:14px}
+.training-radio{width:24px;height:24px;border:2px solid var(--line);border-radius:50%;display:grid;place-items:center;color:#fff;background:#fff;flex:none}
+.training-choice.selected .training-radio{background:var(--pink);border-color:var(--pink)}
+.training-mode{display:flex;align-items:center;gap:12px;margin:18px 0}
+.training-mode label,.training-note label{font-weight:700}
+.training-mode select{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.training-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.8fr);gap:18px;align-items:start}
+.training-main{min-width:0}
+.training-session-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.training-session-head h2{margin-bottom:8px}
+.training-progress{font-size:13px;font-weight:700;white-space:nowrap}
+.training-progress-track{height:8px;background:var(--ph);border-radius:99px;overflow:hidden;margin:12px 0 24px}
+.training-progress-track span{height:100%;display:block;background:var(--pink);border-radius:99px;transition:width .2s}
+.training-exercise{padding-top:8px}
+.training-exercise-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.training-exercise-head h3{font-size:30px;margin:5px 0}
+.training-reps{margin:0 0 16px}
+.training-skip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font:600 13px inherit;cursor:pointer}
+.training-media{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.training-media img{width:calc(50% - 5px);max-height:230px;object-fit:cover;border-radius:12px;background:var(--ph)}
+.training-media a{color:var(--pink-dark);font-weight:700}
+.training-technique{background:#f7f7f8;border-radius:12px;padding:14px;margin:12px 0 18px}
+.training-technique p{margin:6px 0 0;white-space:pre-wrap}
+.training-sets{display:grid;gap:8px;margin:18px 0}
+.training-set-row{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.training-set-row>span:first-child{font-weight:700;min-width:58px}
+.training-set-row button,.training-timer button,.training-exercise-list li>div button{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:20px;cursor:pointer}
+.training-set-row input{width:70px;text-align:center;padding:7px;border:1px solid var(--line);border-radius:8px;font:700 18px inherit}
+.training-rep-label{color:var(--muted);font-size:13px}
+.training-rest{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line)}
+.training-rest>div{display:grid;gap:2px;flex:1}
+.training-rest input{width:70px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.training-timer{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111;color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:18px}
+.training-timer strong{font:800 30px "Barlow Condensed",sans-serif;letter-spacing:1px}
+.training-timer div{display:flex;gap:8px}
+.training-timer button{color:#fff;background:#28282b;border-color:#555;font-size:13px;width:auto;padding:0 12px}
+.training-navigation,.training-footer-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0}
+.training-note{display:grid;gap:8px;margin-top:24px}
+.training-note textarea{width:100%;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+.training-sidebar{position:sticky;top:16px}
+.training-sidebar h3{margin:6px 0}
+.training-exercise-list{padding-left:0;list-style:none;margin:14px 0 0;display:grid;gap:8px}
+.training-exercise-list li{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:9px;border:1px solid var(--line);border-radius:11px}
+.training-exercise-list li.is-current{border-color:var(--pink);background:#fff7fa}
+.training-exercise-list li.is-skipped{opacity:.55}
+.training-exercise-list li>button{flex:1;display:grid;gap:3px;text-align:left;border:0;background:transparent;font:600 14px inherit;cursor:pointer}
+.training-exercise-list small{color:var(--muted);font-size:12px}
+.training-exercise-list li>div{display:flex;gap:4px}
+.training-exercise-list li>div button{width:27px;height:27px;font-size:15px}
+.training-exercise-list button:disabled{opacity:.3;cursor:not-allowed}
+.training-success{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#e8f6ec;color:#14532d;border-radius:14px;padding:14px 16px;margin:14px 0}
+.training-success span{font-size:14px}
+@media(max-width:760px){.training-layout{grid-template-columns:1fr}.training-sidebar{position:static}.training-top{align-items:flex-start}.training-top>.btn{padding:10px 13px}.training-card{padding:18px}.training-exercise-head{flex-direction:column}.training-footer-actions>*{flex:1}.training-set-row{gap:6px}.training-set-row input{width:58px}}
