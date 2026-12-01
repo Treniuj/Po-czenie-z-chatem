@@ -41,8 +41,9 @@ export default function Panel() {
   return (
     <AuthShell>
       <h1>Cześć, {state.nickname || 'sportowcu'}!</h1>
-      <p className="hint">To jest wczesna wersja panelu. Treningi pojawią się tu w kolejnych etapach.</p>
+      <p className="hint">Witaj w Tren!uj. Tutaj sprawdzisz swój dostęp i przejdziesz do treningu.</p>
       <div className="panel-row"><span>E-mail</span><span>{state.email}</span></div>
+      <div className="panel-row"><span>Trening</span><span><a href="/trening/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Otwórz trening →</a></span></div>
       <div className="panel-row">
         <span>Dostęp</span>
         <span>{active ? `aktywny do ${fmt(access.ends_at)}` : 'brak aktywnego dostępu'}</span>
