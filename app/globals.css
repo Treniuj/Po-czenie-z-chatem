@@ -209,3 +209,7 @@ body:has(.floating-buy){padding-bottom:82px}
 .admin-list-row>span{color:var(--muted);font-size:12px}
 .admin-content-form{max-width:680px}
 @media(max-width:760px){.admin-grid{grid-template-columns:1fr}.admin-head{flex-direction:column}.admin-two{grid-template-columns:1fr 1fr}.admin-list-row{flex-wrap:wrap}}
+
+.panel-purchase{margin:20px 0;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff7fa}
+.panel-purchase strong{font-size:18px}
+.panel-purchase p{margin:6px 0 12px;color:var(--muted)}
