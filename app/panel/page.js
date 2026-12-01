@@ -10,6 +10,9 @@ const fmt = (d) => new Date(d).toLocaleDateString('pl-PL');
 export default function Panel() {
   const router = useRouter();
   const [state, setState] = useState({ loading: true });
+  const [admin, setAdmin] = useState(false);
+  const [paymentMessage, setPaymentMessage] = useState('');
+  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || '';
 
   useEffect(() => {
     let cancelled = false;
@@ -19,11 +22,18 @@ export default function Panel() {
       const user = data.session?.user;
       if (!user) return router.replace('/logowanie/');
 
-      const [{ data: profile }, { data: access }] = await Promise.all([
+      const [{ data: profile }, { data: access }, { data: adminRow }] = await Promise.all([
         sb.from('profiles').select('nickname').eq('id', user.id).maybeSingle(),
         sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(1).maybeSingle(),
+        sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle(),
       ]);
-      if (!cancelled) setState({ loading: false, email: user.email, nickname: profile?.nickname, access });
+      if (!cancelled) { setAdmin(!!adminRow); setState({ loading: false, email: user.email, nickname: profile?.nickname, access }); }
+      const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
+      if (!cancelled && syncError) setPaymentMessage('Nie udało się jeszcze automatycznie potwierdzić płatności. Jeśli właśnie kupiłeś dostęp, spróbuj odświeżyć status.');
+      if (!cancelled && !syncError) {
+        const { data: refreshed } = await sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(1).maybeSingle();
+        if (refreshed) setState(current => ({ ...current, access: refreshed }));
+      }
     })();
     return () => { cancelled = true; };
   }, [router]);
@@ -44,6 +54,7 @@ export default function Panel() {
       <p className="hint">Witaj w Tren!uj. Tutaj sprawdzisz swój dostęp i przejdziesz do treningu.</p>
       <div className="panel-row"><span>E-mail</span><span>{state.email}</span></div>
       <div className="panel-row"><span>Trening</span><span><a href="/trening/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Otwórz trening →</a></span></div>
+      {admin && <div className="panel-row"><span>Administracja</span><span><a href="/admin/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Otwórz panel administratora →</a></span></div>}
       <div className="panel-row">
         <span>Dostęp</span>
         <span>{active ? `aktywny do ${fmt(access.ends_at)}` : 'brak aktywnego dostępu'}</span>
@@ -51,6 +62,8 @@ export default function Panel() {
       {access && (
         <div className="panel-row"><span>Okres dostępu</span><span>{fmt(access.starts_at)} – {fmt(access.ends_at)}</span></div>
       )}
+      {!active && <div className="panel-purchase"><strong>Odblokuj pełny dostęp do Tren!uj</strong><p>89 zł za 365 dni. Jednorazowa płatność, bez automatycznego odnawiania.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp</a> : <p className="hint">Płatność online jest w trakcie konfiguracji.</p>}</div>}
+      {paymentMessage && <div className="msg err" role="status">{paymentMessage}</div>}
       <div className="auth-links">
         <button className="btn ghost" onClick={logout} style={{ marginTop: 8 }}>Wyloguj się</button>
       </div>
