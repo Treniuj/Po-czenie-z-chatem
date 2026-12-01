@@ -30,7 +30,7 @@ export default function AdminPage() {
   const [linkBase, setLinkBase] = useState('');
   const [linkRelated, setLinkRelated] = useState('');
   const [linkKind, setLinkKind] = useState('alternative');
-  const [article, setArticle = useState({ kind: 'recovery', title: '', body: '' });
+  const [article, setArticle] = useState({ kind: 'recovery', title: '', body: '' });
   const [users, setUsers] = useState([]);
   const [selectedUser, setSelectedUser] = useState('');
   const [saving, setSaving] = useState(false);
