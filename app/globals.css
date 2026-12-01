@@ -169,3 +169,24 @@ footer a{margin-right:16px}
 .training-success{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#e8f6ec;color:#14532d;border-radius:14px;padding:14px 16px;margin:14px 0}
 .training-success span{font-size:14px}
 @media(max-width:760px){.training-layout{grid-template-columns:1fr}.training-sidebar{position:static}.training-top{align-items:flex-start}.training-top>.btn{padding:10px 13px}.training-card{padding:18px}.training-exercise-head{flex-direction:column}.training-footer-actions>*{flex:1}.training-set-row{gap:6px}.training-set-row input{width:58px}}
+
+
+/* ---------- Stały przycisk zakupu na stronie sprzedażowej ---------- */
+.floating-buy{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:12px max(20px,calc((100vw - 1080px)/2 + 20px)) calc(12px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.96);border-top:1px solid var(--line);
+  box-shadow:0 -8px 28px rgba(0,0,0,.08);backdrop-filter:blur(12px);
+}
+.floating-buy>span{display:grid;line-height:1.25}
+.floating-buy>span strong{font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:800}
+.floating-buy>span small{color:var(--muted);font-size:13px}
+.floating-buy .btn{white-space:nowrap}
+body:has(.floating-buy){padding-bottom:82px}
+@media(max-width:520px){
+  .floating-buy{padding-left:14px;padding-right:14px;gap:10px}
+  .floating-buy>span small{font-size:11px}
+  .floating-buy .btn{padding:12px 17px;font-size:15px}
+  body:has(.floating-buy){padding-bottom:78px}
+}
