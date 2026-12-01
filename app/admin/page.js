@@ -26,7 +26,11 @@ export default function AdminPage() {
   const [exercise, setExercise] = useState(blankExercise);
   const [assignExercise, setAssignExercise] = useState('');
   const [assignSets, setAssignSets] = useState(3);
-  const [article, setArticle] = useState({ kind: 'recovery', title: '', body: '' });
+  const [categoryName, setCategoryName] = useState('');
+  const [linkBase, setLinkBase] = useState('');
+  const [linkRelated, setLinkRelated] = useState('');
+  const [linkKind, setLinkKind] = useState('alternative');
+  const [article, setArticle = useState({ kind: 'recovery', title: '', body: '' });
   const [users, setUsers] = useState([]);
   const [selectedUser, setSelectedUser] = useState('');
   const [saving, setSaving] = useState(false);
@@ -123,6 +127,23 @@ export default function AdminPage() {
     }, 'Dodano ćwiczenie. Jest nieopublikowane do czasu sprawdzenia.');
   }
 
+  async function addCategory(e) {
+    e.preventDefault();
+    await runSave(async () => {
+      const { error: e } = await sb.from('categories').insert({ name: categoryName.trim(), slug: slugify(categoryName) });
+      if (e) throw e;
+      setCategoryName('');
+    }, 'Dodano kategorię.');
+  }
+
+  async function addExerciseLink(e) {
+    e.preventDefault();
+    await runSave(async () => {
+      const { error: e } = await sb.from('exercise_links').insert({ exercise_id: linkBase, related_exercise_id: linkRelated, kind: linkKind });
+      if (e) throw e;
+    }, 'Dodano relację między ćwiczeniami.');
+  }
+
   async function toggleExercise(item) {
     await runSave(async () => {
       const { error: e } = await sb.from('exercises').update({ published: !item.published }).eq('id', item.id);
@@ -205,7 +226,7 @@ export default function AdminPage() {
     </div>}
 
     {tab === 'exercises' && <div className="admin-grid">
-      <section className="training-card"><h2>Dodaj ćwiczenie</h2><form onSubmit={addExercise} className="admin-form">
+      <section className="training-card"><h2>Kategorie ćwiczeń</h2><form onSubmit={addCategory} className="admin-form"><label>Nazwa kategorii<input value={categoryName} onChange={e => setCategoryName(e.target.value)} required/></label><button className="btn" disabled={saving}>Dodaj kategorię</button></form><p className="hint">{categories.map(x => x.name).join(' · ') || 'Brak kategorii'}</p><h2>Dodaj ćwiczenie</h2><form onSubmit={addExercise} className="admin-form">
         <label>Nazwa<input value={exercise.name} onChange={e => setExercise(v => ({...v,name:e.target.value}))} required maxLength={120}/></label>
         <label>Kategoria<select value={exercise.category_id} onChange={e => setExercise(v => ({...v,category_id:e.target.value}))}><option value="">Bez kategorii</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
         <label>Instrukcja techniki<textarea rows="5" value={exercise.technique} onChange={e => setExercise(v => ({...v,technique:e.target.value}))}/></label>
@@ -215,7 +236,14 @@ export default function AdminPage() {
         <label>Film – adres URL<input type="url" value={exercise.video_url} onChange={e => setExercise(v => ({...v,video_url:e.target.value}))}/></label>
         <button className="btn" disabled={saving}>Zapisz ćwiczenie</button>
       </form></section>
-      <section className="training-card"><h2>Biblioteka ćwiczeń ({exercises.length})</h2>{exercises.map(x => <div className="admin-list-row" key={x.id}><span>{x.name}</span><span>{x.published ? 'Opublikowane' : 'Szkic'}</span><button className="btn small ghost" onClick={() => toggleExercise(x)} disabled={saving}>{x.published ? 'Ukryj' : 'Opublikuj'}</button></div>)}</section>
+      <section className="training-card"><h2>Biblioteka ćwiczeń ({exercises.length})</h2>{exercises.map(x => <div className="admin-list-row" key={x.id}><span>{x.name}</span><span>{x.published ? 'Opublikowane' : 'Szkic'}</span><button className="btn small ghost" onClick={() => toggleExercise(x)} disabled={saving}>{x.published ? 'Ukryj' : 'Opublikuj'}</button></div>)}
+        <h2>Progresje, regresje i zamienniki</h2><form onSubmit={addExerciseLink} className="admin-form">
+          <label>Ćwiczenie podstawowe<select value={linkBase} onChange={e => setLinkBase(e.target.value)} required><option value="">Wybierz ćwiczenie</option>{exercises.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label>Powiązane ćwiczenie<select value={linkRelated} onChange={e => setLinkRelated(e.target.value)} required><option value="">Wybierz ćwiczenie</option>{exercises.filter(x => x.id !== linkBase).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label>Rodzaj relacji<select value={linkKind} onChange={e => setLinkKind(e.target.value)}><option value="alternative">Zamiennik</option><option value="easier">Łatwiejsza wersja</option><option value="harder">Trudniejsza wersja</option></select></label>
+          <button className="btn" disabled={saving || !linkBase || !linkRelated}>Zapisz relację</button>
+        </form>
+      </section>
     </div>}
 
     {tab === 'users' && <section className="training-card">
