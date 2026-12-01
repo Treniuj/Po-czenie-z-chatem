@@ -237,3 +237,14 @@ body:has(.floating-buy){padding-bottom:82px}
 .cookie-settings{position:fixed;z-index:900;right:12px;bottom:12px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 13px;font:600 12px Barlow,system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 14px #0002}
 .cookie-notice:not(:has(+ .cookie-settings)){display:none}
 @media(max-width:680px){.cookie-notice{left:10px;right:10px;bottom:10px;display:block;padding:16px}.cookie-notice-actions{margin-top:12px;justify-content:flex-start}.cookie-settings{bottom:8px;right:8px}}
+
+/* Ustawienia konta */
+.settings-section{margin:24px 0;padding:20px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.settings-section h2{font-size:30px;margin:0 0 10px}
+.settings-section .hint{color:var(--muted);font-size:14px}
+.settings-danger{border-color:#e9a1b7;background:#fffafb}
+.settings-danger p{font-size:14px;color:#49434a}
+.btn.danger{background:#b4234d;color:#fff}
+.btn.danger:hover{background:#8e1739}
+.msg.ok{padding:12px 14px;border:1px solid #8bc7a2;background:#effaf2;color:#176b35;border-radius:10px;margin:12px 0}
+.settings-section input[type=password],.settings-section input[type=text]{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
