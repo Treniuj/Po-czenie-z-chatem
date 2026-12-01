@@ -1,0 +1,207 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import AuthShell from '../AuthShell';
+import { getSupabase } from '../../lib/supabase';
+
+const blankExercise = { name: '', category_id: '', technique: '', rest_seconds: 60, reps_min: 8, reps_max: 12, photo1_url: '', photo2_url: '', video_url: '' };
+
+export default function AdminPage() {
+  const router = useRouter();
+  const sb = useMemo(() => getSupabase(), []);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  const [tab, setTab] = useState('plans');
+  const [plans, setPlans] = useState([]);
+  const [exercises, setExercises] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [units, setUnits] = useState([]);
+  const [selectedPlan, setSelectedPlan] = useState('');
+  const [selectedUnit, setSelectedUnit] = useState('');
+  const [planName, setPlanName] = useState('');
+  const [planDescription, setPlanDescription] = useState('');
+  const [unitName, setUnitName] = useState('');
+  const [exercise, setExercise] = useState(blankExercise);
+  const [assignExercise, setAssignExercise] = useState('');
+  const [assignSets, setAssignSets] = useState(3);
+  const [article, setArticle] = useState({ kind: 'recovery', title: '', body: '' });
+  const [saving, setSaving] = useState(false);
+
+  async function load() {
+    setError('');
+    const [{ data: p, error: pe }, { data: ex, error: ee }, { data: cat, error: ce }] = await Promise.all([
+      sb.from('plans').select('*').order('sort_order'),
+      sb.from('exercises').select('*').order('name'),
+      sb.from('categories').select('*').order('name'),
+    ]);
+    if (pe || ee || ce) throw pe || ee || ce;
+    setPlans(p || []);
+    setExercises(ex || []);
+    setCategories(cat || []);
+    if (!selectedPlan && p?.length) setSelectedPlan(p[0].id);
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session?.user) return router.replace('/logowanie/');
+        const { data: admin, error: adminError } = await sb.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
+        if (adminError) throw adminError;
+        if (!admin) return router.replace('/panel/');
+        await load();
+        if (!cancelled) setLoading(false);
+      } catch (e) {
+        if (!cancelled) { setError(e.message || 'Nie udało się otworzyć panelu administratora.'); setLoading(false); }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [sb, router]);
+
+  useEffect(() => {
+    if (!selectedPlan) { setUnits([]); setSelectedUnit(''); return; }
+    let cancelled = false;
+    sb.from('plan_workouts').select('*').eq('plan_id', selectedPlan).order('position').then(({ data, error: e }) => {
+      if (cancelled) return;
+      if (e) setError(e.message);
+      else { setUnits(data || []); setSelectedUnit(data?.[0]?.id || ''); }
+    });
+    return () => { cancelled = true; };
+  }, [sb, selectedPlan]);
+
+  function slugify(value) {
+    return value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cwiczenie';
+  }
+
+  async function runSave(fn, success) {
+    setSaving(true); setError(''); setMessage('');
+    try { await fn(); await load(); setMessage(success); }
+    catch (e) { setError(e.message || 'Nie udało się zapisać zmian.'); }
+    finally { setSaving(false); }
+  }
+
+  async function addPlan(e) {
+    e.preventDefault();
+    await runSave(async () => {
+      const { error: e } = await sb.from('plans').insert({ name: planName.trim(), description: planDescription.trim(), published: false, sort_order: plans.length });
+      if (e) throw e;
+      setPlanName(''); setPlanDescription('');
+    }, 'Dodano plan treningowy.');
+  }
+
+  async function togglePlan(plan) {
+    await runSave(async () => {
+      const { error: e } = await sb.from('plans').update({ published: !plan.published }).eq('id', plan.id);
+      if (e) throw e;
+    }, 'Zmieniono status publikacji planu.');
+  }
+
+  async function addUnit(e) {
+    e.preventDefault();
+    if (!selectedPlan) return;
+    await runSave(async () => {
+      const { error: e } = await sb.from('plan_workouts').insert({ plan_id: selectedPlan, name: unitName.trim(), position: units.length, approx_minutes: 45 });
+      if (e) throw e;
+      setUnitName('');
+    }, 'Dodano jednostkę treningową.');
+  }
+
+  async function addExercise(e) {
+    e.preventDefault();
+    await runSave(async () => {
+      const payload = { ...exercise, name: exercise.name.trim(), slug: slugify(exercise.name), rest_seconds: Number(exercise.rest_seconds), reps_min: Number(exercise.reps_min), reps_max: Number(exercise.reps_max), category_id: exercise.category_id || null, published: false };
+      const { error: e } = await sb.from('exercises').insert(payload);
+      if (e) throw e;
+      setExercise(blankExercise);
+    }, 'Dodano ćwiczenie. Jest nieopublikowane do czasu sprawdzenia.');
+  }
+
+  async function toggleExercise(item) {
+    await runSave(async () => {
+      const { error: e } = await sb.from('exercises').update({ published: !item.published }).eq('id', item.id);
+      if (e) throw e;
+    }, 'Zmieniono status publikacji ćwiczenia.');
+  }
+
+  async function assign(e) {
+    e.preventDefault();
+    if (!selectedUnit || !assignExercise) return;
+    await runSave(async () => {
+      const { data: existing, error: readError } = await sb.from('plan_workout_exercises').select('position').eq('plan_workout_id', selectedUnit).order('position', { ascending: false }).limit(1);
+      if (readError) throw readError;
+      const { error: e } = await sb.from('plan_workout_exercises').insert({ plan_workout_id: selectedUnit, exercise_id: assignExercise, position: (existing?.[0]?.position ?? -1) + 1, sets: Number(assignSets) });
+      if (e) throw e;
+    }, 'Dodano ćwiczenie do jednostki treningowej.');
+  }
+
+  async function addArticle(e) {
+    e.preventDefault();
+    await runSave(async () => {
+      const { error: e } = await sb.from('content_items').insert({ ...article, title: article.title.trim(), body: article.body.trim(), published: false });
+      if (e) throw e;
+      setArticle({ kind: 'recovery', title: '', body: '' });
+    }, 'Dodano materiał. Jest nieopublikowany.');
+  }
+
+  if (loading) return <AuthShell><p className="hint">Sprawdzam uprawnienia…</p></AuthShell>;
+
+  return <AuthShell>
+    <div className="admin-head"><div><p className="training-eyebrow">TREN!UJ / ADMIN</p><h1>Panel administratora</h1><p className="hint">Zarządzaj planami, ćwiczeniami i materiałami.</p></div><button className="btn ghost small" onClick={() => router.push('/panel/')}>Wróć do panelu</button></div>
+    {error && <div className="msg err" role="alert">{error}</div>}
+    {message && <div className="msg ok" role="status">{message}</div>}
+    <nav className="admin-tabs">
+      <button className={tab === 'plans' ? 'active' : ''} onClick={() => setTab('plans')}>Plany i treningi</button>
+      <button className={tab === 'exercises' ? 'active' : ''} onClick={() => setTab('exercises')}>Ćwiczenia</button>
+      <button className={tab === 'content' ? 'active' : ''} onClick={() => setTab('content')}>Jedzenie i regeneracja</button>
+    </nav>
+
+    {tab === 'plans' && <div className="admin-grid">
+      <section className="training-card">
+        <h2>Dodaj plan</h2>
+        <form onSubmit={addPlan} className="admin-form">
+          <label>Nazwa planu<input value={planName} onChange={e => setPlanName(e.target.value)} required maxLength={100}/></label>
+          <label>Opis<textarea value={planDescription} onChange={e => setPlanDescription(e.target.value)} rows="3"/></label>
+          <button className="btn" disabled={saving}>Dodaj plan</button>
+        </form>
+        <h3>Istniejące plany</h3>
+        {plans.map(p => <div className="admin-list-row" key={p.id}><button onClick={() => setSelectedPlan(p.id)} className={selectedPlan === p.id ? 'chosen' : ''}>{p.name}</button><span>{p.published ? 'Opublikowany' : 'Szkic'}</span><button className="btn small ghost" onClick={() => togglePlan(p)} disabled={saving}>{p.published ? 'Ukryj' : 'Opublikuj'}</button></div>)}
+      </section>
+      <section className="training-card">
+        <h2>Jednostki i ćwiczenia</h2>
+        <label>Wybrany plan<select value={selectedPlan} onChange={e => setSelectedPlan(e.target.value)}><option value="">Wybierz plan</option>{plans.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+        <form onSubmit={addUnit} className="admin-form"><label>Nazwa jednostki<input value={unitName} onChange={e => setUnitName(e.target.value)} required placeholder="np. Trening A"/></label><button className="btn" disabled={saving || !selectedPlan}>Dodaj jednostkę</button></form>
+        <label>Jednostka<select value={selectedUnit} onChange={e => setSelectedUnit(e.target.value)}><option value="">Wybierz jednostkę</option>{units.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
+        <form onSubmit={assign} className="admin-form">
+          <label>Ćwiczenie<select value={assignExercise} onChange={e => setAssignExercise(e.target.value)} required><option value="">Wybierz ćwiczenie</option>{exercises.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label>Liczba serii<input type="number" min="1" max="10" value={assignSets} onChange={e => setAssignSets(e.target.value)}/></label>
+          <button className="btn" disabled={saving || !selectedUnit}>Dodaj do jednostki</button>
+        </form>
+        <p className="hint">Publikuj plan dopiero po sprawdzeniu wszystkich jednostek i przypisanych ćwiczeń.</p>
+      </section>
+    </div>}
+
+    {tab === 'exercises' && <div className="admin-grid">
+      <section className="training-card"><h2>Dodaj ćwiczenie</h2><form onSubmit={addExercise} className="admin-form">
+        <label>Nazwa<input value={exercise.name} onChange={e => setExercise(v => ({...v,name:e.target.value}))} required maxLength={120}/></label>
+        <label>Kategoria<select value={exercise.category_id} onChange={e => setExercise(v => ({...v,category_id:e.target.value}))}><option value="">Bez kategorii</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label>Instrukcja techniki<textarea rows="5" value={exercise.technique} onChange={e => setExercise(v => ({...v,technique:e.target.value}))}/></label>
+        <div className="admin-two"><label>Przerwa (sek.)<input type="number" min="0" max="900" value={exercise.rest_seconds} onChange={e => setExercise(v => ({...v,rest_seconds:e.target.value}))}/></label><label>Powtórzenia od<input type="number" min="1" max="100" value={exercise.reps_min} onChange={e => setExercise(v => ({...v,reps_min:e.target.value}))}/></label><label>do<input type="number" min="1" max="100" value={exercise.reps_max} onChange={e => setExercise(v => ({...v,reps_max:e.target.value}))}/></label></div>
+        <label>Zdjęcie 1 – adres URL<input type="url" value={exercise.photo1_url} onChange={e => setExercise(v => ({...v,photo1_url:e.target.value}))}/></label>
+        <label>Zdjęcie 2 – adres URL<input type="url" value={exercise.photo2_url} onChange={e => setExercise(v => ({...v,photo2_url:e.target.value}))}/></label>
+        <label>Film – adres URL<input type="url" value={exercise.video_url} onChange={e => setExercise(v => ({...v,video_url:e.target.value}))}/></label>
+        <button className="btn" disabled={saving}>Zapisz ćwiczenie</button>
+      </form></section>
+      <section className="training-card"><h2>Biblioteka ćwiczeń ({exercises.length})</h2>{exercises.map(x => <div className="admin-list-row" key={x.id}><span>{x.name}</span><span>{x.published ? 'Opublikowane' : 'Szkic'}</span><button className="btn small ghost" onClick={() => toggleExercise(x)} disabled={saving}>{x.published ? 'Ukryj' : 'Opublikuj'}</button></div>)}</section>
+    </div>}
+
+    {tab === 'content' && <section className="training-card"><h2>Dodaj materiał</h2><form onSubmit={addArticle} className="admin-form admin-content-form">
+      <label>Rodzaj<select value={article.kind} onChange={e => setArticle(v => ({...v,kind:e.target.value}))}><option value="recovery">Regeneracja</option><option value="recipe">Jedzenie</option></select></label>
+      <label>Tytuł<input value={article.title} onChange={e => setArticle(v => ({...v,title:e.target.value}))} required/></label>
+      <label>Treść<textarea rows="8" value={article.body} onChange={e => setArticle(v => ({...v,body:e.target.value}))} required/></label>
+      <button className="btn" disabled={saving}>Dodaj materiał</button>
+    </form></section>}
+  </AuthShell>;
+}
