@@ -27,6 +27,8 @@ export default function AdminPage() {
   const [assignExercise, setAssignExercise] = useState('');
   const [assignSets, setAssignSets] = useState(3);
   const [article, setArticle] = useState({ kind: 'recovery', title: '', body: '' });
+  const [users, setUsers] = useState([]);
+  const [selectedUser, setSelectedUser] = useState('');
   const [saving, setSaving] = useState(false);
 
   async function load() {
@@ -53,7 +55,9 @@ export default function AdminPage() {
         if (adminError) throw adminError;
         if (!admin) return router.replace('/panel/');
         await load();
-        if (!cancelled) setLoading(false);
+        const { data: userData, error: userError } = await sb.functions.invoke('admin-management', { body: { action: 'list_users' } });
+        if (userError) throw userError;
+        if (!cancelled) { setUsers(userData?.users || []); setSelectedUser(userData?.users?.[0]?.id || ''); setLoading(false); }
       } catch (e) {
         if (!cancelled) { setError(e.message || 'Nie udało się otworzyć panelu administratora.'); setLoading(false); }
       }
@@ -137,6 +141,22 @@ export default function AdminPage() {
     }, 'Dodano ćwiczenie do jednostki treningowej.');
   }
 
+  async function refreshUsers() {
+    const { data, error: e } = await sb.functions.invoke('admin-management', { body: { action: 'list_users' } });
+    if (e) throw e;
+    setUsers(data?.users || []);
+  }
+
+  async function grantAccess() {
+    if (!selectedUser || saving) return;
+    setSaving(true); setError(''); setMessage('');
+    const { data, error: e } = await sb.functions.invoke('admin-management', { body: { action: 'grant_access', user_id: selectedUser } });
+    setSaving(false);
+    if (e || !data?.success) { setError(e?.message || 'Nie udało się nadać dostępu.'); return; }
+    await refreshUsers();
+    setMessage('Nadano 365 dni dostępu. Ważność do ' + new Date(data.ends_at).toLocaleDateString('pl-PL') + '.');
+  }
+
   async function addArticle(e) {
     e.preventDefault();
     await runSave(async () => {
@@ -156,6 +176,7 @@ export default function AdminPage() {
       <button className={tab === 'plans' ? 'active' : ''} onClick={() => setTab('plans')}>Plany i treningi</button>
       <button className={tab === 'exercises' ? 'active' : ''} onClick={() => setTab('exercises')}>Ćwiczenia</button>
       <button className={tab === 'content' ? 'active' : ''} onClick={() => setTab('content')}>Jedzenie i regeneracja</button>
+      <button className={tab === 'users' ? 'active' : ''} onClick={() => setTab('users')}>Użytkownicy i dostępy</button>
     </nav>
 
     {tab === 'plans' && <div className="admin-grid">
@@ -196,6 +217,12 @@ export default function AdminPage() {
       </form></section>
       <section className="training-card"><h2>Biblioteka ćwiczeń ({exercises.length})</h2>{exercises.map(x => <div className="admin-list-row" key={x.id}><span>{x.name}</span><span>{x.published ? 'Opublikowane' : 'Szkic'}</span><button className="btn small ghost" onClick={() => toggleExercise(x)} disabled={saving}>{x.published ? 'Ukryj' : 'Opublikuj'}</button></div>)}</section>
     </div>}
+
+    {tab === 'users' && <section className="training-card">
+      <div className="admin-users-head"><div><h2>Użytkownicy ({users.length})</h2><p className="hint">Lista kont, okresy dostępu i zapisane zakupy.</p></div><button className="btn small ghost" onClick={() => runSave(refreshUsers, 'Odświeżono listę użytkowników.')} disabled={saving}>Odśwież</button></div>
+      <div className="admin-form"><label>Wybierz użytkownika<select value={selectedUser} onChange={e => setSelectedUser(e.target.value)}><option value="">Wybierz konto</option>{users.map(u => <option key={u.id} value={u.id}>{u.nickname || u.email} — {u.email}</option>)}</select></label><button className="btn" onClick={grantAccess} disabled={saving || !selectedUser}>Nadaj 365 dni dostępu</button></div>
+      <div className="admin-users-list">{users.map(u => <article key={u.id} className="admin-user-card"><strong>{u.nickname || 'Bez pseudonimu'}</strong><span>{u.email}</span><small>Konto od: {new Date(u.created_at).toLocaleDateString('pl-PL')}</small><div>{u.access.length ? u.access.map((a,i) => <p key={i}>Dostęp: {new Date(a.starts_at).toLocaleDateString('pl-PL')} – {new Date(a.ends_at).toLocaleDateString('pl-PL')} ({a.source || 'manual'})</p>) : <p>Brak okresu dostępu</p>}</div><small>Zakupy: {u.purchases.length ? u.purchases.map((x,i) => <span key={i}>{x.amount_pln} zł · {x.status} </span>) : 'brak zapisanych zakupów'}</small></article>)}</div>
+    </section>}
 
     {tab === 'content' && <section className="training-card"><h2>Dodaj materiał</h2><form onSubmit={addArticle} className="admin-form admin-content-form">
       <label>Rodzaj<select value={article.kind} onChange={e => setArticle(v => ({...v,kind:e.target.value}))}><option value="recovery">Regeneracja</option><option value="recipe">Jedzenie</option></select></label>
