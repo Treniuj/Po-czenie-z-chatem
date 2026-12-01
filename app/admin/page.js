@@ -73,7 +73,7 @@ export default function AdminPage() {
   }, [sb, selectedPlan]);
 
   function slugify(value) {
-    return value.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cwiczenie';
+    return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cwiczenie';
   }
 
   async function runSave(fn, success) {
