@@ -209,12 +209,13 @@ export default function TreningPage() {
         updated_at: new Date().toISOString(),
       }).eq('id', activeWorkout.id);
       if (error) throw error;
+      const finishedSetCount = Object.values(sets).filter((value) => Number(value) > 0).length;
       setActiveWorkout(null);
       setExercises([]);
       setSets({});
       setSkipped([]);
       setOrder([]);
-      setState((s) => ({ ...s, completed: true, duration }));
+      setState((s) => ({ ...s, completed: true, duration, finishedSetCount }));
     } catch (error) {
       setState((s) => ({ ...s, error: error.message || 'Nie udało się zakończyć treningu.' }));
     } finally {
@@ -255,7 +256,7 @@ export default function TreningPage() {
       {state.completed && (
         <div className="training-success">
           <strong>Trening zakończony!</strong>
-          <span>Czas: {fmtTime(state.duration)} · zapisano {completedSets} serii.</span>
+          <span>Czas: {fmtTime(state.duration)} · zapisano {state.finishedSetCount || 0} serii.</span>
           <button className="btn small" onClick={() => setState((s) => ({ ...s, completed: false }))}>OK</button>
         </div>
       )}
