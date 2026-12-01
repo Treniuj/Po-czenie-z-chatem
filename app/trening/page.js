@@ -227,10 +227,7 @@ export default function TreningPage() {
     if (!activeWorkout || busy) return;
     if (!window.confirm('Przerwać trening? Zapisane serie pozostaną w historii, a trening będzie można wznowić.')) return;
     await saveSession();
-    setActiveWorkout(null);
-    setExercises([]);
-    setSets({});
-    setState((s) => ({ ...s, paused: true }));
+    router.push('/panel/');
   }
 
   const orderedExercises = order.map((id) => exercises.find((item) => item.id === id)).filter(Boolean);
