@@ -55,7 +55,8 @@ export default function Panel() {
       <h1>Cześć, {state.nickname || 'sportowcu'}!</h1>
       <p className="hint">Witaj w Tren!uj. Tutaj sprawdzisz swój dostęp i przejdziesz do treningu.</p>
       <div className="panel-row"><span>E-mail</span><span>{state.email}</span></div>
-      <div className="panel-row"><span>Trening</span><span><a href="/trening/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Otwórz trening →</a></span></div>\n      <div className="panel-row"><span>Ustawienia</span><span><a href="/ustawienia/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Konto i powiadomienia →</a></span></div>
+      <div className="panel-row"><span>Trening</span><span><a href="/trening/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Otwórz trening →</a></span></div>
+      <div className="panel-row"><span>Ustawienia</span><span><a href="/ustawienia/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Konto i powiadomienia →</a></span></div>
       {admin && <div className="panel-row"><span>Administracja</span><span><a href="/admin/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Otwórz panel administratora →</a></span></div>}
       <div className="panel-row">
         <span>Dostęp</span>
