@@ -28,11 +28,13 @@ export default function Panel() {
         sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle(),
       ]);
       if (!cancelled) { setAdmin(!!adminRow); setState({ loading: false, email: user.email, nickname: profile?.nickname, access }); }
-      const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
-      if (!cancelled && syncError) setPaymentMessage('Nie udało się jeszcze automatycznie potwierdzić płatności. Jeśli właśnie kupiłeś dostęp, spróbuj odświeżyć status.');
-      if (!cancelled && !syncError) {
-        const { data: refreshed } = await sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(1).maybeSingle();
-        if (refreshed) setState(current => ({ ...current, access: refreshed }));
+      if (!adminRow) {
+        const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
+        if (!cancelled && syncError) setPaymentMessage('Automatyczne potwierdzanie płatności wymaga jeszcze konfiguracji Ecomfly.');
+        if (!cancelled && !syncError) {
+          const { data: refreshed } = await sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(1).maybeSingle();
+          if (refreshed) setState(current => ({ ...current, access: refreshed }));
+        }
       }
     })();
     return () => { cancelled = true; };
