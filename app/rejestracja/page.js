@@ -83,7 +83,7 @@ export default function Rejestracja() {
         </label>
         <label className="check">
           <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
-          <span>Akceptuję <Link href="/regulamin/" target="_blank">regulamin</Link> i <Link href="/polityka-prywatnosci/" target="_blank">politykę prywatności</Link>.</span>
+          <span>Akceptuję <Link href="/regulamin/" target="_blank">regulamin</Link> i potwierdzam zapoznanie się z <Link href="/polityka-prywatnosci/" target="_blank">polityką prywatności</Link>.</span>
         </label>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Zakładam konto…' : 'Załóż konto'}</button>
       </form>
