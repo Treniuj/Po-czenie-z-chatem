@@ -11,7 +11,7 @@ export default function TechnikaPage() {
   const [items,setItems]=useState([]); const [categories,setCategories]=useState([]);
   const [query,setQuery]=useState(''); const [category,setCategory]=useState('all');
   const [loading,setLoading]=useState(true); const [error,setError]=useState(''); const [locked,setLocked]=useState(false);
-  const checkoutUrl=process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL||'';
+  const checkoutUrl=process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL||'https://ecomfly.shop/c/h7ktucjt';
   useEffect(()=>{(async()=>{
     const {data:{session}}=await sb.auth.getSession(); if(!session?.user)return router.replace('/logowanie/');
     const {data:adminRow,error:adminError}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
