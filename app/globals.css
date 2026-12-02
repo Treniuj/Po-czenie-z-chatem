@@ -248,3 +248,8 @@ body:has(.floating-buy){padding-bottom:82px}
 .btn.danger:hover{background:#8e1739}
 .msg.ok{padding:12px 14px;border:1px solid #8bc7a2;background:#effaf2;color:#176b35;border-radius:10px;margin:12px 0}
 .settings-section input[type=password],.settings-section input[type=text]{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+
+.hero-feature{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px;display:grid;gap:6px;box-shadow:0 18px 50px rgba(0,0,0,.06)}
+.hero-feature strong{font:800 clamp(24px,4vw,34px)/1.1 "Barlow Condensed",sans-serif;margin-top:8px}
+.hero-feature strong:first-child{margin-top:0}
+.hero-feature span{color:var(--muted);font-size:16px}
