@@ -66,7 +66,7 @@ export default function UstawieniaKonta() {
 
   return (
     <AuthShell>
-      <h1>Ustawienia konta</h1>
+      <div className="training-top"><h1>Ustawienia konta</h1><a className="btn ghost small" href="/panel/">Wróć do panelu →</a></div>
       <p className="hint">Zarządzaj powiadomieniami i swoimi danymi.</p>
       <div className="panel-row"><span>Adres e-mail</span><strong>{user?.email}</strong></div>
       <form onSubmit={savePrefs} className="settings-section">
@@ -100,7 +100,6 @@ export default function UstawieniaKonta() {
           <button className="btn danger" disabled={deleting}>{deleting ? 'Usuwam konto…' : 'Usuń moje konto i dane'}</button>
         </form>
       </div>
-      <div className="auth-links"><a href="/panel/">Wróć do panelu</a></div>
     </AuthShell>
   );
 }
