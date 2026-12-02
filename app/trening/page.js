@@ -36,6 +36,8 @@ export default function TreningPage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
 
+  const sb = useMemo(() => getSupabase(), []);
+
   useEffect(() => {
     if (!selectedWorkoutId || activeWorkout) { setPreviewExercises([]); return; }
     let cancelled = false;
@@ -46,8 +48,6 @@ export default function TreningPage() {
     })();
     return () => { cancelled = true; };
   }, [sb, selectedWorkoutId, activeWorkout]);
-
-  const sb = useMemo(() => getSupabase(), []);
 
   const loadExercises = useCallback(async (workout, existing) => {
     const { data: rows, error } = await sb
@@ -360,12 +360,13 @@ export default function TreningPage() {
   return (
     <AuthShell>
       <div className="training-top">
+        {activeWorkout && <Link className="btn ghost small" href="/panel/">← Wróć do panelu</Link>}
         <div>
           <p className="training-eyebrow">TREN!UJ / TRENING</p>
           <h1>Twój trening</h1>
           <p className="hint">Cześć, {state.nickname}. Zapisujemy Twoje serie i czasy na bieżąco.</p>
         </div>
-        <Link className="btn ghost small" href="/panel/">Panel główny</Link>
+        {!activeWorkout && <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>}
       </div>
 
       {state.error && <div className="msg err" role="alert">{state.error}</div>}
