@@ -400,9 +400,10 @@ export default function TreningPage() {
   }
 
   async function saveSet(exercise, setNumber, rawValue) {
-    const value = Math.max(0, Math.min(1000, Number(rawValue) || 0));
     const key = exercise.id + ':' + setNumber;
-    setSets((current) => ({ ...current, [key]: value }));
+    if (rawValue === '') { setSets(current => ({ ...current, [key]: '' })); return; }
+    const value = Math.max(0, Math.min(1000, Number(rawValue) || 0));
+    setSets((current) => ({ ...current, [key]: String(value) }));
     if (!activeWorkout) return;
     const actualExerciseId = exercise.exercise.id;
     const { error } = await sb.from('workout_sets').upsert({
@@ -529,13 +530,7 @@ export default function TreningPage() {
                 ))}
               </div>
               {selectedWorkoutId && <div className="training-preview"><div className="training-preview-heading"><div><span className="training-eyebrow">PODGLĄD JEDNOSTKI</span><h3>{planWorkouts.find(x=>x.id===selectedWorkoutId)?.name}</h3></div><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span></div>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong><small>{row.sets} serie · {row.exercise?.reps_min ?? 10}–{row.exercise?.reps_max ?? 10} {row.exercise?.target_unit === 'seconds' ? 'sek.' : 'powt.'} · odpoczynek {fmtTime(row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60)}{(row.rest_max_seconds ?? row.rest_min_seconds) !== (row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60) ? '–' + fmtTime(row.rest_max_seconds) : ''}</small></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</div>}
-              <div className="training-mode">
-                <label htmlFor="mode">Tryb treningu</label>
-                <select id="mode" value={mode} onChange={(e) => setMode(e.target.value)}>
-                  <option value="standard">Standardowy</option>
-                  <option value="circuit">Obwodowy</option>
-                </select>
-              </div>
+              <p className="hint">Tryb treningu: standardowy</p>
               <button className="btn" disabled={!selectedWorkoutId || busy} onClick={startWorkout}>{busy ? 'Uruchamiam…' : 'Rozpocznij trening'}</button>
             </>
           ) : (
