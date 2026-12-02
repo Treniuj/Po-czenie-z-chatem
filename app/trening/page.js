@@ -199,12 +199,15 @@ export default function TreningPage() {
     const announceBackground = () => {
       if (document.visibilityState === 'hidden') {
         const title = planWorkouts.find(item => item.id === activeWorkout.plan_workout_id)?.name || 'Trening';
-        try { new Notification('Tren!uj · trening trwa', { body: `${title} · ${completedExercises}/${exercises.length} ćwiczeń · ${completedSets}/${exercises.reduce((sum, item) => sum + item.sets, 0)} serii`, tag: 'treniuj-workout-status' }); } catch {}
+        const doneExercises = exercises.filter(item => Array.from({ length: item.sets }, (_, i) => Number(sets[item.id + ':' + (i + 1)] || 0) > 0).every(Boolean) && item.sets > 0).length;
+        const doneSets = Object.values(sets).filter(value => Number(value) > 0).length;
+        const allSets = exercises.reduce((sum, item) => sum + item.sets, 0);
+        try { new Notification('Tren!uj · trening trwa', { body: `${title} · ${doneExercises}/${exercises.length} ćwiczeń · ${doneSets}/${allSets} serii`, tag: 'treniuj-workout-status' }); } catch {}
       }
     };
     document.addEventListener('visibilitychange', announceBackground);
     return () => document.removeEventListener('visibilitychange', announceBackground);
-  }, [activeWorkout, notificationPermission, planWorkouts, completedExercises, exercises, completedSets]);
+  }, [activeWorkout, notificationPermission, planWorkouts, exercises, sets]);
 
   useEffect(() => {
     const nodes = document.querySelectorAll('.training-card,.training-choice,.training-success,.training-top');
