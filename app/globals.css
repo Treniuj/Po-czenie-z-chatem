@@ -334,3 +334,124 @@ body:has(.floating-buy){padding-bottom:82px}
 @keyframes calendar-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.calendar-layout{grid-template-columns:1fr}.calendar-head{align-items:flex-start}.calendar-card{padding:17px}.calendar-days{gap:5px}.calendar-day{border-radius:11px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.calendar-card{animation:none}}
+
+
+/* ---------- Tren!uj UI refresh: clean iOS-inspired visual system ---------- */
+:root{
+ --bg:#f5f5f7;
+ --surface:#ffffff;
+ --ink:#17171b;
+ --muted:#777780;
+ --line:#e7e7ec;
+ --pink:#ff3b8d;
+ --pink-dark:#d91e70;
+ --ph:#f0f0f4;
+ --accent-soft:#fff0f6;
+ --shadow-soft:0 10px 32px rgba(25,20,30,.055);
+ --shadow-card:0 16px 42px rgba(25,20,30,.075);
+}
+body{background:linear-gradient(180deg,#fafafd 0%,var(--bg) 42%,#f4f4f7 100%);color:var(--ink);letter-spacing:-.12px}
+::selection{background:#ffd5e7;color:#4a102b}
+a{transition:color .2s ease,opacity .2s ease}
+a:hover{color:var(--pink-dark)}
+button,.btn,[role=button]{-webkit-tap-highlight-color:transparent}
+button:not(:disabled){transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,background .2s ease,border-color .2s ease,color .2s ease}
+button:active:not(:disabled),.btn:active{transform:scale(.975)}
+button:disabled,.btn[aria-disabled=true]{opacity:.48;cursor:not-allowed;filter:saturate(.6)}
+.btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;
+ min-height:48px;padding:14px 23px;border-radius:14px;
+ background:linear-gradient(135deg,#ff4b98 0%,#f52b83 100%);
+ color:#fff;font-size:15px;font-weight:800;letter-spacing:-.2px;
+ box-shadow:0 7px 18px rgba(245,43,131,.2);
+ transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,filter .2s;
+}
+.btn:hover{background:linear-gradient(135deg,#ff63a5,#df176f);color:#fff;box-shadow:0 10px 24px rgba(245,43,131,.28);transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98);box-shadow:0 3px 9px rgba(245,43,131,.18)}
+.btn.small{min-height:40px;padding:10px 16px;border-radius:12px;font-size:13px}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid #dedee5;box-shadow:0 2px 6px rgba(20,20,30,.035)}
+.btn.ghost:hover{background:#f7f7fa;border-color:#c9c9d2;color:var(--ink);box-shadow:0 5px 14px rgba(20,20,30,.07)}
+header{background:rgba(255,255,255,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(225,225,232,.8);box-shadow:0 3px 16px rgba(20,20,30,.025)}
+.auth-wrap{max-width:500px;padding-top:34px}
+.auth-card,.training-card,.settings-section,.legal-wrap{
+ border:1px solid rgba(225,225,233,.9);border-radius:24px;
+ box-shadow:var(--shadow-soft);background:rgba(255,255,255,.94);
+}
+.auth-card{padding:clamp(22px,5vw,34px)}
+.auth-card h1{letter-spacing:-1.5px}
+.auth-card .hint{line-height:1.55}
+.field input[type=text],.field input[type=email],.field input[type=password],
+.settings-section input[type=password],.settings-section input[type=text],
+.admin-form input,.admin-form textarea,.admin-form select,.training-card>label select,
+.training-note textarea{
+ border:1px solid #dedee6;border-radius:13px;background:#fbfbfd;
+ transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.field input:focus,.settings-section input:focus,.admin-form input:focus,.admin-form textarea:focus,.admin-form select:focus,.training-note textarea:focus{
+ outline:0;border-color:var(--pink);background:#fff;box-shadow:0 0 0 4px rgba(255,59,141,.11)
+}
+.panel-row{padding:15px 2px;border-color:#ededf1;align-items:center}
+.panel-row span:first-child{font-size:13px;font-weight:700;letter-spacing:.1px}
+.panel-row span:last-child{font-size:14px;text-align:right}
+.panel-purchase{border:1px solid #ffd0e3;border-radius:20px;background:linear-gradient(135deg,#fff5f9,#fff 72%);padding:22px;box-shadow:0 10px 28px rgba(245,43,131,.07)}
+.panel-purchase strong{font-size:19px;letter-spacing:-.4px}
+.training-top{align-items:center}
+.training-top h1,.calendar-head h1,.admin-head h1{letter-spacing:-1.8px}
+.training-card{padding:clamp(18px,3vw,28px);transition:box-shadow .25s,border-color .25s}
+.training-card:hover{box-shadow:var(--shadow-card)}
+.training-choice{border:1px solid #e6e6ec;border-radius:17px;padding:17px 18px;background:#fff;transition:all .22s cubic-bezier(.2,.8,.2,1)}
+.training-choice:hover{border-color:#f6a4c7;transform:translateY(-2px);box-shadow:0 8px 20px rgba(30,20,30,.05)}
+.training-choice.selected{border:1.5px solid var(--pink);background:linear-gradient(110deg,#fff1f7,#fff 82%);box-shadow:0 5px 18px rgba(255,59,141,.09)}
+.training-session-head{gap:16px}
+.training-progress{color:var(--pink-dark);font-weight:800}
+.training-progress-track{height:9px;background:#eeeef2;border-radius:99px}
+.training-progress-track span{background:linear-gradient(90deg,#ff77ae,#f22983);box-shadow:0 0 12px rgba(255,59,141,.25)}
+.training-exercise-head h3{letter-spacing:-.8px}
+.training-technique{background:#f7f7fa;border:1px solid #ededf1;border-radius:16px}
+.training-set-row{background:#fff;border-color:#e9e9ef;border-radius:14px;transition:border-color .2s,background .2s}
+.training-set-row:focus-within{border-color:#f3a0c4;background:#fffafd}
+.training-set-row button:hover,.training-timer button:hover,.training-exercise-list li>div button:hover{border-color:var(--pink);color:var(--pink-dark);background:var(--accent-soft)}
+.training-timer{background:linear-gradient(135deg,#202026,#101014);border:1px solid #323239;border-radius:18px;padding:16px 18px;box-shadow:0 9px 24px rgba(0,0,0,.12)}
+.training-timer strong{font-variant-numeric:tabular-nums;color:#fff;letter-spacing:1.5px}
+.training-timer button{border-radius:10px}
+.training-exercise-list li{border-radius:13px;border-color:#ececf1;transition:all .2s}
+.training-exercise-list li:hover{border-color:#f3a0c4}
+.training-exercise-list li.is-current{background:#fff3f8;border-color:var(--pink);box-shadow:inset 3px 0 0 var(--pink)}
+.training-success{border:1px solid #bce7cb;background:linear-gradient(120deg,#effbf3,#e7f7ed);border-radius:16px;box-shadow:0 7px 20px rgba(28,140,75,.07)}
+.msg{border-radius:14px;border:1px solid transparent}
+.msg.ok{border-color:#bce7cb;background:#effbf3;color:#176b35}
+.msg.err{border-color:#ffd0df;background:#fff1f5;color:#8a1747}
+.calendar-card{background:rgba(255,255,255,.92);border:1px solid rgba(226,226,234,.9);box-shadow:var(--shadow-soft);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.calendar-day{background:#f5f5f8;border:1px solid transparent}
+.calendar-day:hover{background:#fff0f6;border-color:#ffd0e3}
+.calendar-day.selected{background:linear-gradient(145deg,#27272d,#111115);color:#fff;box-shadow:0 7px 18px rgba(20,20,25,.17)}
+.calendar-day.today:not(.selected){outline:2px solid var(--pink);outline-offset:-3px}
+.calendar-form select{border:1px solid #e1e1e8;border-radius:13px;background:#fbfbfd;transition:border-color .2s,box-shadow .2s}
+.calendar-form select:focus{outline:0;border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,59,141,.1)}
+.calendar-event{padding:15px 12px;border:1px solid #ededf1;border-radius:15px;margin:9px 0;background:#fff;transition:transform .2s,box-shadow .2s}
+.calendar-event:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(20,20,30,.05)}
+.calendar-event-dot{background:linear-gradient(135deg,#ff75ad,#f22983);box-shadow:0 0 0 5px #fff0f6}
+.calendar-empty{border:1px dashed #e2dce2;border-radius:16px;background:#fcfbfd}
+.calendar-form .btn{min-height:48px}
+.training-eyebrow{letter-spacing:1.8px}
+.admin-tabs button{border-radius:12px;transition:all .2s}
+.admin-tabs button:hover{border-color:#f3a0c4;background:#fff5f9}
+.admin-tabs button.active{background:#1b1b20;border-color:#1b1b20;box-shadow:0 5px 13px rgba(0,0,0,.12)}
+details{border-radius:16px;box-shadow:0 3px 12px rgba(20,20,30,.025);transition:border-color .2s,box-shadow .2s}
+details[open]{border-color:#f3a0c4;box-shadow:0 7px 22px rgba(245,43,131,.055)}
+summary{font-size:15px}
+:focus-visible{outline:3px solid rgba(255,59,141,.65);outline-offset:3px;border-radius:8px}
+@keyframes soft-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.auth-card,.training-card,.settings-section{animation:soft-rise .38s ease both}
+@media(hover:hover){
+ .training-card:hover{transform:translateY(-1px)}
+}
+@media(max-width:760px){
+ .auth-wrap{padding-top:20px}
+ .training-card{border-radius:19px}
+ .panel-row{gap:10px}
+ .panel-row span:last-child{max-width:62%;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
