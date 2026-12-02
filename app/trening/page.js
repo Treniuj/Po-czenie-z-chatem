@@ -19,6 +19,7 @@ export default function TreningPage() {
   const [selectedWorkoutId, setSelectedWorkoutId] = useState('');
   const [activeWorkout, setActiveWorkout] = useState(null);
   const [exercises, setExercises] = useState([]);
+  const [exerciseOptions, setExerciseOptions] = useState([]);
   const [sets, setSets] = useState({});
   const [skipped, setSkipped] = useState([]);
   const [mode, setMode] = useState('standard');
@@ -52,20 +53,25 @@ export default function TreningPage() {
   const loadExercises = useCallback(async (workout, existing) => {
     const { data: rows, error } = await sb
       .from('plan_workout_exercises')
-      .select('id, position, sets, rest_min_seconds, rest_max_seconds, exercise:exercises(id, name, technique, rest_seconds, reps_min, reps_max, target_unit, photo1_url, photo2_url, video_url)')
+      .select('id, position, sets, rest_min_seconds, rest_max_seconds, exercise:exercises(id, name, technique, rest_seconds, reps_min, reps_max, target_unit, photo1_url, photo2_url, video_url, category_id)')
       .eq('plan_workout_id', workout.plan_workout_id)
       .order('position', { ascending: true });
 
     if (error) throw error;
     const valid = (rows || []).filter((row) => row.exercise);
-    setExercises(valid);
-    const ids = valid.map((row) => row.id);
+    const { data: library, error: libraryError } = await sb.from('exercises').select('id, name, technique, rest_seconds, reps_min, reps_max, target_unit, photo1_url, photo2_url, video_url, category_id').eq('published', true).order('name');
+    if (libraryError) throw libraryError;
+    setExerciseOptions(library || []);
+    const overrides = workout.session_data?.exerciseOverrides || {};
+    const withOverrides = valid.map(row => ({ ...row, exercise: library?.find(item => item.id === overrides[row.id]) || row.exercise }));
+    setExercises(withOverrides);
+    const ids = withOverrides.map((row) => row.id);
     setSkipped(Array.isArray(workout.session_data?.skippedIds) ? workout.session_data.skippedIds : []);
     setMode(workout.mode || 'standard');
     setNote(workout.note || '');
     const savedActiveIndex = ids.indexOf(workout.session_data?.activeExerciseId);
     setActiveIndex(savedActiveIndex >= 0 ? savedActiveIndex : 0);
-    const selected = valid[savedActiveIndex >= 0 ? savedActiveIndex : 0];
+    const selected = withOverrides[savedActiveIndex >= 0 ? savedActiveIndex : 0];
     setRestSeconds(Number(workout.session_data?.restSeconds) || selected?.rest_min_seconds || selected?.exercise?.rest_seconds || 60);
     const { data: savedSets, error: setsError } = await sb
       .from('workout_sets')
@@ -288,6 +294,19 @@ export default function TreningPage() {
     }
   }
 
+  async function changeExercise(rowId, exerciseId) {
+    const replacement = exerciseOptions.find(item => item.id === exerciseId);
+    if (!replacement || !activeWorkout) return;
+    const updated = exercises.map(row => row.id === rowId ? { ...row, exercise: replacement } : row);
+    setExercises(updated);
+    const exerciseOverrides = { ...(activeWorkout.session_data?.exerciseOverrides || {}), [rowId]: exerciseId };
+    const sessionData = { ...(activeWorkout.session_data || {}), exerciseOverrides };
+    const { error } = await sb.from('workouts').update({ session_data: sessionData, updated_at: new Date().toISOString() }).eq('id', activeWorkout.id);
+    if (error) setState(s => ({ ...s, error: 'Nie udało się zapisać zmiany ćwiczenia.' }));
+    else setActiveWorkout(current => current ? { ...current, session_data: sessionData } : current);
+    setRestSeconds(replacement.rest_seconds || 60);
+  }
+
   async function saveSet(exercise, setNumber, rawValue) {
     const value = Math.max(0, Math.min(1000, Number(rawValue) || 0));
     const key = exercise.id + ':' + setNumber;
@@ -435,6 +454,7 @@ export default function TreningPage() {
                     <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} {currentExercise.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'} · {currentExercise.sets} serii</p>
                   </div>
                   <button className="training-skip" onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć' : 'Pomiń ćwiczenie'}</button>
+                  <label className="training-exercise-change">Zmień ćwiczenie<select value={currentExercise.exercise.id} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name}</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
                 </div>
 
                 <div className="training-media">
