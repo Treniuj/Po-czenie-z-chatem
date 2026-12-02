@@ -17,7 +17,7 @@ export default function PostepyPage() {
   const [target, setTarget] = useState(15);
   const [saving, setSaving] = useState(false);
   const [locked, setLocked] = useState(false);
-  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || '';
+  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
 
   async function load() {
     const { data: { session } } = await sb.auth.getSession();
