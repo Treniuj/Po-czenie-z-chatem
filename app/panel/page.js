@@ -22,19 +22,19 @@ export default function Panel() {
       const user = data.session?.user;
       if (!user) return router.replace('/logowanie/');
 
-      const [{ data: profile }, { data: access }, { data: adminRow }] = await Promise.all([
-        sb.from('profiles').select('nickname').eq('id', user.id).maybeSingle(),
-        sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(1).maybeSingle(),
-        sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle(),
-      ]);
-      if (!cancelled) { setAdmin(!!adminRow); setState({ loading: false, email: user.email, nickname: profile?.nickname, access }); }
+      const { data: adminRow } = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
       if (!adminRow) {
         const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
-        if (!cancelled && syncError) setPaymentMessage('Automatyczne potwierdzanie płatności wymaga jeszcze konfiguracji Ecomfly.');
-        if (!cancelled && !syncError) {
-          const { data: refreshed } = await sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(1).maybeSingle();
-          if (refreshed) setState(current => ({ ...current, access: refreshed }));
-        }
+        if (!cancelled && syncError) setPaymentMessage('Nie udało się teraz potwierdzić płatności. Spróbuj odświeżyć panel za chwilę.');
+      }
+
+      const [{ data: profile }, { data: access }] = await Promise.all([
+        sb.from('profiles').select('nickname').eq('id', user.id).maybeSingle(),
+        sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(1).maybeSingle(),
+      ]);
+      if (!cancelled) {
+        setAdmin(!!adminRow);
+        setState({ loading: false, email: user.email, nickname: profile?.nickname, access: access || null });
       }
     })();
     return () => { cancelled = true; };
