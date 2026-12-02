@@ -341,15 +341,29 @@ export default function TreningPage() {
 
   async function changeExercise(rowId, exerciseId) {
     const replacement = exerciseOptions.find(item => item.id === exerciseId);
-    if (!replacement || !activeWorkout) return;
+    const previousRow = exercises.find(row => row.id === rowId);
+    if (!replacement || !previousRow || !activeWorkout) return;
+
+    // Zachowaj przerwę przypisaną do miejsca w planie. Zmiana ćwiczenia
+    // nie powinna przypadkowo skracać np. 2–3 minut do domyślnych 60 sekund.
+    const nextRestSeconds = Number(previousRow.rest_min_seconds ?? replacement.rest_seconds ?? 60);
     const updated = exercises.map(row => row.id === rowId ? { ...row, exercise: replacement } : row);
-    setExercises(updated);
     const exerciseOverrides = { ...(activeWorkout.session_data?.exerciseOverrides || {}), [rowId]: exerciseId };
-    const sessionData = { ...(activeWorkout.session_data || {}), exerciseOverrides };
-    const { error } = await sb.from('workouts').update({ session_data: sessionData, updated_at: new Date().toISOString() }).eq('id', activeWorkout.id);
-    if (error) setState(s => ({ ...s, error: 'Nie udało się zapisać zmiany ćwiczenia.' }));
-    else setActiveWorkout(current => current ? { ...current, session_data: sessionData } : current);
-    setRestSeconds(replacement.rest_seconds || 60);
+    const sessionData = { ...(activeWorkout.session_data || {}), exerciseOverrides, restSeconds: nextRestSeconds };
+
+    setExercises(updated);
+    setRestSeconds(nextRestSeconds);
+    const { error } = await sb.from('workouts')
+      .update({ session_data: sessionData, updated_at: new Date().toISOString() })
+      .eq('id', activeWorkout.id);
+
+    if (error) {
+      setExercises(current => current.map(row => row.id === rowId ? previousRow : row));
+      setRestSeconds(Number(activeWorkout.session_data?.restSeconds) || previousRow.rest_min_seconds || previousRow.exercise?.rest_seconds || 60);
+      setState(s => ({ ...s, error: 'Nie udało się zapisać zmiany ćwiczenia. Przywrócono poprzednie ćwiczenie.' }));
+      return;
+    }
+    setActiveWorkout(current => current ? { ...current, session_data: sessionData } : current);
   }
 
   async function saveSet(exercise, setNumber, rawValue) {
