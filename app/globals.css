@@ -586,3 +586,12 @@ summary{font-size:15px}
 }
 
 .training-exercise-change{display:grid;gap:6px;min-width:190px;margin-top:12px;font-size:12px;font-weight:700;color:#5f5f69}.training-exercise-change select{width:100%;min-height:42px;padding:10px 12px;border:1px solid #e5e5eb;border-radius:11px;background:#fff;color:#222;font:inherit;font-weight:500}.training-exercise-change select:focus{outline:2px solid #f3a5c7;outline-offset:2px}
+
+
+/* Oznaczenie terminu celu w kalendarzu */
+.calendar-day{position:relative}
+.calendar-goal-crown{position:absolute;right:5px;top:3px;font-size:13px;line-height:1;color:#e72d82;font-weight:900}
+.calendar-day.selected .calendar-goal-crown{color:#ff8fbd}
+.calendar-goal-deadlines{margin:12px 0 16px;padding:13px 15px;border:1px solid #f4bfd6;border-radius:14px;background:#fff5fa;color:#a91b5e;font-size:13px}
+.calendar-goal-deadlines>strong{display:block;margin-bottom:6px}
+.calendar-goal-deadlines>div{padding:3px 0;color:#33333b}
