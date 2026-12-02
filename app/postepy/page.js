@@ -16,10 +16,23 @@ export default function PostepyPage() {
   const [exerciseId, setExerciseId] = useState('');
   const [target, setTarget] = useState(15);
   const [saving, setSaving] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || '';
 
   async function load() {
     const { data: { session } } = await sb.auth.getSession();
     if (!session?.user) return router.replace('/logowanie/');
+    const { data: adminRow, error: adminError } = await sb.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
+    if (adminError) throw adminError;
+    if (!adminRow) {
+      const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
+      if (syncError) throw new Error('Nie udało się potwierdzić płatności. Odśwież stronę za chwilę.');
+      const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at, ends_at').eq('user_id', session.user.id).order('ends_at', { ascending: false }).limit(10);
+      if (accessError) throw accessError;
+      const now = Date.now();
+      const hasAccess = (accessRows || []).some(a => new Date(a.starts_at).getTime() <= now && new Date(a.ends_at).getTime() > now);
+      if (!hasAccess) { setLocked(true); setLoading(false); return; }
+    }
     const [{ data: goalRows, error: goalError }, { data: exerciseRows, error: exerciseError }] = await Promise.all([
       sb.from('goals').select('id, target_reps, achieved_at, created_at, exercise:exercises(id,name)').eq('user_id', session.user.id).order('created_at', { ascending: false }),
       sb.from('exercises').select('id,name').eq('published', true).order('name')
@@ -51,6 +64,7 @@ export default function PostepyPage() {
     if (deleteError) setError(deleteError.message); else await load();
   }
 
+  if (locked) return <AuthShell><section className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Postępy i cele są zablokowane</h1><p className="hint">Zapisywanie celów i śledzenie postępów jest dostępne po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
   return <AuthShell>
     <p className="training-eyebrow">TREN!UJ / POSTĘPY</p>
     <h1>Twoje cele</h1>
