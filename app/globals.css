@@ -595,3 +595,25 @@ summary{font-size:15px}
 .calendar-goal-deadlines{margin:12px 0 16px;padding:13px 15px;border:1px solid #f4bfd6;border-radius:14px;background:#fff5fa;color:#a91b5e;font-size:13px}
 .calendar-goal-deadlines>strong{display:block;margin-bottom:6px}
 .calendar-goal-deadlines>div{padding:3px 0;color:#33333b}
+
+
+/* ---------- Okno szybkiego rozpoczęcia treningu ---------- */
+.start-modal-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(12,12,16,.68);backdrop-filter:blur(7px)}
+.start-modal{position:relative;width:min(100%,560px);max-height:min(90vh,820px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,34px);box-shadow:0 28px 90px rgba(0,0,0,.3)}
+.start-modal h2{font:800 clamp(30px,6vw,42px)/1.05 Montserrat,sans-serif;margin:10px 34px 10px 0}
+.start-modal>.hint{color:var(--muted);font-size:14px;line-height:1.55}
+.start-modal-close{position:absolute;right:16px;top:12px;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:26px;cursor:pointer}
+.start-recommendation{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;margin:20px 0;padding:17px;border:2px solid var(--pink);border-radius:15px;background:#fff7fa;color:var(--ink)}
+.start-recommendation>span{display:grid;gap:5px}.start-recommendation small,.start-recommendation em{font-size:12px;color:var(--muted);font-style:normal}.start-recommendation strong{font:800 21px Montserrat,sans-serif}.start-recommendation>b{font-size:12px;color:var(--pink-dark);white-space:nowrap}
+.start-modal-label{display:block;font-weight:800;margin:20px 0 9px}
+.start-modal-options,.start-modal-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.start-modal-options button,.start-modal-modes button{border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:13px 10px;font:700 15px Montserrat,sans-serif;cursor:pointer}
+.start-modal-options button.selected,.start-modal-modes button.selected{border-color:var(--pink);background:#fff0f6;box-shadow:inset 0 0 0 1px var(--pink)}
+.start-modal-modes{grid-template-columns:repeat(2,1fr)}
+.start-modal-modes button{display:grid;gap:5px;text-align:left}
+.start-modal-modes small{font:400 12px system-ui,sans-serif;color:var(--muted)}
+.start-modal-submit{width:100%;margin-top:24px;display:flex;justify-content:center;gap:12px}
+.start-modal-footnote{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}
+.training-start-toast{position:fixed;z-index:1300;top:24px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:14px 22px;border-radius:999px;background:#17171b;color:#fff;box-shadow:0 12px 36px #0003;font-weight:800;text-align:center;animation:trainingToastIn .2s ease-out}
+@keyframes trainingToastIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:480px){.start-modal{padding:22px 18px}.start-recommendation{align-items:flex-start;flex-direction:column}.start-modal-options button{padding:12px 4px;font-size:14px}}
