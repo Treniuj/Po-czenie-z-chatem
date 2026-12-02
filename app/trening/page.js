@@ -15,6 +15,7 @@ export default function TreningPage() {
   const router = useRouter();
   const [state, setState] = useState({ loading: true, error: '' });
   const [planWorkouts, setPlanWorkouts] = useState([]);
+  const [availablePlans, setAvailablePlans] = useState([]);
   const [selectedWorkoutId, setSelectedWorkoutId] = useState('');
   const [activeWorkout, setActiveWorkout] = useState(null);
   const [exercises, setExercises] = useState([]);
@@ -87,12 +88,10 @@ export default function TreningPage() {
         if (profileError) throw profileError;
         if (activeError) throw activeError;
 
-        let planId = profile?.active_plan_id;
-        if (!planId) {
-          const { data: availablePlans, error: planError } = await sb.from('plans').select('id, name').eq('published', true).order('sort_order');
-          if (planError) throw planError;
-          planId = availablePlans?.[0]?.id || null;
-        }
+        const { data: publishedPlans, error: planError } = await sb.from('plans').select('id, name, description').eq('published', true).order('sort_order');
+        if (planError) throw planError;
+        const plans = publishedPlans || [];
+        let planId = plans.some((item) => item.id === profile?.active_plan_id) ? profile.active_plan_id : (plans[0]?.id || null);
 
         let workouts = [];
         if (planId) {
@@ -102,6 +101,7 @@ export default function TreningPage() {
         }
 
         if (cancelled) return;
+        setAvailablePlans(plans);
         setPlanWorkouts(workouts);
         setSelectedWorkoutId(inProgress?.plan_workout_id || workouts[0]?.id || '');
         setState({ loading: false, nickname: profile?.nickname || 'sportowcu', planId, error: '' });
@@ -145,6 +145,31 @@ export default function TreningPage() {
     if (error) setState((s) => ({ ...s, error: 'Nie udało się zapisać zmian. Sprawdź połączenie.' }));
     else setActiveWorkout((current) => current ? { ...current, session_data: sessionData, note, mode } : current);
   }, [activeWorkout, sb, exercises, skipped, activeIndex, restSeconds, note, mode]);
+
+  async function changePlan(planId) {
+    if (!planId || busy || activeWorkout) return;
+    setBusy(true);
+    setState((s) => ({ ...s, error: '' }));
+    try {
+      const { data: sessionData } = await sb.auth.getSession();
+      const user = sessionData.session?.user;
+      const [{ data: plan, error: planError }, { error: saveError }] = await Promise.all([
+        sb.from('plans').select('id').eq('id', planId).eq('published', true).maybeSingle(),
+        sb.from('profiles').update({ active_plan_id: planId }).eq('id', user.id),
+      ]);
+      if (planError) throw planError;
+      if (saveError) throw saveError;
+      if (!plan) throw new Error('Ten plan nie jest już dostępny.');
+      const { data: workouts, error: workoutsError } = await sb.from('plan_workouts')
+        .select('id, name, position, approx_minutes').eq('plan_id', planId).order('position');
+      if (workoutsError) throw workoutsError;
+      setPlanWorkouts(workouts || []);
+      setSelectedWorkoutId(workouts?.[0]?.id || '');
+      setState((s) => ({ ...s, planId }));
+    } catch (error) {
+      setState((s) => ({ ...s, error: error.message || 'Nie udało się zmienić planu.' }));
+    } finally { setBusy(false); }
+  }
 
   async function startWorkout() {
     if (!selectedWorkoutId || busy) return;
@@ -261,6 +286,10 @@ export default function TreningPage() {
 
       {!activeWorkout && (
         <section className="training-card">
+          <span className="training-eyebrow">TWÓJ PLAN</span>
+          <h2>Wybierz plan treningowy</h2>
+          {availablePlans.length > 1 && <div className="training-mode"><label htmlFor="plan-choice">Długość planu</label><select id="plan-choice" value={state.planId || ''} disabled={busy} onChange={(e) => changePlan(e.target.value)}>{availablePlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select></div>}
+          {availablePlans.length === 0 && <p className="hint">Nie ma obecnie opublikowanego planu.</p>}
           <span className="training-eyebrow">WYBIERZ JEDNOSTKĘ</span>
           <h2>Od czego zaczynamy?</h2>
           {planWorkouts.length ? (
