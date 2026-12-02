@@ -12,7 +12,7 @@ export default function Panel() {
   const [state, setState] = useState({ loading: true });
   const [admin, setAdmin] = useState(false);
   const [paymentMessage, setPaymentMessage] = useState('');
-  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
+  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || '';
 
   useEffect(() => {
     let cancelled = false;
@@ -95,7 +95,7 @@ export default function Panel() {
 
         <section className="dashboard-access-detail">
           <div><span className="dashboard-kicker">TWÓJ PLAN</span><h3>{active ? 'Masz pełny dostęp do Tren!uj' : 'Odblokuj wszystkie możliwości'}</h3><p>{active ? 'Możesz korzystać z treningów, planować sesje i zapisywać postępy.' : 'Uzyskaj dostęp na 365 dni. Jedna płatność, bez automatycznego odnawiania.'}</p></div>
-          {active ? <div className="dashboard-date"><small>DOSTĘP WAŻNY DO</small><strong>{fmt(access.ends_at)}</strong></div> : <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp · 89,99 zł <span>→</span></a>}
+          {active ? <div className="dashboard-date"><small>DOSTĘP WAŻNY DO</small><strong>{fmt(access.ends_at)}</strong></div> : checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp <span>→</span></a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}
         </section>
         {access && <p className="dashboard-period-note">Okres dostępu: {fmt(access.starts_at)} – {fmt(access.ends_at)}</p>}
         {paymentMessage && <div className="msg err" role="status">{paymentMessage}</div>}
