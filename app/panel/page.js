@@ -70,7 +70,7 @@ export default function Panel() {
       {access && (
         <div className="panel-row"><span>Okres dostępu</span><span>{fmt(access.starts_at)} – {fmt(access.ends_at)}</span></div>
       )}
-      {!active && <div className="panel-purchase"><strong>Odblokuj pełny dostęp do Tren!uj</strong><p>89 zł za 365 dni. Jednorazowa płatność, bez automatycznego odnawiania.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp</a> : <p className="hint">Płatność online jest w trakcie konfiguracji.</p>}</div>}
+      {!active && <div className="panel-purchase"><strong>Odblokuj pełny dostęp do Tren!uj</strong><p>89,99 zł za 365 dni. Jednorazowa płatność, bez automatycznego odnawiania.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp</a> : <p className="hint">Płatność online jest w trakcie konfiguracji.</p>}</div>}
       {paymentMessage && <div className="msg err" role="status">{paymentMessage}</div>}
       <div className="auth-links">
         <button className="btn ghost" onClick={logout} style={{ marginTop: 8 }}>Wyloguj się</button>
