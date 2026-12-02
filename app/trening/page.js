@@ -27,8 +27,23 @@ export default function TreningPage() {
   const [restSeconds, setRestSeconds] = useState(60);
   const [timer, setTimer] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
+  const [timerEndsAt, setTimerEndsAt] = useState(null);
+  const [wakeLockActive, setWakeLockActive] = useState(false);
+  const [previewExercises, setPreviewExercises] = useState([]);
+  const [previewLoading, setPreviewLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
+
+  useEffect(() => {
+    if (!selectedWorkoutId || activeWorkout) { setPreviewExercises([]); return; }
+    let cancelled = false;
+    (async () => {
+      setPreviewLoading(true);
+      const { data, error } = await sb.from('plan_workout_exercises').select('id,position,sets,exercise:exercises(name,reps_min,reps_max,target_unit,rest_seconds)').eq('plan_workout_id', selectedWorkoutId).order('position');
+      if (!cancelled) { setPreviewExercises(error ? [] : (data || []).filter(x=>x.exercise)); setPreviewLoading(false); }
+    })();
+    return () => { cancelled = true; };
+  }, [sb, selectedWorkoutId, activeWorkout]);
 
   const sb = useMemo(() => getSupabase(), []);
 
@@ -118,14 +133,53 @@ export default function TreningPage() {
   }, [sb, router, loadExercises]);
 
   useEffect(() => {
-    if (!timerRunning) return;
-    const id = window.setInterval(() => setTimer((value) => Math.max(0, value - 1)), 1000);
-    return () => window.clearInterval(id);
+    if (!timerRunning || !timerEndsAt) return;
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+      setTimer(remaining);
+      if (remaining === 0) { setTimerRunning(false); setTimerEndsAt(null); }
+    };
+    tick();
+    const id = window.setInterval(tick, 250);
+    const onVisible = () => tick();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
+  }, [timerRunning, timerEndsAt]);
+
+  useEffect(() => {
+    if (!timerRunning || !timerEndsAt) return;
+    try { localStorage.setItem('treniuj_rest_timer', JSON.stringify({ endsAt: timerEndsAt })); } catch {}
+    return () => {};
+  }, [timerRunning, timerEndsAt]);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null');
+      if (saved?.endsAt && saved.endsAt > Date.now()) {
+        setTimerEndsAt(saved.endsAt); setTimer(Math.ceil((saved.endsAt - Date.now()) / 1000)); setTimerRunning(true);
+      } else localStorage.removeItem('treniuj_rest_timer');
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (!timerRunning || !('wakeLock' in navigator)) { setWakeLockActive(false); return; }
+    let lock;
+    let cancelled = false;
+    navigator.wakeLock.request('screen').then(value => { if (!cancelled) { lock = value; setWakeLockActive(true); } else value.release(); }).catch(() => setWakeLockActive(false));
+    const onVisible = async () => { if (document.visibilityState === 'visible' && !cancelled && !lock) { try { lock = await navigator.wakeLock.request('screen'); setWakeLockActive(true); } catch { setWakeLockActive(false); } } };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { cancelled = true; document.removeEventListener('visibilitychange', onVisible); if (lock) lock.release(); setWakeLockActive(false); };
   }, [timerRunning]);
 
   useEffect(() => {
-    if (timer === 0) setTimerRunning(false);
-  }, [timer]);
+    const nodes = document.querySelectorAll('.training-card,.training-choice,.training-success,.training-top');
+    if (!('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('in-view'); observer.unobserve(entry.target); }
+    }), { threshold: 0.12 });
+    nodes.forEach(node => { node.classList.add('scroll-reveal'); observer.observe(node); });
+    return () => observer.disconnect();
+  }, [state.loading, activeWorkout, planWorkouts.length, state.completed]);
 
   const saveSession = useCallback(async (patch = {}) => {
     if (!activeWorkout) return;
@@ -256,6 +310,7 @@ export default function TreningPage() {
 
   const orderedExercises = exercises;
   const completedSets = Object.values(sets).filter((value) => Number(value) > 0).length;
+  const completedExercises = exercises.filter(item => Array.from({length:item.sets},(_,i)=>Number(sets[item.id+':'+(i+1)]||0)>0).every(Boolean) && item.sets>0).length;
   const totalSets = exercises.reduce((sum, item) => sum + item.sets, 0);
   const activeCandidate = orderedExercises[activeIndex];
   const currentExercise = activeCandidate && !skipped.includes(activeCandidate.id) ? activeCandidate : orderedExercises.find((item) => !skipped.includes(item.id));
@@ -297,11 +352,12 @@ export default function TreningPage() {
               <div className="training-choice-list">
                 {planWorkouts.map((item) => (
                   <button key={item.id} type="button" className={'training-choice' + (selectedWorkoutId === item.id ? ' selected' : '')} onClick={() => setSelectedWorkoutId(item.id)}>
-                    <span><strong>{item.name}</strong><small>{item.approx_minutes ? 'Około ' + item.approx_minutes + ' min' : 'Czas zależy od tempa'}</small></span>
+                    <span><strong>{item.name}</strong><small>{item.approx_minutes ? 'Około ' + item.approx_minutes + ' min' : 'Czas zależy od tempa'} · kliknij, aby zobaczyć zawartość</small></span>
                     <span className="training-radio">{selectedWorkoutId === item.id ? '✓' : ''}</span>
                   </button>
                 ))}
               </div>
+              {selectedWorkoutId && <div className="training-preview"><div className="training-preview-heading"><div><span className="training-eyebrow">PODGLĄD JEDNOSTKI</span><h3>{planWorkouts.find(x=>x.id===selectedWorkoutId)?.name}</h3></div><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span></div>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong><small>{row.sets} serie · {row.exercise?.reps_min ?? 10}–{row.exercise?.reps_max ?? 10} {row.exercise?.target_unit === 'seconds' ? 'sek.' : 'powt.'} · przerwa {row.exercise?.rest_seconds ?? 60}s</small></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</div>}
               <div className="training-mode">
                 <label htmlFor="mode">Tryb treningu</label>
                 <select id="mode" value={mode} onChange={(e) => setMode(e.target.value)}>
@@ -355,9 +411,9 @@ export default function TreningPage() {
                     return (
                       <div className="training-set-row" key={key}>
                         <span>Seria {setNumber}</span>
-                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] || 0) - 1))}>−</button>
-                        <input aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? ''} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
-                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, (sets[key] || 0) + 1)}>+</button>
+                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1))}>−</button>
+                        <input aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
+                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1)}>+</button>
                         <span className="training-rep-label">{currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                       </div>
                     );
@@ -367,11 +423,12 @@ export default function TreningPage() {
                 <div className="training-rest">
                   <div><strong>Przerwa</strong><span>Ustaw własny czas odpoczynku</span></div>
                   <input aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { setRestSeconds(Math.max(0, Number(e.target.value) || 0)); saveSession({ restSeconds: Math.max(0, Number(e.target.value) || 0) }); }} />
-                  <button className="btn small" onClick={() => { setTimer(restSeconds); setTimerRunning(true); }}>Start przerwy</button>
+                  <button className="btn small" onClick={() => { const end=Date.now()+restSeconds*1000; setTimer(restSeconds); setTimerEndsAt(end); setTimerRunning(true); }}>Start przerwy</button>
                 </div>
                 <div className="training-timer">
                   <strong>{fmtTime(timer)}</strong>
-                  <div><button onClick={() => setTimerRunning((v) => !v)}>{timerRunning ? 'Pauza' : 'Wznów'}</button><button onClick={() => { setTimer(0); setTimerRunning(false); }}>Reset</button></div>
+                  <small>{timerRunning ? (wakeLockActive ? 'Ekran pozostaje aktywny' : 'Timer działa również po zgaszeniu ekranu') : 'Timer odpoczynku'}</small>
+                  <div><button onClick={() => { if(timerRunning){setTimerRunning(false);setTimerEndsAt(null);} else if(timer>0){setTimerEndsAt(Date.now()+timer*1000);setTimerRunning(true);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button><button onClick={() => { setTimer(0); setTimerRunning(false); setTimerEndsAt(null); try{localStorage.removeItem('treniuj_rest_timer')}catch{} }}>Reset</button></div>
                 </div>
 
                 <div className="training-navigation">
