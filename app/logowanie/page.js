@@ -10,6 +10,7 @@ export default function Logowanie() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [remember, setRememberState] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -42,7 +43,12 @@ export default function Logowanie() {
         </div>
         <div className="field">
           <label htmlFor="password">Hasło</label>
-          <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+          <div className="password-input-wrap" style={{ position: 'relative' }}>
+            <input id="password" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required style={{ paddingRight: '6.5rem' }} />
+            <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Ukryj hasło' : 'Pokaż hasło'} aria-pressed={showPassword} style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', border: 0, background: 'transparent', color: 'var(--muted, #666)', cursor: 'pointer', font: 'inherit', padding: '0.25rem' }}>
+              {showPassword ? 'Ukryj' : 'Pokaż'}
+            </button>
+          </div>
         </div>
         <label className="check">
           <input type="checkbox" checked={remember} onChange={(e) => setRememberState(e.target.checked)} />
