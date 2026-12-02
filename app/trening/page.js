@@ -48,7 +48,7 @@ export default function TreningPage() {
     if (typeof window === 'undefined') return {};
     const params = new URLSearchParams(window.location.search);
     const duration = Number(params.get('duration'));
-    return { workoutId: params.get('workoutId') || '', duration: [30, 60, 90].includes(duration) ? duration : 60, mode: params.get('mode') === 'circuit' ? 'circuit' : 'standard' };
+    return { workoutId: params.get('workoutId') || '', plannedRecordId: params.get('plannedRecordId') || '', duration: [30, 60, 90].includes(duration) ? duration : 60, mode: params.get('mode') === 'circuit' ? 'circuit' : 'standard' };
   });
   const [activeWorkout, setActiveWorkout] = useState(null);
   const [exercises, setExercises] = useState([]);
@@ -364,15 +364,23 @@ export default function TreningPage() {
     try {
       const { data: sessionData } = await sb.auth.getSession();
       const user = sessionData.session?.user;
-      const { data: created, error } = await sb.from('workouts').insert({
-        user_id: user.id,
-        plan_workout_id: selectedWorkoutId,
-        mode,
-        status: 'in_progress',
-        started_at: new Date().toISOString(),
-        session_data: { targetDurationMinutes },
-      }).select('*').single();
-      if (error) throw error;
+      let created;
+      if (launchConfig.plannedRecordId && launchConfig.workoutId === selectedWorkoutId) {
+        const { data, error } = await sb.from('workouts').update({
+          mode, status: 'in_progress', started_at: new Date().toISOString(),
+          session_data: { targetDurationMinutes }, updated_at: new Date().toISOString(),
+        }).eq('id', launchConfig.plannedRecordId).eq('user_id', user.id).eq('status', 'planned').select('*').maybeSingle();
+        if (error) throw error;
+        created = data;
+      }
+      if (!created) {
+        const { data, error } = await sb.from('workouts').insert({
+          user_id: user.id, plan_workout_id: selectedWorkoutId, mode, status: 'in_progress',
+          started_at: new Date().toISOString(), session_data: { targetDurationMinutes },
+        }).select('*').single();
+        if (error) throw error;
+      }
+      if (!created) throw new Error('Nie udało się uruchomić zaplanowanego treningu. Odśwież stronę i spróbuj ponownie.');
       setActiveWorkout(created);
       await loadExercises(created, false);
       const chosenName = planWorkouts.find(item => item.id === selectedWorkoutId)?.name || 'Trening';
