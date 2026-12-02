@@ -33,6 +33,10 @@ Deno.serve(async (req: Request) => {
   const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false } });
   const { data: { user }, error: authError } = await userClient.auth.getUser();
   if (authError || !user) return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: cors });
+  const lastSignIn = user.last_sign_in_at ? Date.parse(user.last_sign_in_at) : NaN;
+  if (!Number.isFinite(lastSignIn) || Date.now() - lastSignIn > 15 * 60 * 1000) {
+    return new Response(JSON.stringify({ error: "Recent sign-in required" }), { status: 401, headers: cors });
+  }
   const admin = createClient(url, service, { auth: { persistSession: false } });
   const { data: adminRow, error: adminError } = await admin.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
   if (adminError || !adminRow) return new Response(JSON.stringify({ error: "Forbidden" }), { status: 403, headers: cors });
