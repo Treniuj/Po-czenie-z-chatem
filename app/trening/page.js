@@ -197,7 +197,7 @@ export default function TreningPage() {
         updated_at: new Date().toISOString(),
       }).eq('id', activeWorkout.id);
       if (error) throw error;
-      const finishedSetCount = Object.keys(sets).length;
+      const finishedSetCount = Object.values(sets).filter((value) => Number(value) > 0).length;
       setActiveWorkout(null);
       setExercises([]);
       setSets({});
@@ -218,7 +218,7 @@ export default function TreningPage() {
   }
 
   const orderedExercises = exercises;
-  const completedSets = Object.keys(sets).length;
+  const completedSets = Object.values(sets).filter((value) => Number(value) > 0).length;
   const totalSets = exercises.reduce((sum, item) => sum + item.sets, 0);
   const activeCandidate = orderedExercises[activeIndex];
   const currentExercise = activeCandidate && !skipped.includes(activeCandidate.id) ? activeCandidate : orderedExercises.find((item) => !skipped.includes(item.id));
@@ -294,7 +294,7 @@ export default function TreningPage() {
                   <div>
                     <span className="training-eyebrow">ĆWICZENIE {Math.max(1, currentIndex + 1)} / {orderedExercises.length}</span>
                     <h3>{currentExercise.exercise.name}</h3>
-                    <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} powtórzeń · {currentExercise.sets} serii · {currentExercise.exercise.target_unit === 'seconds' ? 'sekundy' : 'powtórzenia'}</p>
+                    <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} {currentExercise.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'} · {currentExercise.sets} serii</p>
                   </div>
                   <button className="training-skip" onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć' : 'Pomiń ćwiczenie'}</button>
                 </div>
@@ -313,9 +313,9 @@ export default function TreningPage() {
                     return (
                       <div className="training-set-row" key={key}>
                         <span>Seria {setNumber}</span>
-                        <button aria-label="Zmniejsz powtórzenia" onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] || 0) - 1))}>−</button>
+                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] || 0) - 1))}>−</button>
                         <input aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? ''} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
-                        <button aria-label="Zwiększ powtórzenia" onClick={() => saveSet(currentExercise, setNumber, (sets[key] || 0) + 1)}>+</button>
+                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, (sets[key] || 0) + 1)}>+</button>
                         <span className="training-rep-label">{currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                       </div>
                     );
