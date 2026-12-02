@@ -12,7 +12,7 @@ export default function Panel() {
   const [state, setState] = useState({ loading: true });
   const [admin, setAdmin] = useState(false);
   const [paymentMessage, setPaymentMessage] = useState('');
-  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || '';
+  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
 
   useEffect(() => {
     let cancelled = false;
