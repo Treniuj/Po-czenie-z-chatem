@@ -32,6 +32,8 @@ export default function TreningPage() {
   const [wakeLockActive, setWakeLockActive] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState('default');
   const notifiedTimerEnd = useRef(null);
+  const audioContextRef = useRef(null);
+  const [soundEnabled, setSoundEnabled] = useState(false);
   const [previewExercises, setPreviewExercises] = useState([]);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -142,15 +144,56 @@ export default function TreningPage() {
 
   useEffect(() => {
     if ('Notification' in window) setNotificationPermission(Notification.permission);
+    try { setSoundEnabled(localStorage.getItem('treniuj_timer_sound') === 'on'); } catch {}
   }, []);
 
-  const requestTrainingNotifications = async () => {
-    if (!('Notification' in window)) { setState(s => ({ ...s, notificationMessage: 'Ta przeglądarka nie obsługuje powiadomień.' })); return; }
+  const playTimerSound = useCallback(async () => {
+    if (!soundEnabled) return;
     try {
-      const permission = await Notification.requestPermission();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      const ctx = audioContextRef.current || new AudioContextClass();
+      audioContextRef.current = ctx;
+      if (ctx.state === 'suspended') await ctx.resume();
+      [0, 0.28, 0.56].forEach((delay) => {
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(880, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + delay + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + 0.20);
+        oscillator.connect(gain); gain.connect(ctx.destination);
+        oscillator.start(ctx.currentTime + delay);
+        oscillator.stop(ctx.currentTime + delay + 0.22);
+      });
+    } catch {}
+  }, [soundEnabled]);
+
+  const requestTrainingNotifications = async () => {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        const ctx = audioContextRef.current || new AudioContextClass();
+        audioContextRef.current = ctx;
+        if (ctx.state === 'suspended') await ctx.resume();
+        setSoundEnabled(true);
+        try { localStorage.setItem('treniuj_timer_sound', 'on'); } catch {}
+        const oscillator = ctx.createOscillator(), gain = ctx.createGain();
+        oscillator.frequency.value = 660; gain.gain.value = 0.12;
+        oscillator.connect(gain); gain.connect(ctx.destination);
+        oscillator.start(); oscillator.stop(ctx.currentTime + 0.12);
+      }
+      if (!('Notification' in window)) {
+        setState(s => ({ ...s, notificationMessage: 'Dźwięk włączony. Ta przeglądarka nie obsługuje powiadomień systemowych.' }));
+        return;
+      }
+      const permission = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
       setNotificationPermission(permission);
-      setState(s => ({ ...s, notificationMessage: permission === 'granted' ? 'Powiadomienia są włączone.' : 'Nie przyznano zgody na powiadomienia.' }));
-    } catch { setState(s => ({ ...s, notificationMessage: 'Nie udało się włączyć powiadomień w tej przeglądarce.' })); }
+      setState(s => ({ ...s, notificationMessage: permission === 'granted' ? 'Powiadomienia i dźwięk są gotowe. Możesz wrócić do treningu.' : 'Dźwięk jest włączony. Aby otrzymywać komunikaty systemowe, zezwól na powiadomienia w ustawieniach przeglądarki.' }));
+    } catch {
+      setState(s => ({ ...s, notificationMessage: 'Nie udało się włączyć dźwięku lub powiadomień. Sprawdź uprawnienia przeglądarki.' }));
+    }
   };
 
   useEffect(() => {
@@ -163,7 +206,9 @@ export default function TreningPage() {
         try { localStorage.removeItem('treniuj_rest_timer'); } catch {}
         if (notifiedTimerEnd.current !== timerEndsAt) {
           notifiedTimerEnd.current = timerEndsAt;
-          if ('Notification' in window && Notification.permission === 'granted') { try { new Notification('Tren!uj · przerwa zakończona', { body: 'Czas wrócić do treningu!', tag: 'treniuj-rest-finished' }); } catch {} }
+          playTimerSound();
+          if ('Notification' in window && Notification.permission === 'granted') { try { const notice = new Notification('Tren!uj · przerwa zakończona', { body: 'Czas wrócić do treningu!', tag: 'treniuj-rest-finished', requireInteraction: true }); notice.onclick = () => { window.focus(); notice.close(); }; } catch {} }
+          else if (document.visibilityState === 'visible') setState(s => ({ ...s, notificationMessage: 'Przerwa zakończona! Czas wrócić do ćwiczeń.' }));
         }
       }
     };
@@ -172,7 +217,7 @@ export default function TreningPage() {
     const onVisible = () => tick();
     document.addEventListener('visibilitychange', onVisible);
     return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
-  }, [timerRunning, timerEndsAt]);
+  }, [timerRunning, timerEndsAt, playTimerSound]);
 
   useEffect(() => {
     try {
@@ -489,8 +534,8 @@ export default function TreningPage() {
                   <strong>{fmtTime(timer)}</strong>
                   <small>{timerRunning ? (wakeLockActive ? 'Ekran pozostaje aktywny, jeśli urządzenie wspiera tę funkcję' : 'Odliczanie zostanie przeliczone po powrocie do strony') : 'Timer odpoczynku'}</small>
                   <div><button onClick={() => { if(timerRunning){setTimerRunning(false);setTimerEndsAt(null);} else if(timer>0){setTimerEndsAt(Date.now()+timer*1000);setTimerRunning(true);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button><button onClick={() => { setTimer(0); setTimerRunning(false); setTimerEndsAt(null); try{localStorage.removeItem('treniuj_rest_timer')}catch{} }}>Reset</button></div>
-                  <button className="btn ghost small" type="button" onClick={requestTrainingNotifications}>{notificationPermission === 'granted' ? 'Powiadomienia włączone ✓' : 'Włącz powiadomienia'}</button>
-                  <small>Po ukryciu strony pokażemy status treningu, a po zakończeniu przerwy — przypomnienie, jeśli przeglądarka pozwoli dostarczyć powiadomienie.</small>
+                  <button className="btn ghost small" type="button" onClick={requestTrainingNotifications}>{notificationPermission === 'granted' && soundEnabled ? 'Dźwięk i powiadomienia włączone ✓' : 'Włącz dźwięk i powiadomienia'}</button>
+                  <small>{soundEnabled ? 'Dźwięk końca przerwy jest włączony.' : 'Włącz zgodę i dźwięk. Przeglądarka może też wymagać zezwolenia w ustawieniach systemu.'} Powiadomienia poza stroną zależą od przeglądarki i ustawień urządzenia.</small>
                 </div>
 
                 <div className="training-navigation">
