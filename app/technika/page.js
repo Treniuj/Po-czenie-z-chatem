@@ -10,9 +10,20 @@ export default function TechnikaPage() {
   const router=useRouter(); const sb=useMemo(()=>getSupabase(),[]);
   const [items,setItems]=useState([]); const [categories,setCategories]=useState([]);
   const [query,setQuery]=useState(''); const [category,setCategory]=useState('all');
-  const [loading,setLoading]=useState(true); const [error,setError]=useState('');
+  const [loading,setLoading]=useState(true); const [error,setError]=useState(''); const [locked,setLocked]=useState(false);
+  const checkoutUrl=process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL||'';
   useEffect(()=>{(async()=>{
     const {data:{session}}=await sb.auth.getSession(); if(!session?.user)return router.replace('/logowanie/');
+    const {data:adminRow,error:adminError}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+    if(adminError){setError(adminError.message);setLoading(false);return;}
+    if(!adminRow){
+      const {error:syncError}=await sb.functions.invoke('ecomfly-access',{body:{}});
+      if(syncError){setError('Nie udało się potwierdzić płatności. Odśwież stronę za chwilę.');setLoading(false);return;}
+      const {data:accessRows,error:accessError}=await sb.from('access_periods').select('starts_at,ends_at').eq('user_id',session.user.id).order('ends_at',{ascending:false}).limit(10);
+      if(accessError){setError(accessError.message);setLoading(false);return;}
+      const now=Date.now();const hasAccess=(accessRows||[]).some(a=>new Date(a.starts_at).getTime()<=now&&new Date(a.ends_at).getTime()>now);
+      if(!hasAccess){setLocked(true);setLoading(false);return;}
+    }
     const [{data:ex,error:ee},{data:cats,error:ce}]=await Promise.all([
       sb.from('exercises').select('id,name,technique,rest_seconds,reps_min,reps_max,target_unit,photo1_url,photo2_url,video_url,category_id,category:categories(name)').eq('published',true).order('name'),
       sb.from('categories').select('id,name').order('name')
@@ -21,6 +32,7 @@ export default function TechnikaPage() {
     setLoading(false);
   })();},[sb,router]);
   const filtered=items.filter(x=>(category==='all'||x.category_id===category)&&x.name.toLowerCase().includes(query.toLowerCase()));
+  if(locked)return <AuthShell><section className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Biblioteka ćwiczeń jest zablokowana</h1><p className="hint">Instrukcje i materiały treningowe są dostępne po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież stronę.</p>{checkoutUrl?<a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a>:<p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
   return <AuthShell>
     <p className="training-eyebrow">TREN!UJ / TECHNIKA</p><h1>Biblioteka ćwiczeń</h1><p className="hint">Wyszukuj ćwiczenia i sprawdzaj technikę wykonania.</p><p><Link href="/panel/">← Panel główny</Link></p>
     {error&&<div className="msg err">{error}</div>}
