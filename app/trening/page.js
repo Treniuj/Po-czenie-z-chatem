@@ -379,6 +379,7 @@ export default function TreningPage() {
           started_at: new Date().toISOString(), session_data: { targetDurationMinutes },
         }).select('*').single();
         if (error) throw error;
+        created = data;
       }
       if (!created) throw new Error('Nie udało się uruchomić zaplanowanego treningu. Odśwież stronę i spróbuj ponownie.');
       setActiveWorkout(created);
