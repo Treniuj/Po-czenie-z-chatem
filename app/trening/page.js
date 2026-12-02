@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
@@ -29,6 +29,8 @@ export default function TreningPage() {
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerEndsAt, setTimerEndsAt] = useState(null);
   const [wakeLockActive, setWakeLockActive] = useState(false);
+  const [notificationPermission, setNotificationPermission] = useState('default');
+  const notifiedTimerEnd = useRef(null);
   const [previewExercises, setPreviewExercises] = useState([]);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -133,11 +135,31 @@ export default function TreningPage() {
   }, [sb, router, loadExercises]);
 
   useEffect(() => {
+    if ('Notification' in window) setNotificationPermission(Notification.permission);
+  }, []);
+
+  const requestTrainingNotifications = async () => {
+    if (!('Notification' in window)) { setState(s => ({ ...s, notificationMessage: 'Ta przeglądarka nie obsługuje powiadomień.' })); return; }
+    try {
+      const permission = await Notification.requestPermission();
+      setNotificationPermission(permission);
+      setState(s => ({ ...s, notificationMessage: permission === 'granted' ? 'Powiadomienia są włączone.' : 'Nie przyznano zgody na powiadomienia.' }));
+    } catch { setState(s => ({ ...s, notificationMessage: 'Nie udało się włączyć powiadomień w tej przeglądarce.' })); }
+  };
+
+  useEffect(() => {
     if (!timerRunning || !timerEndsAt) return;
     const tick = () => {
       const remaining = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
       setTimer(remaining);
-      if (remaining === 0) { setTimerRunning(false); setTimerEndsAt(null); try { localStorage.removeItem('treniuj_rest_timer'); } catch {} }
+      if (remaining === 0) {
+        setTimerRunning(false); setTimerEndsAt(null);
+        try { localStorage.removeItem('treniuj_rest_timer'); } catch {}
+        if (notifiedTimerEnd.current !== timerEndsAt) {
+          notifiedTimerEnd.current = timerEndsAt;
+          if ('Notification' in window && Notification.permission === 'granted') new Notification('Tren!uj · przerwa zakończona', { body: 'Czas wrócić do treningu!', tag: 'treniuj-rest-finished' });
+        }
+      }
     };
     tick();
     const id = window.setInterval(tick, 250);
@@ -147,9 +169,10 @@ export default function TreningPage() {
   }, [timerRunning, timerEndsAt]);
 
   useEffect(() => {
-    if (!timerRunning || !timerEndsAt) return;
-    try { localStorage.setItem('treniuj_rest_timer', JSON.stringify({ endsAt: timerEndsAt })); } catch {}
-    return () => {};
+    try {
+      if (timerRunning && timerEndsAt) localStorage.setItem('treniuj_rest_timer', JSON.stringify({ endsAt: timerEndsAt }));
+      else localStorage.removeItem('treniuj_rest_timer');
+    } catch {}
   }, [timerRunning, timerEndsAt]);
 
   useEffect(() => {
@@ -170,6 +193,18 @@ export default function TreningPage() {
     document.addEventListener('visibilitychange', onVisible);
     return () => { cancelled = true; document.removeEventListener('visibilitychange', onVisible); if (lock) lock.release(); setWakeLockActive(false); };
   }, [timerRunning]);
+
+  useEffect(() => {
+    if (!activeWorkout || notificationPermission !== 'granted') return;
+    const announceBackground = () => {
+      if (document.visibilityState === 'hidden') {
+        const title = planWorkouts.find(item => item.id === activeWorkout.plan_workout_id)?.name || 'Trening';
+        try { new Notification('Tren!uj · trening trwa', { body: `${title} · ${completedExercises}/${exercises.length} ćwiczeń · ${completedSets}/${exercises.reduce((sum, item) => sum + item.sets, 0)} serii`, tag: 'treniuj-workout-status' }); } catch {}
+      }
+    };
+    document.addEventListener('visibilitychange', announceBackground);
+    return () => document.removeEventListener('visibilitychange', announceBackground);
+  }, [activeWorkout, notificationPermission, planWorkouts, completedExercises, exercises, completedSets]);
 
   useEffect(() => {
     const nodes = document.querySelectorAll('.training-card,.training-choice,.training-success,.training-top');
@@ -331,6 +366,7 @@ export default function TreningPage() {
       </div>
 
       {state.error && <div className="msg err" role="alert">{state.error}</div>}
+      {state.notificationMessage && <div className="msg" role="status">{state.notificationMessage}</div>}
       {state.completed && (
         <div className="training-success">
           <strong>Trening zakończony!</strong>
@@ -427,8 +463,10 @@ export default function TreningPage() {
                 </div>
                 <div className="training-timer">
                   <strong>{fmtTime(timer)}</strong>
-                  <small>{timerRunning ? (wakeLockActive ? 'Ekran pozostaje aktywny' : 'Timer działa również po zgaszeniu ekranu') : 'Timer odpoczynku'}</small>
+                  <small>{timerRunning ? (wakeLockActive ? 'Ekran pozostaje aktywny, jeśli urządzenie wspiera tę funkcję' : 'Odliczanie zostanie przeliczone po powrocie do strony') : 'Timer odpoczynku'}</small>
                   <div><button onClick={() => { if(timerRunning){setTimerRunning(false);setTimerEndsAt(null);} else if(timer>0){setTimerEndsAt(Date.now()+timer*1000);setTimerRunning(true);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button><button onClick={() => { setTimer(0); setTimerRunning(false); setTimerEndsAt(null); try{localStorage.removeItem('treniuj_rest_timer')}catch{} }}>Reset</button></div>
+                  <button className="btn ghost small" type="button" onClick={requestTrainingNotifications}>{notificationPermission === 'granted' ? 'Powiadomienia włączone ✓' : 'Włącz powiadomienia'}</button>
+                  <small>Po ukryciu strony pokażemy status treningu, a po zakończeniu przerwy — przypomnienie, jeśli przeglądarka pozwoli dostarczyć powiadomienie.</small>
                 </div>
 
                 <div className="training-navigation">
