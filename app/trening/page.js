@@ -196,7 +196,7 @@ export default function TreningPage() {
         updated_at: new Date().toISOString(),
       }).eq('id', activeWorkout.id);
       if (error) throw error;
-      const finishedSetCount = Object.values(sets).filter((value) => Number(value) > 0).length;
+      const finishedSetCount = Object.keys(sets).length;
       setActiveWorkout(null);
       setExercises([]);
       setSets({});
@@ -217,9 +217,10 @@ export default function TreningPage() {
   }
 
   const orderedExercises = exercises;
-  const completedSets = Object.values(sets).filter((value) => Number(value) > 0).length;
+  const completedSets = Object.keys(sets).length;
   const totalSets = exercises.reduce((sum, item) => sum + item.sets, 0);
-  const currentExercise = orderedExercises[activeIndex] || orderedExercises.find((item) => !skipped.includes(item.id));
+  const activeCandidate = orderedExercises[activeIndex];
+  const currentExercise = activeCandidate && !skipped.includes(activeCandidate.id) ? activeCandidate : orderedExercises.find((item) => !skipped.includes(item.id));
   const currentIndex = currentExercise ? orderedExercises.findIndex((item) => item.id === currentExercise.id) : -1;
 
   if (state.loading) return <AuthShell><p className="hint">Ładuję trening…</p></AuthShell>;
@@ -312,7 +313,7 @@ export default function TreningPage() {
                       <div className="training-set-row" key={key}>
                         <span>Seria {setNumber}</span>
                         <button aria-label="Zmniejsz powtórzenia" onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] || 0) - 1))}>−</button>
-                        <input aria-label={'Powtórzenia w serii ' + setNumber} type="number" min="0" max="1000" value={sets[key] ?? 0} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
+                        <input aria-label={'Powtórzenia w serii ' + setNumber} type="number" min="0" max="1000" value={sets[key] ?? ''} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
                         <button aria-label="Zwiększ powtórzenia" onClick={() => saveSet(currentExercise, setNumber, (sets[key] || 0) + 1)}>+</button>
                         <span className="training-rep-label">powt.</span>
                       </div>
