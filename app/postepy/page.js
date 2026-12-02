@@ -69,7 +69,7 @@ export default function PostepyPage() {
     <p className="training-eyebrow">TREN!UJ / POSTĘPY</p>
     <h1>Twoje cele</h1>
     <p className="hint">Ustal własny cel i oznacz go, gdy go osiągniesz. Bez narzuconych terminów.</p>
-    <p><Link href="/panel/">← Panel główny</Link></p>
+    <div className="training-top"><span></span><Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link></div>
     {error && <div className="msg err" role="alert">{error}</div>}
     {loading ? <p className="hint">Ładuję cele…</p> : <>
       <section className="training-card">
