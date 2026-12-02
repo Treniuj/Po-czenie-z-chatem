@@ -11,6 +11,31 @@ const fmtTime = (seconds) => {
   return String(Math.floor(safe / 60)).padStart(2, '0') + ':' + String(safe % 60).padStart(2, '0');
 };
 
+const PROGRESSION_IDS = {
+  podciaganie: ['dc635b2c-3def-4728-bdc4-42061d5c6544','8df7f261-d5ad-44f8-ab70-39bb4675b59d','da80ce1a-c212-4e85-ace5-5b5c85cb1d75','cbd9a559-dc87-4acc-aec0-fb04b8839043','f561c802-aaa7-40e4-b2db-4099b23a8298','3405570e-2471-417b-8889-10b3b57ed22b','9437fa1f-11b0-4253-893e-adbe6024b032'],
+  pompki: ['12f63cfa-e18b-40fe-b35e-d5e98de219dc','4dea66a6-70dc-4119-8ccc-e2a191149010','5d68787b-b6a9-48c2-843a-c4212cc14713','69d2ad9d-5e24-40ba-907b-7f62111c4241','ad732a92-eec2-4bc5-8694-0d3f64a46597','770e593c-5f6b-4877-83ab-4193e9ece9bc','ce00e7c3-f849-4edc-a408-a8ba61cb99af'],
+  nogi: ['d79e391f-d0f6-4ebb-9886-21b743b8bd04','60117ca8-1a15-4c3f-8eb3-b463346a5097','003d34cb-1c64-4422-9d03-c3fbc152f7be','c5d84e3d-f56f-4ab9-9710-0a764117fe6a'],
+  brzuch: ['fd73fa04-a1d2-44ae-92e1-c40ef7382331','950c5739-0fcd-497d-ad63-3e616ace2766','6ed0f09a-6e62-4c87-86f3-f5c5645b29e4','ae3e289e-0298-45e4-820c-0f7c78da52b5','5726c337-d4aa-4c5d-85ec-a50fb3a3a243','1180ba11-0bd3-4f2c-a75a-d9133d9e42b0','8628dfd8-5553-4b56-a0f8-e03d27da3be8','8a2c38ad-3674-4511-be34-7dbab3f41092']
+};
+const DEFAULT_PROGRESSION = {
+  progression_pullup_id: '3405570e-2471-417b-8889-10b3b57ed22b',
+  progression_pushup_id: '69d2ad9d-5e24-40ba-907b-7f62111c4241',
+  progression_legs_id: '60117ca8-1a15-4c3f-8eb3-b463346a5097',
+  progression_abs_id: 'fd73fa04-a1d2-44ae-92e1-c40ef7382331',
+};
+const PREF_FIELD = { podciaganie: 'progression_pullup_id', pompki: 'progression_pushup_id', nogi: 'progression_legs_id', brzuch: 'progression_abs_id' };
+function resolveDynamicExercise(row, library, prefs) {
+  if (row.exercise) return row;
+  const category = row.progression_category;
+  const chain = PROGRESSION_IDS[category];
+  if (!chain) return row;
+  const chosenId = prefs?.[PREF_FIELD[category]] || DEFAULT_PROGRESSION[PREF_FIELD[category]];
+  const baseIndex = chain.indexOf(chosenId);
+  const targetIndex = Math.max(0, Math.min(chain.length - 1, (baseIndex < 0 ? 0 : baseIndex) + (row.progression_offset || 0)));
+  const exercise = library.find(item => item.id === chain[targetIndex]);
+  return exercise ? { ...row, exercise } : row;
+}
+
 export default function TreningPage() {
   const router = useRouter();
   const [state, setState] = useState({ loading: true, error: '' });
@@ -20,6 +45,7 @@ export default function TreningPage() {
   const [activeWorkout, setActiveWorkout] = useState(null);
   const [exercises, setExercises] = useState([]);
   const [exerciseOptions, setExerciseOptions] = useState([]);
+  const [progressionPrefs, setProgressionPrefs] = useState(DEFAULT_PROGRESSION);
   const [sets, setSets] = useState({});
   const [skipped, setSkipped] = useState([]);
   const [mode, setMode] = useState('standard');
@@ -46,21 +72,21 @@ export default function TreningPage() {
     let cancelled = false;
     (async () => {
       setPreviewLoading(true);
-      const { data, error } = await sb.from('plan_workout_exercises').select('id,position,sets,rest_min_seconds,rest_max_seconds,exercise:exercises(name,reps_min,reps_max,target_unit,rest_seconds)').eq('plan_workout_id', selectedWorkoutId).order('position');
-      if (!cancelled) { setPreviewExercises(error ? [] : (data || []).filter(x=>x.exercise)); setPreviewLoading(false); }
+      const { data, error } = await sb.from('plan_workout_exercises').select('id,position,sets,progression_category,progression_offset,rest_min_seconds,rest_max_seconds,exercise:exercises(id,name,reps_min,reps_max,target_unit,rest_seconds)').eq('plan_workout_id', selectedWorkoutId).order('position');
+      if (!cancelled) { setPreviewExercises(error ? [] : (data || []).map(row => resolveDynamicExercise(row, exerciseOptions, progressionPrefs)).filter(x=>x.exercise)); setPreviewLoading(false); }
     })();
     return () => { cancelled = true; };
-  }, [sb, selectedWorkoutId, activeWorkout]);
+  }, [sb, selectedWorkoutId, activeWorkout, exerciseOptions, progressionPrefs]);
 
   const loadExercises = useCallback(async (workout, existing) => {
     const { data: rows, error } = await sb
       .from('plan_workout_exercises')
-      .select('id, position, sets, rest_min_seconds, rest_max_seconds, exercise:exercises(id, name, technique, rest_seconds, reps_min, reps_max, target_unit, photo1_url, photo2_url, video_url, category_id)')
+      .select('id, position, sets, progression_category, progression_offset, rest_min_seconds, rest_max_seconds, exercise:exercises(id, name, technique, rest_seconds, reps_min, reps_max, target_unit, photo1_url, photo2_url, video_url, category_id)')
       .eq('plan_workout_id', workout.plan_workout_id)
       .order('position', { ascending: true });
 
     if (error) throw error;
-    const valid = (rows || []).filter((row) => row.exercise);
+    const valid = (rows || []);
     const { data: library, error: libraryError } = await sb.from('exercises').select('id, name, technique, rest_seconds, reps_min, reps_max, target_unit, photo1_url, photo2_url, video_url, category_id').eq('published', true).order('name');
     if (libraryError) throw libraryError;
     setExerciseOptions(library || []);
@@ -85,7 +111,7 @@ export default function TreningPage() {
       mapped[item.plan_workout_exercise_id + ':' + item.set_number] = item.reps;
     });
     setSets(mapped);
-  }, [sb]);
+  }, [sb, progressionPrefs]);
 
   useEffect(() => {
     let cancelled = false;
@@ -107,7 +133,7 @@ export default function TreningPage() {
         }
 
         const [{ data: profile, error: profileError }, { data: inProgress, error: activeError }] = await Promise.all([
-          sb.from('profiles').select('nickname, active_plan_id').eq('id', user.id).maybeSingle(),
+          sb.from('profiles').select('nickname, active_plan_id, progression_pullup_id, progression_pushup_id, progression_legs_id, progression_abs_id').eq('id', user.id).maybeSingle(),
           sb.from('workouts').select('*').eq('user_id', user.id).eq('status', 'in_progress').order('updated_at', { ascending: false }).limit(1).maybeSingle(),
         ]);
         if (profileError) throw profileError;
@@ -463,6 +489,26 @@ export default function TreningPage() {
           <h2>Wybierz plan treningowy</h2>
           {availablePlans.length > 1 && <div className="training-mode"><label htmlFor="plan-choice">Długość planu</label><select id="plan-choice" value={state.planId || ''} disabled={busy} onChange={(e) => changePlan(e.target.value)}>{availablePlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select></div>}
           {availablePlans.length === 0 && <p className="hint">Nie ma obecnie opublikowanego planu.</p>}
+          <div className="training-mode">
+            <strong>Poziom ćwiczeń</strong>
+            <p className="hint">Wybierz aktualny najtrudniejszy wariant, który potrafisz wykonać. Plan dobierze łatwiejsze wersje tam, gdzie przewiduje to trening.</p>
+            {[
+              ['podciaganie','Podciąganie','progression_pullup_id'],
+              ['pompki','Pompki','progression_pushup_id'],
+              ['nogi','Nogi','progression_legs_id'],
+              ['brzuch','Brzuch','progression_abs_id'],
+            ].map(([category,label,field]) => <label key={field}>{label}
+              <select value={progressionPrefs[field] || DEFAULT_PROGRESSION[field]} onChange={async e => {
+                const value=e.target.value;
+                const next={...progressionPrefs,[field]:value};
+                setProgressionPrefs(next);
+                const {data:{user}}=await sb.auth.getUser();
+                if(user){const {error}=await sb.from('profiles').update({[field]:value}).eq('id',user.id);if(error)setState(s=>({...s,error:'Nie udało się zapisać wybranego poziomu.'}));}
+              }}>
+                {(PROGRESSION_IDS[category] || []).map(id => {const item=exerciseOptions.find(x=>x.id===id);return item?<option key={id} value={id}>{item.name}</option>:null;})}
+              </select>
+            </label>)}
+          </div>
           <span className="training-eyebrow">WYBIERZ JEDNOSTKĘ</span>
           <h2>Od czego zaczynamy?</h2>
           {planWorkouts.length ? (
