@@ -137,7 +137,7 @@ export default function TreningPage() {
     const tick = () => {
       const remaining = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
       setTimer(remaining);
-      if (remaining === 0) { setTimerRunning(false); setTimerEndsAt(null); }
+      if (remaining === 0) { setTimerRunning(false); setTimerEndsAt(null); try { localStorage.removeItem('treniuj_rest_timer'); } catch {} }
     };
     tick();
     const id = window.setInterval(tick, 250);
@@ -381,10 +381,10 @@ export default function TreningPage() {
                 <span className="training-eyebrow">{mode === 'circuit' ? 'TRYB OBWODOWY' : 'TRYB STANDARDOWY'}</span>
                 <h2>{planWorkouts.find((item) => item.id === activeWorkout.plan_workout_id)?.name || 'Trening'}</h2>
               </div>
-              <span className="training-progress">{completedSets}/{totalSets} serii</span>
+              <span className="training-progress">{completedExercises}/{orderedExercises.length} ćwiczeń</span>
             </div>
 
-            <div className="training-progress-track"><span style={{ width: (totalSets ? Math.min(100, completedSets / totalSets * 100) : 0) + '%' }} /></div>
+            <div className="training-progress-track"><span style={{ width: (orderedExercises.length ? Math.min(100, completedExercises / orderedExercises.length * 100) : 0) + '%' }} /></div><p className="training-progress-caption">Tren!uj · {completedExercises}/{orderedExercises.length} ćwiczeń ukończonych · {completedSets}/{totalSets} serii</p>
 
             {currentExercise ? (
               <div className="training-exercise">
