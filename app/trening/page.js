@@ -27,7 +27,7 @@ export default function TreningPage() {
   const [timer, setTimer] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || '';
+  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
 
   const sb = useMemo(() => getSupabase(), []);
 
