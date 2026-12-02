@@ -584,3 +584,5 @@ summary{font-size:15px}
  .dashboard-access-detail .btn{justify-content:center;width:100%}
  .dashboard-date{text-align:left}
 }
+
+.training-exercise-change{display:grid;gap:6px;min-width:190px;margin-top:12px;font-size:12px;font-weight:700;color:#5f5f69}.training-exercise-change select{width:100%;min-height:42px;padding:10px 12px;border:1px solid #e5e5eb;border-radius:11px;background:#fff;color:#222;font:inherit;font-weight:500}.training-exercise-change select:focus{outline:2px solid #f3a5c7;outline-offset:2px}
