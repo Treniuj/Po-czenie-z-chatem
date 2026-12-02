@@ -15,6 +15,7 @@ export default function Panel() {
   const [paymentMessage, setPaymentMessage] = useState('');
   const [startModalOpen, setStartModalOpen] = useState(false);
   const [startRecommendation, setStartRecommendation] = useState(null);
+  const [startWorkoutId, setStartWorkoutId] = useState('');
   const [startDuration, setStartDuration] = useState('60');
   const [startMode, setStartMode] = useState('standard');
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || '';
@@ -51,11 +52,11 @@ setState({ loading: false, email: user.email, nickname: profile?.nickname, acces
           ]);
           const planId = plans?.some(x => x.id === profile?.active_plan_id) ? profile.active_plan_id : plans?.[0]?.id;
           const { data: units } = planId ? await sb.from('plan_workouts').select('id,name,position,approx_minutes,plan_id').eq('plan_id', planId).order('position') : { data: [] };
-          const todayPlan = plannedRows?.find(x => x.plan_workout?.plan_id === planId) || plannedRows?.[0];
+          const todayPlan = plannedRows?.find(x => x.plan_workout?.plan_id === planId) || null;
           const lastDone = completedRows?.find(x => x.plan_workout?.plan_id === planId)?.plan_workout;
           const nextUnit = lastDone && units?.length ? (units.find(x => x.position > lastDone.position) || units[0]) : (units?.[0] || null);
           const recommended = todayPlan?.plan_workout || nextUnit || units?.[0] || null;
-          if (!cancelled) setStartRecommendation(recommended ? { workoutId: recommended.id, plannedRecordId: todayPlan?.id || '', name: recommended.name, duration: recommended.approx_minutes || 60, reason: todayPlan ? 'Zaplanowany przez Ciebie na dziś' : lastDone ? 'Kolejny trening w Twoim planie' : 'Pierwszy trening z wybranego planu' } : null);
+          if (!cancelled) { setStartRecommendation(recommended ? { workoutId: recommended.id, plannedRecordId: todayPlan?.id || '', name: recommended.name, duration: recommended.approx_minutes || 60, reason: todayPlan ? 'Zaplanowany przez Ciebie na dziś' : lastDone ? 'Kolejny trening w Twoim planie' : 'Pierwszy trening z wybranego planu', options: units || [] } : null); setStartWorkoutId(recommended?.id || ''); }
         } catch (recommendationError) { console.warn('Nie udało się przygotować rekomendacji treningu:', recommendationError); }
       }
     })();
@@ -127,7 +128,7 @@ setState({ loading: false, email: user.email, nickname: profile?.nickname, acces
               <span className="dashboard-kicker">TREN!UJ / CZAS NA RUCH</span>
               <h2 id="start-modal-title">Jaki trening robimy?</h2>
               <p className="hint">Podpowiadamy na podstawie Twojego kalendarza i ostatnich treningów. Ostateczna decyzja należy do Ciebie.</p>
-              {startRecommendation ? <div className="start-recommendation"><span><small>{startRecommendation.reason}</small><strong>{startRecommendation.name}</strong><em>Rekomendowany trening · {startRecommendation.duration} min</em></span><b>Propozycja</b></div> : <p className="msg">Nie znaleźliśmy jeszcze treningu w kalendarzu ani historii. Wybierz jednostkę na stronie treningu.</p>}
+              {startRecommendation ? <><div className="start-recommendation"><span><small>{startRecommendation.reason}</small><strong>{startRecommendation.name}</strong><em>Rekomendowany trening · {startRecommendation.duration} min</em></span><b>Propozycja</b></div><label className="start-modal-label" htmlFor="start-workout-choice">Możesz wybrać inną jednostkę</label><select id="start-workout-choice" className="start-modal-select" value={startWorkoutId} onChange={event => setStartWorkoutId(event.target.value)}>{startRecommendation.options.map(item => <option key={item.id} value={item.id}>{item.name} · {item.approx_minutes || '—'} min</option>)}</select></> : <p className="msg">Nie znaleźliśmy jeszcze treningu w kalendarzu ani historii. Wybierz jednostkę na stronie treningu.</p>}
               <label className="start-modal-label">Ile masz czasu?</label>
               <div className="start-modal-options">{['30','60','90'].map(value => <button key={value} type="button" className={startDuration === value ? 'selected' : ''} onClick={() => setStartDuration(value)}>{value} min</button>)}</div>
               <label className="start-modal-label">Rodzaj treningu</label>
@@ -135,7 +136,7 @@ setState({ loading: false, email: user.email, nickname: profile?.nickname, acces
                 <button type="button" className={startMode === 'standard' ? 'selected' : ''} onClick={() => setStartMode('standard')}><strong>Standardowy</strong><small>Domyślny · serie po kolei</small></button>
                 <button type="button" className={startMode === 'circuit' ? 'selected' : ''} onClick={() => setStartMode('circuit')}><strong>Obwodowy</strong><small>Ćwiczenia w obwodach</small></button>
               </div>
-              <button className="btn start-modal-submit" type="button" onClick={() => { const params = new URLSearchParams({duration:startDuration,mode:startMode}); if (startRecommendation?.workoutId) params.set('workoutId',startRecommendation.workoutId); if (startRecommendation?.plannedRecordId) params.set('plannedRecordId',startRecommendation.plannedRecordId); router.push('/trening/?' + params.toString()); }}>Rozpocznij trening <span>→</span></button>
+              <button className="btn start-modal-submit" type="button" onClick={() => { const params = new URLSearchParams({duration:startDuration,mode:startMode}); if (startWorkoutId) params.set('workoutId',startWorkoutId); if (startRecommendation?.plannedRecordId && startWorkoutId === startRecommendation.workoutId) params.set('plannedRecordId',startRecommendation.plannedRecordId); router.push('/trening/?' + params.toString()); }}>Rozpocznij trening <span>→</span></button>
               <p className="start-modal-footnote">Możesz zmienić proponowaną jednostkę przed rozpoczęciem na ekranie treningu.</p>
             </section>
           </div>
