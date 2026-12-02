@@ -33,7 +33,7 @@ export default function TreningPage() {
   const loadExercises = useCallback(async (workout, existing) => {
     const { data: rows, error } = await sb
       .from('plan_workout_exercises')
-      .select('id, position, sets, exercise:exercises(id, name, technique, rest_seconds, reps_min, reps_max, photo1_url, photo2_url, video_url)')
+      .select('id, position, sets, exercise:exercises(id, name, technique, rest_seconds, reps_min, reps_max, target_unit, photo1_url, photo2_url, video_url)')
       .eq('plan_workout_id', workout.plan_workout_id)
       .order('position', { ascending: true });
 
@@ -50,7 +50,7 @@ export default function TreningPage() {
     setRestSeconds(Number(workout.session_data?.restSeconds) || selected?.exercise?.rest_seconds || 60);
     const { data: savedSets, error: setsError } = await sb
       .from('workout_sets')
-      .select('id, plan_workout_exercise_id, set_number, reps')
+      .select('id, plan_workout_exercise_id, set_number, reps, value_unit')
       .eq('workout_id', workout.id);
     if (setsError) throw setsError;
     const mapped = {};
@@ -171,6 +171,7 @@ export default function TreningPage() {
       exercise_id: actualExerciseId,
       set_number: setNumber,
       reps: value,
+      value_unit: exercise.exercise.target_unit || 'reps',
     }, { onConflict: 'workout_id,plan_workout_exercise_id,set_number' });
     if (error) setState((s) => ({ ...s, error: 'Nie udało się zapisać serii. Spróbuj ponownie.' }));
   }
@@ -231,7 +232,7 @@ export default function TreningPage() {
         <div>
           <p className="training-eyebrow">TREN!UJ / TRENING</p>
           <h1>Twój trening</h1>
-          <p className="hint">Cześć, {state.nickname}. Zapisujemy Twoje serie na bieżąco.</p>
+          <p className="hint">Cześć, {state.nickname}. Zapisujemy Twoje serie i czasy na bieżąco.</p>
         </div>
         <Link className="btn ghost small" href="/panel/">Panel główny</Link>
       </div>
@@ -293,7 +294,7 @@ export default function TreningPage() {
                   <div>
                     <span className="training-eyebrow">ĆWICZENIE {Math.max(1, currentIndex + 1)} / {orderedExercises.length}</span>
                     <h3>{currentExercise.exercise.name}</h3>
-                    <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} powtórzeń · {currentExercise.sets} serii</p>
+                    <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} powtórzeń · {currentExercise.sets} serii · {currentExercise.exercise.target_unit === 'seconds' ? 'sekundy' : 'powtórzenia'}</p>
                   </div>
                   <button className="training-skip" onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć' : 'Pomiń ćwiczenie'}</button>
                 </div>
@@ -313,9 +314,9 @@ export default function TreningPage() {
                       <div className="training-set-row" key={key}>
                         <span>Seria {setNumber}</span>
                         <button aria-label="Zmniejsz powtórzenia" onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] || 0) - 1))}>−</button>
-                        <input aria-label={'Powtórzenia w serii ' + setNumber} type="number" min="0" max="1000" value={sets[key] ?? ''} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
+                        <input aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? ''} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
                         <button aria-label="Zwiększ powtórzenia" onClick={() => saveSet(currentExercise, setNumber, (sets[key] || 0) + 1)}>+</button>
-                        <span className="training-rep-label">powt.</span>
+                        <span className="training-rep-label">{currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                       </div>
                     );
                   })}
