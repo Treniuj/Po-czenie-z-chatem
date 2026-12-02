@@ -157,7 +157,7 @@ export default function TreningPage() {
         try { localStorage.removeItem('treniuj_rest_timer'); } catch {}
         if (notifiedTimerEnd.current !== timerEndsAt) {
           notifiedTimerEnd.current = timerEndsAt;
-          if ('Notification' in window && Notification.permission === 'granted') new Notification('Tren!uj · przerwa zakończona', { body: 'Czas wrócić do treningu!', tag: 'treniuj-rest-finished' });
+          if ('Notification' in window && Notification.permission === 'granted') { try { new Notification('Tren!uj · przerwa zakończona', { body: 'Czas wrócić do treningu!', tag: 'treniuj-rest-finished' }); } catch {} }
         }
       }
     };
