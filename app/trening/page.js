@@ -21,7 +21,7 @@ const DEFAULT_PROGRESSION = {
   progression_pullup_id: '3405570e-2471-417b-8889-10b3b57ed22b',
   progression_pushup_id: '69d2ad9d-5e24-40ba-907b-7f62111c4241',
   progression_legs_id: '60117ca8-1a15-4c3f-8eb3-b463346a5097',
-  progression_abs_id: 'fd73fa04-a1d2-44ae-92e1-c40ef7382331',
+  progression_abs_id: '6ed0f09a-6e62-4c87-86f3-f5c5645b29e4',
 };
 const PREF_FIELD = { podciaganie: 'progression_pullup_id', pompki: 'progression_pushup_id', nogi: 'progression_legs_id', brzuch: 'progression_abs_id' };
 function resolveDynamicExercise(row, library, prefs) {
