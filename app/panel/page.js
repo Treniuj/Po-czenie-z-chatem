@@ -23,9 +23,11 @@ export default function Panel() {
       if (!user) return router.replace('/logowanie/');
 
       const { data: adminRow } = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+      let paymentCheckFailed = false;
       if (!adminRow) {
         const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
-        if (!cancelled && syncError) setPaymentMessage('Nie udało się teraz potwierdzić płatności. Spróbuj odświeżyć panel za chwilę.');
+        if (syncError) paymentCheckFailed = true;
+        if (!cancelled && syncError) setPaymentMessage('Nie udało się teraz potwierdzić płatności. Dostępne funkcje pozostaną zablokowane do czasu ponownej weryfikacji.');
       }
 
       const [{ data: profile }, { data: access }] = await Promise.all([
@@ -34,7 +36,7 @@ export default function Panel() {
       ]);
       if (!cancelled) {
         setAdmin(!!adminRow);
-        setState({ loading: false, email: user.email, nickname: profile?.nickname, access: access || null });
+        setState({ loading: false, email: user.email, nickname: profile?.nickname, access: paymentCheckFailed ? null : (access || null) });
       }
     })();
     return () => { cancelled = true; };
