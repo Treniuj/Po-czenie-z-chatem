@@ -20,7 +20,6 @@ export default function TreningPage() {
   const [exercises, setExercises] = useState([]);
   const [sets, setSets] = useState({});
   const [skipped, setSkipped] = useState([]);
-  const [order, setOrder] = useState([]);
   const [mode, setMode] = useState('standard');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,15 +40,14 @@ export default function TreningPage() {
     if (error) throw error;
     const valid = (rows || []).filter((row) => row.exercise);
     setExercises(valid);
-    const savedOrder = Array.isArray(workout.session_data?.exerciseOrder) ? workout.session_data.exerciseOrder : [];
     const ids = valid.map((row) => row.id);
-    const nextOrder = [...savedOrder.filter((id) => ids.includes(id)), ...ids.filter((id) => !savedOrder.includes(id))];
-    setOrder(nextOrder);
     setSkipped(Array.isArray(workout.session_data?.skippedIds) ? workout.session_data.skippedIds : []);
     setMode(workout.mode || 'standard');
     setNote(workout.note || '');
-    setRestSeconds(Number(workout.session_data?.restSeconds) || 60);
-    setActiveIndex(Math.max(0, nextOrder.indexOf(workout.session_data?.activeExerciseId)));
+    const savedActiveIndex = ids.indexOf(workout.session_data?.activeExerciseId);
+    setActiveIndex(savedActiveIndex >= 0 ? savedActiveIndex : 0);
+    const selected = valid[savedActiveIndex >= 0 ? savedActiveIndex : 0];
+    setRestSeconds(Number(workout.session_data?.restSeconds) || selected?.exercise?.rest_seconds || 60);
     const { data: savedSets, error: setsError } = await sb
       .from('workout_sets')
       .select('id, plan_workout_exercise_id, set_number, reps')
@@ -121,9 +119,8 @@ export default function TreningPage() {
     if (!activeWorkout) return;
     const sessionData = {
       ...(activeWorkout.session_data || {}),
-      exerciseOrder: order,
       skippedIds: skipped,
-      activeExerciseId: order[activeIndex] || null,
+      activeExerciseId: exercises[activeIndex]?.id || null,
       restSeconds,
       ...patch,
     };
@@ -135,7 +132,7 @@ export default function TreningPage() {
     }).eq('id', activeWorkout.id);
     if (error) setState((s) => ({ ...s, error: 'Nie udało się zapisać zmian. Sprawdź połączenie.' }));
     else setActiveWorkout((current) => current ? { ...current, session_data: sessionData, note, mode } : current);
-  }, [activeWorkout, sb, order, skipped, activeIndex, restSeconds, note, mode]);
+  }, [activeWorkout, sb, exercises, skipped, activeIndex, restSeconds, note, mode]);
 
   async function startWorkout() {
     if (!selectedWorkoutId || busy) return;
@@ -184,16 +181,6 @@ export default function TreningPage() {
     await saveSession({ skippedIds: next });
   }
 
-  async function moveExercise(id, direction) {
-    const index = order.indexOf(id);
-    const target = index + direction;
-    if (target < 0 || target >= order.length) return;
-    const next = [...order];
-    [next[index], next[target]] = [next[target], next[index]];
-    setOrder(next);
-    await saveSession({ exerciseOrder: next });
-  }
-
   async function finishWorkout() {
     if (!activeWorkout || busy) return;
     setBusy(true);
@@ -205,7 +192,7 @@ export default function TreningPage() {
         duration_seconds: duration,
         note,
         mode,
-        session_data: { ...(activeWorkout.session_data || {}), exerciseOrder: order, skippedIds: skipped, restSeconds },
+        session_data: { ...(activeWorkout.session_data || {}), activeExerciseId: exercises[activeIndex]?.id || null, skippedIds: skipped, restSeconds },
         updated_at: new Date().toISOString(),
       }).eq('id', activeWorkout.id);
       if (error) throw error;
@@ -214,7 +201,6 @@ export default function TreningPage() {
       setExercises([]);
       setSets({});
       setSkipped([]);
-      setOrder([]);
       setState((s) => ({ ...s, completed: true, duration, finishedSetCount }));
     } catch (error) {
       setState((s) => ({ ...s, error: error.message || 'Nie udało się zakończyć treningu.' }));
@@ -230,7 +216,7 @@ export default function TreningPage() {
     router.push('/panel/');
   }
 
-  const orderedExercises = order.map((id) => exercises.find((item) => item.id === id)).filter(Boolean);
+  const orderedExercises = exercises;
   const completedSets = Object.values(sets).filter((value) => Number(value) > 0).length;
   const totalSets = exercises.reduce((sum, item) => sum + item.sets, 0);
   const currentExercise = orderedExercises[activeIndex] || orderedExercises.find((item) => !skipped.includes(item.id));
@@ -364,7 +350,7 @@ export default function TreningPage() {
           <aside className="training-card training-sidebar">
             <span className="training-eyebrow">PLAN TRENINGU</span>
             <h3>Ćwiczenia</h3>
-            <p className="hint">Możesz zmienić kolejność lub pominąć ćwiczenie. Zmiany zapisują się automatycznie.</p>
+            <p className="hint">Kolejność ćwiczeń jest ustalona w planie. Możesz przejść do ćwiczenia lub je pominąć.</p>
             <ol className="training-exercise-list">
               {orderedExercises.map((item, index) => (
                 <li key={item.id} className={(skipped.includes(item.id) ? 'is-skipped' : '') + (currentExercise?.id === item.id ? ' is-current' : '')}>
@@ -372,7 +358,6 @@ export default function TreningPage() {
                     <span>{index + 1}. {item.exercise.name}</span>
                     <small>{item.sets} serii</small>
                   </button>
-                  <div><button aria-label="Przesuń ćwiczenie w górę" onClick={() => moveExercise(item.id, -1)} disabled={index === 0}>↑</button><button aria-label="Przesuń ćwiczenie w dół" onClick={() => moveExercise(item.id, 1)} disabled={index === orderedExercises.length - 1}>↓</button></div>
                 </li>
               ))}
             </ol>
