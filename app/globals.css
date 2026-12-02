@@ -253,3 +253,44 @@ body:has(.floating-buy){padding-bottom:82px}
 .hero-feature strong{font:800 clamp(24px,4vw,34px)/1.1 "Montserrat",sans-serif;margin-top:8px}
 .hero-feature strong:first-child{margin-top:0}
 .hero-feature span{color:var(--muted);font-size:16px}
+
+
+/* ---------- Nowa sekcja hero i film na stronie sprzedażowej ---------- */
+.hero .wrap{grid-template-columns:1fr 1fr}
+.hero-visual{
+  min-height:420px;position:relative;overflow:hidden;border-radius:22px;
+  background:
+    linear-gradient(90deg,rgba(8,8,10,.88),rgba(8,8,10,.18)),
+    radial-gradient(ellipse at 70% 35%,rgba(255,46,136,.34),transparent 35%),
+    linear-gradient(135deg,#24242a 0%,#09090b 52%,#3b1027 100%);
+  border:1px solid #333;box-shadow:0 20px 60px rgba(0,0,0,.18);
+}
+.hero-visual:before{
+  content:"";position:absolute;width:58%;height:88%;right:5%;bottom:-12%;
+  border-radius:48% 48% 12% 12%;background:linear-gradient(145deg,#55515a,#17171b 60%,#080809);
+  filter:drop-shadow(0 0 35px rgba(0,0,0,.65));transform:rotate(-7deg);
+}
+.hero-visual:after{
+  content:"";position:absolute;right:13%;top:10%;width:9px;height:110px;
+  border-radius:10px;background:var(--pink);transform:rotate(35deg);
+  box-shadow:0 0 24px var(--pink);
+}
+.hero-visual-overlay{position:absolute;z-index:1;left:28px;right:28px;bottom:30px;color:#fff;display:grid;gap:12px}
+.hero-visual-overlay span{font-size:12px;letter-spacing:2px;font-weight:800;color:#ff8aba}
+.hero-visual-overlay strong{font-size:clamp(34px,5vw,62px);line-height:.95;font-weight:900}
+.hero-visual-overlay strong b{color:var(--pink)}
+.video-section{display:grid;grid-template-columns:.8fr 1.2fr;gap:32px;align-items:center}
+.video-placeholder{
+  min-height:280px;border:2px dashed #777;border-radius:18px;background:#111;color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:24px;
+}
+.video-placeholder strong{font-size:20px;font-weight:900;letter-spacing:1px}
+.video-placeholder small{color:#c7c7ce}
+.video-play{width:62px;height:62px;border:2px solid var(--pink);border-radius:50%;display:grid;place-items:center;color:var(--pink);font-size:24px;padding-left:4px}
+.floating-buy>span strong{font-family:"Montserrat",sans-serif;font-size:17px;font-weight:900}
+.floating-buy>span small{max-width:620px}
+@media(max-width:800px){
+ .hero .wrap,.video-section{grid-template-columns:1fr}
+ .hero-visual{min-height:300px}
+ .video-placeholder{min-height:210px}
+}
