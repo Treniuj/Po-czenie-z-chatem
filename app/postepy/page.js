@@ -15,6 +15,7 @@ export default function PostepyPage() {
   const [exercises, setExercises] = useState([]);
   const [exerciseId, setExerciseId] = useState('');
   const [target, setTarget] = useState(15);
+  const [dueDate, setDueDate] = useState('');
   const [saving, setSaving] = useState(false);
   const [locked, setLocked] = useState(false);
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
@@ -34,7 +35,7 @@ export default function PostepyPage() {
       if (!hasAccess) { setLocked(true); setLoading(false); return; }
     }
     const [{ data: goalRows, error: goalError }, { data: exerciseRows, error: exerciseError }] = await Promise.all([
-      sb.from('goals').select('id, target_reps, achieved_at, created_at, exercise:exercises(id,name)').eq('user_id', session.user.id).order('created_at', { ascending: false }),
+      sb.from('goals').select('id, target_reps, achieved_at, created_at, due_date, exercise:exercises(id,name)').eq('user_id', session.user.id).order('created_at', { ascending: false }),
       sb.from('exercises').select('id,name').eq('published', true).order('name')
     ]);
     if (goalError || exerciseError) throw goalError || exerciseError;
@@ -49,7 +50,7 @@ export default function PostepyPage() {
   async function addGoal(e) {
     e.preventDefault(); setSaving(true); setError('');
     const { data: { session } } = await sb.auth.getSession();
-    const { error: insertError } = await sb.from('goals').insert({ user_id: session.user.id, exercise_id: exerciseId, target_reps: Number(target) });
+    const { error: insertError } = await sb.from('goals').insert({ user_id: session.user.id, exercise_id: exerciseId, target_reps: Number(target), due_date: dueDate || null });
     if (insertError) setError(insertError.message); else await load();
     setSaving(false);
   }
@@ -77,13 +78,14 @@ export default function PostepyPage() {
         {exercises.length ? <form className="admin-form" onSubmit={addGoal}>
           <label>Ćwiczenie<select value={exerciseId} onChange={e=>setExerciseId(e.target.value)}>{exercises.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
           <label>Docelowa liczba powtórzeń<input type="number" min="1" max="1000" value={target} onChange={e=>setTarget(e.target.value)} required /></label>
+          <label>Termin celu (opcjonalnie)<input type="date" value={dueDate} onChange={e=>setDueDate(e.target.value)} /></label>
           <button className="btn" disabled={saving || !exerciseId}>{saving ? 'Zapisuję…' : 'Dodaj cel'}</button>
         </form> : <p className="hint">Biblioteka ćwiczeń nie zawiera jeszcze opublikowanych pozycji.</p>}
       </section>
       <section className="training-card">
         <h2>Twoje cele ({goals.length})</h2>
         {goals.length ? goals.map(g=><div className="admin-list-row" key={g.id}>
-          <div><strong>{g.exercise?.name || 'Ćwiczenie'}</strong><div className="hint">{g.target_reps} powtórzeń · {g.achieved_at ? 'Osiągnięty' : 'W trakcie'}</div></div>
+          <div><strong>{g.exercise?.name || 'Ćwiczenie'}</strong><div className="hint">{g.target_reps} powtórzeń · {g.achieved_at ? 'Osiągnięty' : 'W trakcie'}{g.due_date ? ` · Termin: ${new Date(g.due_date+'T12:00:00').toLocaleDateString('pl-PL')}` : ''}</div></div>
           <div>{!g.achieved_at && <button className="btn small" onClick={()=>completeGoal(g.id)}>Osiągnięty</button>} <button className="btn ghost small" onClick={()=>removeGoal(g.id)}>Usuń</button></div>
         </div>) : <p className="hint">Nie masz jeszcze celów. Dodaj pierwszy powyżej.</p>}
       </section>
