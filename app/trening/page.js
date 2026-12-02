@@ -78,7 +78,7 @@ export default function TreningPage() {
     return () => { cancelled = true; };
   }, [sb, selectedWorkoutId, activeWorkout, exerciseOptions, progressionPrefs]);
 
-  const loadExercises = useCallback(async (workout, existing) => {
+  const loadExercises = useCallback(async (workout, existing, prefsOverride = progressionPrefs) => {
     const { data: rows, error } = await sb
       .from('plan_workout_exercises')
       .select('id, position, sets, progression_category, progression_offset, rest_min_seconds, rest_max_seconds, exercise:exercises(id, name, technique, rest_seconds, reps_min, reps_max, target_unit, photo1_url, photo2_url, video_url, category_id)')
@@ -152,6 +152,13 @@ export default function TreningPage() {
         }
 
         if (cancelled) return;
+        const savedProgressions = { ...DEFAULT_PROGRESSION, ...Object.fromEntries(Object.keys(DEFAULT_PROGRESSION).map(key => [key, profile?.[key] || DEFAULT_PROGRESSION[key]])) };
+        setProgressionPrefs(savedProgressions);
+        const { data: libraryRows, error: libraryError } = await sb.from('exercises')
+          .select('id,name,technique,rest_seconds,reps_min,reps_max,target_unit,photo1_url,photo2_url,video_url,category_id')
+          .eq('published', true).order('name');
+        if (libraryError) throw libraryError;
+        setExerciseOptions(libraryRows || []);
         setAvailablePlans(plans);
         setPlanWorkouts(workouts);
         setSelectedWorkoutId(inProgress?.plan_workout_id || workouts[0]?.id || '');
@@ -159,7 +166,7 @@ export default function TreningPage() {
 
         if (inProgress) {
           setActiveWorkout(inProgress);
-          await loadExercises(inProgress, true);
+          await loadExercises(inProgress, true, savedProgressions);
         }
       } catch (error) {
         if (!cancelled) setState({ loading: false, error: error.message || 'Nie udało się pobrać treningu.' });
