@@ -294,3 +294,43 @@ body:has(.floating-buy){padding-bottom:82px}
  .hero-visual{min-height:300px}
  .video-placeholder{min-height:210px}
 }
+
+
+/* Kalendarz treningowy — lekki, natywny w odbiorze interfejs */
+.calendar-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
+.calendar-head h1{font-size:clamp(38px,7vw,56px);margin:4px 0 8px}
+.calendar-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:18px;align-items:start}
+.calendar-card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 12px 40px rgba(20,20,30,.045);animation:calendar-in .45s ease both}
+.calendar-agenda{animation-delay:.08s}
+.calendar-monthbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.calendar-monthbar h2{font-size:22px;text-transform:capitalize;margin:0}
+.calendar-monthbar button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:25px;cursor:pointer;transition:background .2s,transform .2s}
+.calendar-monthbar button:hover{background:#f7f7f9;transform:scale(1.06)}
+.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;text-align:center}
+.calendar-weekdays{margin-bottom:8px;color:var(--muted);font-size:12px;font-weight:700}
+.calendar-day{min-width:0;aspect-ratio:1;border:0;border-radius:14px;background:#f7f7f9;color:var(--ink);font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:background .2s,transform .2s,color .2s}
+.calendar-day:hover{background:#fce8f0;transform:translateY(-2px)}
+.calendar-day.selected{background:var(--ink);color:#fff;box-shadow:0 5px 16px #17171b24}
+.calendar-day.today:not(.selected){outline:2px solid var(--pink);outline-offset:-2px}
+.calendar-day.empty{background:transparent;cursor:default}
+.calendar-day i{width:5px;height:5px;border-radius:50%;background:var(--pink);display:block}
+.calendar-day.selected i{background:#fff}
+.calendar-today{margin-top:16px;border:0;background:transparent;color:var(--pink-dark);font:700 13px Montserrat,system-ui,sans-serif;cursor:pointer}
+.calendar-agenda h2{font-size:25px;text-transform:capitalize;margin:7px 0 20px}
+.calendar-event{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.calendar-event-dot{width:10px;height:10px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 5px #fce8f0;flex:none}
+.calendar-event>div:nth-child(2){display:grid;gap:4px;flex:1}
+.calendar-event span,.calendar-event small{font-size:12px;color:var(--muted)}
+.calendar-event>button{width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:20px;cursor:pointer}
+.calendar-empty{display:grid;justify-items:center;text-align:center;padding:24px 12px 30px;color:var(--muted)}
+.calendar-empty>span{font-size:30px;color:var(--pink);margin-bottom:8px}
+.calendar-empty strong{color:var(--ink)}
+.calendar-empty p{font-size:13px;margin:5px 0}
+.calendar-form{border-top:1px solid var(--line);padding-top:18px;margin-top:8px;display:grid;gap:12px}
+.calendar-form h3{font-size:18px;margin:0}
+.calendar-form label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.calendar-form select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:500 14px Montserrat,system-ui,sans-serif}
+.calendar-form .btn{width:100%;margin-top:3px}
+@keyframes calendar-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.calendar-layout{grid-template-columns:1fr}.calendar-head{align-items:flex-start}.calendar-card{padding:17px}.calendar-days{gap:5px}.calendar-day{border-radius:11px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.calendar-card{animation:none}}
