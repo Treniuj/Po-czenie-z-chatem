@@ -62,7 +62,6 @@ export default function Panel() {
       <div className="panel-row"><span>Postępy i cele</span><span><a href="/postepy/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Otwórz cele →</a></span></div>
       <div className="panel-row"><span>Kalendarz</span><span><a href="/kalendarz/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Historia treningów →</a></span></div>
       <div className="panel-row"><span>Technika ćwiczeń</span><span><a href="/technika/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Biblioteka ćwiczeń →</a></span></div>
-      <div className="panel-row"><span>Jedzenie i regeneracja</span><span><a href="/jedzenie-i-regeneracja/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Materiały →</a></span></div>
       {admin && <div className="panel-row"><span>Administracja</span><span><a href="/admin/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Otwórz panel administratora →</a></span></div>}
       <div className="panel-row">
         <span>Dostęp</span>
