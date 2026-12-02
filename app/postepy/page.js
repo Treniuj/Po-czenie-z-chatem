@@ -1,0 +1,78 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import AuthShell from '../AuthShell';
+import { getSupabase } from '../../lib/supabase';
+
+export default function PostepyPage() {
+  const router = useRouter();
+  const sb = useMemo(() => getSupabase(), []);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [goals, setGoals] = useState([]);
+  const [exercises, setExercises] = useState([]);
+  const [exerciseId, setExerciseId] = useState('');
+  const [target, setTarget] = useState(15);
+  const [saving, setSaving] = useState(false);
+
+  async function load() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session?.user) return router.replace('/logowanie/');
+    const [{ data: goalRows, error: goalError }, { data: exerciseRows, error: exerciseError }] = await Promise.all([
+      sb.from('goals').select('id, target_reps, achieved_at, created_at, exercise:exercises(id,name)').eq('user_id', session.user.id).order('created_at', { ascending: false }),
+      sb.from('exercises').select('id,name').eq('published', true).order('name')
+    ]);
+    if (goalError || exerciseError) throw goalError || exerciseError;
+    setGoals(goalRows || []);
+    setExercises(exerciseRows || []);
+    if (!exerciseId && exerciseRows?.length) setExerciseId(exerciseRows[0].id);
+    setLoading(false);
+  }
+
+  useEffect(() => { load().catch(e => { setError(e.message || 'Nie udało się pobrać celów.'); setLoading(false); }); }, []);
+
+  async function addGoal(e) {
+    e.preventDefault(); setSaving(true); setError('');
+    const { data: { session } } = await sb.auth.getSession();
+    const { error: insertError } = await sb.from('goals').insert({ user_id: session.user.id, exercise_id: exerciseId, target_reps: Number(target) });
+    if (insertError) setError(insertError.message); else await load();
+    setSaving(false);
+  }
+
+  async function completeGoal(id) {
+    const { error: updateError } = await sb.from('goals').update({ achieved_at: new Date().toISOString() }).eq('id', id);
+    if (updateError) setError(updateError.message); else await load();
+  }
+
+  async function removeGoal(id) {
+    const { error: deleteError } = await sb.from('goals').delete().eq('id', id);
+    if (deleteError) setError(deleteError.message); else await load();
+  }
+
+  return <AuthShell>
+    <p className="training-eyebrow">TREN!UJ / POSTĘPY</p>
+    <h1>Twoje cele</h1>
+    <p className="hint">Ustal własny cel i oznacz go, gdy go osiągniesz. Bez narzuconych terminów.</p>
+    <p><Link href="/panel/">← Panel główny</Link></p>
+    {error && <div className="msg err" role="alert">{error}</div>}
+    {loading ? <p className="hint">Ładuję cele…</p> : <>
+      <section className="training-card">
+        <h2>Dodaj cel</h2>
+        {exercises.length ? <form className="admin-form" onSubmit={addGoal}>
+          <label>Ćwiczenie<select value={exerciseId} onChange={e=>setExerciseId(e.target.value)}>{exercises.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label>Docelowa liczba powtórzeń<input type="number" min="1" max="1000" value={target} onChange={e=>setTarget(e.target.value)} required /></label>
+          <button className="btn" disabled={saving || !exerciseId}>{saving ? 'Zapisuję…' : 'Dodaj cel'}</button>
+        </form> : <p className="hint">Biblioteka ćwiczeń nie zawiera jeszcze opublikowanych pozycji.</p>}
+      </section>
+      <section className="training-card">
+        <h2>Twoje cele ({goals.length})</h2>
+        {goals.length ? goals.map(g=><div className="admin-list-row" key={g.id}>
+          <div><strong>{g.exercise?.name || 'Ćwiczenie'}</strong><div className="hint">{g.target_reps} powtórzeń · {g.achieved_at ? 'Osiągnięty' : 'W trakcie'}</div></div>
+          <div>{!g.achieved_at && <button className="btn small" onClick={()=>completeGoal(g.id)}>Osiągnięty</button>} <button className="btn ghost small" onClick={()=>removeGoal(g.id)}>Usuń</button></div>
+        </div>) : <p className="hint">Nie masz jeszcze celów. Dodaj pierwszy powyżej.</p>}
+      </section>
+    </>}
+  </AuthShell>;
+}
