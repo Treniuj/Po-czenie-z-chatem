@@ -72,7 +72,7 @@ export default function TechnikaPage() {
     <AuthShell>
       <div className="exercise-library-head">
         <div><p className="training-eyebrow">TREN!UJ / BIBLIOTEKA</p><h1>Ćwiczenia</h1><p className="hint">Wybierz partię mięśniową i znajdź ćwiczenia do swojego treningu.</p></div>
-        <Link className="btn ghost small" href="/panel/">Panel główny</Link>
+        <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>
       </div>
       {error && <div className="msg err">{error}</div>}
       <section className="exercise-library-card">
@@ -85,7 +85,7 @@ export default function TechnikaPage() {
         </div>
         {loading ? <p className="hint">Ładuję ćwiczenia…</p> : filtered.length ? <div className="exercise-grid">
           {filtered.map(x => <article className="exercise-card" key={x.id}>
-            <div className="exercise-card-top"><span>{selectedGroup.label}</span><small>{x.rest_seconds || 60}s przerwy</small></div>
+            <div className="exercise-card-top"><span>{selectedGroup.label}</span></div>
             <h3>{x.name}</h3><p className="exercise-reps">{x.reps_min}–{x.reps_max} {x.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'}</p>
             {x.photo1_url || x.photo2_url ? <div className="training-media">{x.photo1_url && <img src={x.photo1_url} alt={x.name} />}{x.photo2_url && <img src={x.photo2_url} alt={x.name + ' — drugi etap'} />}</div> : null}
             {x.technique ? <p className="exercise-technique">{x.technique}</p> : <p className="exercise-missing">Opis techniki i materiały do tego ćwiczenia są w przygotowaniu.</p>}
