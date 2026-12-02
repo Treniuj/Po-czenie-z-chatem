@@ -371,9 +371,9 @@ export default function TreningPage() {
           session_data: { targetDurationMinutes }, updated_at: new Date().toISOString(),
         }).eq('id', launchConfig.plannedRecordId).eq('user_id', user.id).eq('status', 'planned').select('*').maybeSingle();
         if (error) throw error;
+        if (!data) throw new Error('Ten trening nie jest już zaplanowany. Odśwież panel i wybierz aktualny trening.');
         created = data;
-      }
-      if (!created) {
+      } else {
         const { data, error } = await sb.from('workouts').insert({
           user_id: user.id, plan_workout_id: selectedWorkoutId, mode, status: 'in_progress',
           started_at: new Date().toISOString(), session_data: { targetDurationMinutes },
