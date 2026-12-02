@@ -6,6 +6,7 @@ import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 
 const fmt = (d) => new Date(d).toLocaleDateString('pl-PL');
+const localDateKey = (d) => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
 
 export default function Panel() {
   const router = useRouter();
@@ -46,7 +47,7 @@ setState({ loading: false, email: user.email, nickname: profile?.nickname, acces
           const [{ data: plans }, { data: completedRows }, { data: plannedRows }] = await Promise.all([
             sb.from('plans').select('id,name').eq('published', true).order('sort_order'),
             sb.from('workouts').select('completed_at,plan_workout:plan_workouts(id,name,position,plan_id)').eq('user_id', user.id).eq('status', 'completed').order('completed_at', { ascending: false }).limit(20),
-            sb.from('workouts').select('id,plan_workout_id,planned_for,plan_workout:plan_workouts(id,name,position,plan_id)').eq('user_id', user.id).eq('status', 'planned').eq('planned_for', new Date().toLocaleDateString('en-CA')).order('created_at', { ascending: false }).limit(1),
+            sb.from('workouts').select('id,plan_workout_id,planned_for,plan_workout:plan_workouts(id,name,position,plan_id)').eq('user_id', user.id).eq('status', 'planned').eq('planned_for', localDateKey(new Date())).order('created_at', { ascending: false }).limit(1),
           ]);
           const planId = plans?.some(x => x.id === profile?.active_plan_id) ? profile.active_plan_id : plans?.[0]?.id;
           const { data: units } = planId ? await sb.from('plan_workouts').select('id,name,position,approx_minutes,plan_id').eq('plan_id', planId).order('position') : { data: [] };
@@ -54,7 +55,7 @@ setState({ loading: false, email: user.email, nickname: profile?.nickname, acces
           const lastDone = completedRows?.find(x => x.plan_workout?.plan_id === planId)?.plan_workout;
           const nextUnit = lastDone && units?.length ? (units.find(x => x.position > lastDone.position) || units[0]) : (units?.[0] || null);
           const recommended = todayPlan?.plan_workout || nextUnit || units?.[0] || null;
-          if (!cancelled) setStartRecommendation(recommended ? { workoutId: recommended.id, name: recommended.name, duration: recommended.approx_minutes || 60, reason: todayPlan ? 'Zaplanowany przez Ciebie na dziś' : lastDone ? 'Kolejny trening w Twoim planie' : 'Pierwszy trening z wybranego planu' } : null);
+          if (!cancelled) setStartRecommendation(recommended ? { workoutId: recommended.id, plannedRecordId: todayPlan?.id || '', name: recommended.name, duration: recommended.approx_minutes || 60, reason: todayPlan ? 'Zaplanowany przez Ciebie na dziś' : lastDone ? 'Kolejny trening w Twoim planie' : 'Pierwszy trening z wybranego planu' } : null);
         } catch (recommendationError) { console.warn('Nie udało się przygotować rekomendacji treningu:', recommendationError); }
       }
     })();
@@ -134,7 +135,7 @@ setState({ loading: false, email: user.email, nickname: profile?.nickname, acces
                 <button type="button" className={startMode === 'standard' ? 'selected' : ''} onClick={() => setStartMode('standard')}><strong>Standardowy</strong><small>Domyślny · serie po kolei</small></button>
                 <button type="button" className={startMode === 'circuit' ? 'selected' : ''} onClick={() => setStartMode('circuit')}><strong>Obwodowy</strong><small>Ćwiczenia w obwodach</small></button>
               </div>
-              <button className="btn start-modal-submit" type="button" onClick={() => { const params = new URLSearchParams({duration:startDuration,mode:startMode}); if (startRecommendation?.workoutId) params.set('workoutId',startRecommendation.workoutId); router.push('/trening/?' + params.toString()); }}>Rozpocznij trening <span>→</span></button>
+              <button className="btn start-modal-submit" type="button" onClick={() => { const params = new URLSearchParams({duration:startDuration,mode:startMode}); if (startRecommendation?.workoutId) params.set('workoutId',startRecommendation.workoutId); if (startRecommendation?.plannedRecordId) params.set('plannedRecordId',startRecommendation.plannedRecordId); router.push('/trening/?' + params.toString()); }}>Rozpocznij trening <span>→</span></button>
               <p className="start-modal-footnote">Możesz zmienić proponowaną jednostkę przed rozpoczęciem na ekranie treningu.</p>
             </section>
           </div>
