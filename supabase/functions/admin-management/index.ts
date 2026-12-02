@@ -4,6 +4,7 @@ const allowedOrigins = new Set([
   "https://treniuj.pl",
   "https://www.treniuj.pl",
   "https://po-czenie-z-chatem.pages.dev",
+  "https://po-czenie-z-chatem.treniujmarka.workers.dev",
   "http://localhost:3000",
   "http://127.0.0.1:3000",
 ]);
