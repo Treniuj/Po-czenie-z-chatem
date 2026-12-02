@@ -24,7 +24,7 @@ export default function TreningPage() {
   const [mode, setMode] = useState('standard');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const [restSeconds, setRestSeconds] = useState(60);
+  const [restSeconds, setRestSeconds] = useState(120);
   const [timer, setTimer] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerEndsAt, setTimerEndsAt] = useState(null);
@@ -43,7 +43,7 @@ export default function TreningPage() {
     let cancelled = false;
     (async () => {
       setPreviewLoading(true);
-      const { data, error } = await sb.from('plan_workout_exercises').select('id,position,sets,exercise:exercises(name,reps_min,reps_max,target_unit,rest_seconds)').eq('plan_workout_id', selectedWorkoutId).order('position');
+      const { data, error } = await sb.from('plan_workout_exercises').select('id,position,sets,rest_min_seconds,rest_max_seconds,exercise:exercises(name,reps_min,reps_max,target_unit,rest_seconds)').eq('plan_workout_id', selectedWorkoutId).order('position');
       if (!cancelled) { setPreviewExercises(error ? [] : (data || []).filter(x=>x.exercise)); setPreviewLoading(false); }
     })();
     return () => { cancelled = true; };
@@ -52,7 +52,7 @@ export default function TreningPage() {
   const loadExercises = useCallback(async (workout, existing) => {
     const { data: rows, error } = await sb
       .from('plan_workout_exercises')
-      .select('id, position, sets, exercise:exercises(id, name, technique, rest_seconds, reps_min, reps_max, target_unit, photo1_url, photo2_url, video_url)')
+      .select('id, position, sets, rest_min_seconds, rest_max_seconds, exercise:exercises(id, name, technique, rest_seconds, reps_min, reps_max, target_unit, photo1_url, photo2_url, video_url)')
       .eq('plan_workout_id', workout.plan_workout_id)
       .order('position', { ascending: true });
 
@@ -66,7 +66,7 @@ export default function TreningPage() {
     const savedActiveIndex = ids.indexOf(workout.session_data?.activeExerciseId);
     setActiveIndex(savedActiveIndex >= 0 ? savedActiveIndex : 0);
     const selected = valid[savedActiveIndex >= 0 ? savedActiveIndex : 0];
-    setRestSeconds(Number(workout.session_data?.restSeconds) || selected?.exercise?.rest_seconds || 60);
+    setRestSeconds(Number(workout.session_data?.restSeconds) || selected?.rest_min_seconds || selected?.exercise?.rest_seconds || 60);
     const { data: savedSets, error: setsError } = await sb
       .from('workout_sets')
       .select('id, plan_workout_exercise_id, set_number, reps, value_unit')
@@ -397,7 +397,7 @@ export default function TreningPage() {
                   </button>
                 ))}
               </div>
-              {selectedWorkoutId && <div className="training-preview"><div className="training-preview-heading"><div><span className="training-eyebrow">PODGLĄD JEDNOSTKI</span><h3>{planWorkouts.find(x=>x.id===selectedWorkoutId)?.name}</h3></div><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span></div>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong><small>{row.sets} serie · {row.exercise?.reps_min ?? 10}–{row.exercise?.reps_max ?? 10} {row.exercise?.target_unit === 'seconds' ? 'sek.' : 'powt.'} · przerwa {row.exercise?.rest_seconds ?? 60}s</small></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</div>}
+              {selectedWorkoutId && <div className="training-preview"><div className="training-preview-heading"><div><span className="training-eyebrow">PODGLĄD JEDNOSTKI</span><h3>{planWorkouts.find(x=>x.id===selectedWorkoutId)?.name}</h3></div><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span></div>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong><small>{row.sets} serie · {row.exercise?.reps_min ?? 10}–{row.exercise?.reps_max ?? 10} {row.exercise?.target_unit === 'seconds' ? 'sek.' : 'powt.'} · odpoczynek {fmtTime(row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60)}{(row.rest_max_seconds ?? row.rest_min_seconds) !== (row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60) ? '–' + fmtTime(row.rest_max_seconds) : ''}</small></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</div>}
               <div className="training-mode">
                 <label htmlFor="mode">Tryb treningu</label>
                 <select id="mode" value={mode} onChange={(e) => setMode(e.target.value)}>
@@ -461,7 +461,7 @@ export default function TreningPage() {
                 </div>
 
                 <div className="training-rest">
-                  <div><strong>Przerwa</strong><span>Ustaw własny czas odpoczynku</span></div>
+                  <div><strong>Sugerowany odpoczynek: {fmtTime(currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60)}{(currentExercise.rest_max_seconds ?? currentExercise.rest_min_seconds) !== (currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60) ? '–' + fmtTime(currentExercise.rest_max_seconds) : ''}</strong><span>Możesz dostosować czas i uruchomić timer</span></div>
                   <input aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { setRestSeconds(Math.max(0, Number(e.target.value) || 0)); saveSession({ restSeconds: Math.max(0, Number(e.target.value) || 0) }); }} />
                   <button className="btn small" onClick={() => { const end=Date.now()+restSeconds*1000; setTimer(restSeconds); setTimerEndsAt(end); setTimerRunning(true); }}>Start przerwy</button>
                 </div>
@@ -474,8 +474,8 @@ export default function TreningPage() {
                 </div>
 
                 <div className="training-navigation">
-                  <button className="btn ghost small" disabled={currentIndex <= 0} onClick={() => { setActiveIndex(currentIndex - 1); saveSession({ activeExerciseId: orderedExercises[currentIndex - 1]?.id }); }}>Poprzednie</button>
-                  <button className="btn small" disabled={currentIndex >= orderedExercises.length - 1} onClick={() => { setActiveIndex(currentIndex + 1); saveSession({ activeExerciseId: orderedExercises[currentIndex + 1]?.id }); }}>Następne ćwiczenie</button>
+                  <button className="btn ghost small" disabled={currentIndex <= 0} onClick={() => { const next = orderedExercises[currentIndex - 1]; setActiveIndex(currentIndex - 1); if (next) setRestSeconds(next.rest_min_seconds ?? next.exercise.rest_seconds ?? 60); saveSession({ activeExerciseId: next?.id, restSeconds: next?.rest_min_seconds ?? next?.exercise?.rest_seconds ?? 60 }); }}>Poprzednie</button>
+                  <button className="btn small" disabled={currentIndex >= orderedExercises.length - 1} onClick={() => { const next = orderedExercises[currentIndex + 1]; setActiveIndex(currentIndex + 1); if (next) setRestSeconds(next.rest_min_seconds ?? next.exercise.rest_seconds ?? 60); saveSession({ activeExerciseId: next?.id, restSeconds: next?.rest_min_seconds ?? next?.exercise?.rest_seconds ?? 60 }); }}>Następne ćwiczenie</button>
                 </div>
               </div>
             ) : <p className="hint">Nie ma już ćwiczeń do wykonania. Możesz zakończyć trening.</p>}
@@ -497,7 +497,7 @@ export default function TreningPage() {
             <ol className="training-exercise-list">
               {orderedExercises.map((item, index) => (
                 <li key={item.id} className={(skipped.includes(item.id) ? 'is-skipped' : '') + (currentExercise?.id === item.id ? ' is-current' : '')}>
-                  <button onClick={() => { setActiveIndex(index); saveSession({ activeExerciseId: item.id }); }}>
+                  <button onClick={() => { setActiveIndex(index); setRestSeconds(item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60); saveSession({ activeExerciseId: item.id, restSeconds: item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60 }); }}>
                     <span>{index + 1}. {item.exercise.name}</span>
                     <small>{item.sets} serii</small>
                   </button>
