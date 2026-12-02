@@ -617,3 +617,6 @@ summary{font-size:15px}
 .training-start-toast{position:fixed;z-index:1300;top:24px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:14px 22px;border-radius:999px;background:#17171b;color:#fff;box-shadow:0 12px 36px #0003;font-weight:800;text-align:center;animation:trainingToastIn .2s ease-out}
 @keyframes trainingToastIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(max-width:480px){.start-modal{padding:22px 18px}.start-recommendation{align-items:flex-start;flex-direction:column}.start-modal-options button{padding:12px 4px;font-size:14px}}
+
+.start-modal-select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:600 15px inherit}
+.start-modal-select:focus{outline:2px solid var(--pink);outline-offset:2px}
