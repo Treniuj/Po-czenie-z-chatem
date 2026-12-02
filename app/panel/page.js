@@ -52,29 +52,55 @@ export default function Panel() {
   const { access } = state;
   const active = access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date();
 
+  const navItems = [
+    { href: '/trening/', icon: '▶', title: 'Trening', desc: 'Rozpocznij ćwiczenia i zapisuj serie', action: 'Otwórz trening', featured: true },
+    { href: '/kalendarz/', icon: '▦', title: 'Kalendarz', desc: 'Zaplanuj trening na wybrany dzień', action: 'Zaplanuj trening' },
+    { href: '/postepy/', icon: '↗', title: 'Postępy i cele', desc: 'Sprawdzaj swoje wyniki i realizację celów', action: 'Zobacz postępy' },
+    { href: '/technika/', icon: '◎', title: 'Technika ćwiczeń', desc: 'Przejrzyj bibliotekę ćwiczeń', action: 'Otwórz bibliotekę' },
+    { href: '/ustawienia/', icon: '⚙', title: 'Ustawienia', desc: 'Zarządzaj kontem i powiadomieniami', action: 'Ustawienia konta' },
+  ];
+
   return (
     <AuthShell>
-      <h1>Cześć, {state.nickname || 'sportowcu'}!</h1>
-      <p className="hint">Witaj w Tren!uj. Tutaj sprawdzisz swój dostęp i przejdziesz do treningu.</p>
-      <div className="panel-row"><span>E-mail</span><span>{state.email}</span></div>
-      <div className="panel-row"><span>Trening</span><span><a href="/trening/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Otwórz trening →</a></span></div>
-      <div className="panel-row"><span>Ustawienia</span><span><a href="/ustawienia/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Konto i powiadomienia →</a></span></div>
-      <div className="panel-row"><span>Postępy i cele</span><span><a href="/postepy/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Otwórz cele →</a></span></div>
-      <div className="panel-row"><span>Kalendarz</span><span><a href="/kalendarz/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Zaplanuj trening →</a></span></div>
-      <div className="panel-row"><span>Technika ćwiczeń</span><span><a href="/technika/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Biblioteka ćwiczeń →</a></span></div>
-      {admin && <div className="panel-row"><span>Administracja</span><span><a href="/admin/" style={{ color: 'var(--pink-dark)', fontWeight: 700 }}>Otwórz panel administratora →</a></span></div>}
-      <div className="panel-row">
-        <span>Dostęp</span>
-        <span>{active ? `aktywny do ${fmt(access.ends_at)}` : 'brak aktywnego dostępu'}</span>
-      </div>
-      {access && (
-        <div className="panel-row"><span>Okres dostępu</span><span>{fmt(access.starts_at)} – {fmt(access.ends_at)}</span></div>
-      )}
-      {!active && <div className="panel-purchase"><strong>Odblokuj pełny dostęp do Tren!uj</strong><p>89,99 zł za 365 dni. Jednorazowa płatność, bez automatycznego odnawiania.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp</a> : <p className="hint">Płatność online jest w trakcie konfiguracji.</p>}</div>}
-      {paymentMessage && <div className="msg err" role="status">{paymentMessage}</div>}
-      <div className="auth-links">
-        <button className="btn ghost" onClick={logout} style={{ marginTop: 8 }}>Wyloguj się</button>
-      </div>
+      <main className="dashboard">
+        <header className="dashboard-welcome">
+          <div>
+            <span className="dashboard-kicker">TREN!UJ / TWOJA STREFA</span>
+            <h1>Cześć, {state.nickname || 'sportowcu'}<span>!</span></h1>
+            <p className="hint">Dobrze Cię widzieć. Na co dziś masz ochotę?</p>
+          </div>
+          <div className={'dashboard-access ' + (active ? 'is-active' : 'is-inactive')}>
+            <span className="dashboard-access-dot" />
+            <div><small>STATUS DOSTĘPU</small><strong>{active ? 'Aktywny' : 'Nieaktywny'}</strong></div>
+          </div>
+        </header>
+
+        <section className="dashboard-account">
+          <div className="dashboard-account-icon">✦</div>
+          <div className="dashboard-account-copy"><small>ZALOGOWANO JAKO</small><strong>{state.email}</strong></div>
+          <div className="dashboard-account-period"><small>TWÓJ DOSTĘP</small><strong>{active ? 'Do ' + fmt(access.ends_at) : 'Brak aktywnego dostępu'}</strong></div>
+        </section>
+
+        <div className="dashboard-section-title"><div><span className="dashboard-kicker">TWOJE MOŻLIWOŚCI</span><h2>Wybierz, co robimy</h2></div></div>
+        <section className="dashboard-grid">
+          {navItems.map((item) => (
+            <a key={item.href} href={item.href} className={'dashboard-tile' + (item.featured ? ' dashboard-tile-featured' : '')}>
+              <span className="dashboard-tile-icon">{item.icon}</span>
+              <span className="dashboard-tile-copy"><strong>{item.title}</strong><small>{item.desc}</small></span>
+              <span className="dashboard-tile-action">{item.action} <b>→</b></span>
+            </a>
+          ))}
+          {admin && <a href="/admin/" className="dashboard-tile"><span className="dashboard-tile-icon">⌘</span><span className="dashboard-tile-copy"><strong>Administracja</strong><small>Zarządzaj platformą Tren!uj</small></span><span className="dashboard-tile-action">Panel administratora <b>→</b></span></a>}
+        </section>
+
+        <section className="dashboard-access-detail">
+          <div><span className="dashboard-kicker">TWÓJ PLAN</span><h3>{active ? 'Masz pełny dostęp do Tren!uj' : 'Odblokuj wszystkie możliwości'}</h3><p>{active ? 'Możesz korzystać z treningów, planować sesje i zapisywać postępy.' : 'Uzyskaj dostęp na 365 dni. Jedna płatność, bez automatycznego odnawiania.'}</p></div>
+          {active ? <div className="dashboard-date"><small>DOSTĘP WAŻNY DO</small><strong>{fmt(access.ends_at)}</strong></div> : <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp · 89,99 zł <span>→</span></a>}
+        </section>
+        {access && <p className="dashboard-period-note">Okres dostępu: {fmt(access.starts_at)} – {fmt(access.ends_at)}</p>}
+        {paymentMessage && <div className="msg err" role="status">{paymentMessage}</div>}
+        <footer className="dashboard-footer"><span>Tren!uj · Twój trening, Twoje tempo.</span><button className="btn ghost small" onClick={logout}>Wyloguj się</button></footer>
+      </main>
     </AuthShell>
   );
-}
+}}
