@@ -27,6 +27,7 @@ export default function TreningPage() {
   const [timer, setTimer] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || '';
 
   const sb = useMemo(() => getSupabase(), []);
 
@@ -67,6 +68,17 @@ export default function TreningPage() {
         const { data: sessionData } = await sb.auth.getSession();
         const user = sessionData.session?.user;
         if (!user) return router.replace('/logowanie/');
+        const { data: adminRow, error: adminError } = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+        if (adminError) throw adminError;
+        if (!adminRow) {
+          const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
+          if (syncError) throw new Error('Nie udało się potwierdzić płatności. Odśwież stronę za chwilę.');
+          const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(10);
+          if (accessError) throw accessError;
+          const now = Date.now();
+          const hasAccess = (accessRows || []).some((item) => new Date(item.starts_at).getTime() <= now && new Date(item.ends_at).getTime() > now);
+          if (!hasAccess) { if (!cancelled) setState({ loading: false, locked: true, nickname: 'sportowcu', error: '' }); return; }
+        }
 
         const [{ data: profile, error: profileError }, { data: inProgress, error: activeError }] = await Promise.all([
           sb.from('profiles').select('nickname, active_plan_id').eq('id', user.id).maybeSingle(),
@@ -225,6 +237,7 @@ export default function TreningPage() {
   const currentIndex = currentExercise ? orderedExercises.findIndex((item) => item.id === currentExercise.id) : -1;
 
   if (state.loading) return <AuthShell><p className="hint">Ładuję trening…</p></AuthShell>;
+  if (state.locked) return <AuthShell><div className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Trening jest zablokowany</h1><p className="hint">Twój plan jest opublikowany, ale treningi są dostępne po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, a następnie odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></div></AuthShell>;
 
   return (
     <AuthShell>
