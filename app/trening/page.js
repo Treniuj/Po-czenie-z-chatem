@@ -42,6 +42,14 @@ export default function TreningPage() {
   const [planWorkouts, setPlanWorkouts] = useState([]);
   const [availablePlans, setAvailablePlans] = useState([]);
   const [selectedWorkoutId, setSelectedWorkoutId] = useState('');
+  const [targetDurationMinutes, setTargetDurationMinutes] = useState(60);
+  const [startToast, setStartToast] = useState('');
+  const [launchConfig] = useState(() => {
+    if (typeof window === 'undefined') return {};
+    const params = new URLSearchParams(window.location.search);
+    const duration = Number(params.get('duration'));
+    return { workoutId: params.get('workoutId') || '', duration: [30, 60, 90].includes(duration) ? duration : 60, mode: params.get('mode') === 'circuit' ? 'circuit' : 'standard' };
+  });
   const [activeWorkout, setActiveWorkout] = useState(null);
   const [exercises, setExercises] = useState([]);
   const [exerciseOptions, setExerciseOptions] = useState([]);
@@ -96,6 +104,7 @@ export default function TreningPage() {
     const ids = withOverrides.map((row) => row.id);
     setSkipped(Array.isArray(workout.session_data?.skippedIds) ? workout.session_data.skippedIds : []);
     setMode(workout.mode || 'standard');
+    setTargetDurationMinutes(Number(workout.session_data?.targetDurationMinutes) || 60);
     setNote(workout.note || '');
     const savedActiveIndex = ids.indexOf(workout.session_data?.activeExerciseId);
     setActiveIndex(savedActiveIndex >= 0 ? savedActiveIndex : 0);
@@ -161,7 +170,8 @@ export default function TreningPage() {
         setExerciseOptions(libraryRows || []);
         setAvailablePlans(plans);
         setPlanWorkouts(workouts);
-        setSelectedWorkoutId(inProgress?.plan_workout_id || workouts[0]?.id || '');
+        setSelectedWorkoutId(inProgress?.plan_workout_id || (workouts.some(x => x.id === launchConfig.workoutId) ? launchConfig.workoutId : workouts[0]?.id) || '');
+        if (!inProgress) { setMode(launchConfig.mode || 'standard'); setTargetDurationMinutes(launchConfig.duration || 60); }
         setState({ loading: false, nickname: profile?.nickname || 'sportowcu', planId, error: '' });
 
         if (inProgress) {
@@ -173,7 +183,7 @@ export default function TreningPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [sb, router, loadExercises]);
+  }, [sb, router, loadExercises, launchConfig]);
 
   useEffect(() => {
     if ('Notification' in window) setNotificationPermission(Notification.permission);
@@ -360,11 +370,14 @@ export default function TreningPage() {
         mode,
         status: 'in_progress',
         started_at: new Date().toISOString(),
-        session_data: {},
+        session_data: { targetDurationMinutes },
       }).select('*').single();
       if (error) throw error;
       setActiveWorkout(created);
       await loadExercises(created, false);
+      const chosenName = planWorkouts.find(item => item.id === selectedWorkoutId)?.name || 'Trening';
+      setStartToast(chosenName + ' · trening ' + (mode === 'circuit' ? 'obwodowy' : 'standardowy'));
+      window.setTimeout(() => setStartToast(''), 1800);
     } catch (error) {
       setState((s) => ({ ...s, error: error.message || 'Nie udało się rozpocząć treningu. Sprawdź, czy masz aktywny dostęp.' }));
     } finally {
@@ -481,6 +494,7 @@ export default function TreningPage() {
         {!activeWorkout && <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>}
       </div>
 
+      {startToast && <div className="training-start-toast" role="status">{startToast}</div>}
       {state.error && <div className="msg err" role="alert">{state.error}</div>}
       {state.notificationMessage && <div className="msg" role="status">{state.notificationMessage}</div>}
       {state.completed && (
@@ -530,7 +544,7 @@ export default function TreningPage() {
                 ))}
               </div>
               {selectedWorkoutId && <div className="training-preview"><div className="training-preview-heading"><div><span className="training-eyebrow">PODGLĄD JEDNOSTKI</span><h3>{planWorkouts.find(x=>x.id===selectedWorkoutId)?.name}</h3></div><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span></div>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong><small>{row.sets} serie · {row.exercise?.reps_min ?? 10}–{row.exercise?.reps_max ?? 10} {row.exercise?.target_unit === 'seconds' ? 'sek.' : 'powt.'} · odpoczynek {fmtTime(row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60)}{(row.rest_max_seconds ?? row.rest_min_seconds) !== (row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60) ? '–' + fmtTime(row.rest_max_seconds) : ''}</small></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</div>}
-              <p className="hint">Tryb treningu: standardowy</p>
+              <p className="hint">Tryb treningu: {mode === 'circuit' ? 'obwodowy' : 'standardowy'} · cel czasu: {targetDurationMinutes} min</p>
               <button className="btn" disabled={!selectedWorkoutId || busy} onClick={startWorkout}>{busy ? 'Uruchamiam…' : 'Rozpocznij trening'}</button>
             </>
           ) : (
@@ -547,7 +561,7 @@ export default function TreningPage() {
                 <span className="training-eyebrow">{mode === 'circuit' ? 'TRYB OBWODOWY' : 'TRYB STANDARDOWY'}</span>
                 <h2>{planWorkouts.find((item) => item.id === activeWorkout.plan_workout_id)?.name || 'Trening'}</h2>
               </div>
-              <span className="training-progress">{completedExercises}/{orderedExercises.length} ćwiczeń</span>
+              <span className="training-progress">{completedExercises}/{orderedExercises.length} ćwiczeń · cel {targetDurationMinutes} min</span>
             </div>
 
             <div className="training-progress-track"><span style={{ width: (orderedExercises.length ? Math.min(100, completedExercises / orderedExercises.length * 100) : 0) + '%' }} /></div><p className="training-progress-caption">Tren!uj · {completedExercises}/{orderedExercises.length} ćwiczeń ukończonych · {completedSets}/{totalSets} serii</p>
