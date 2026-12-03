@@ -11,7 +11,7 @@ export default function KalendarzPage(){
  const router=useRouter(),sb=useMemo(()=>getSupabase(),[]);
  const [month,setMonth]=useState(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1));
  const [selected,setSelected]=useState(()=>iso(new Date()));
- const [plans,setPlans]=useState([]),[units,setUnits]=useState([]),[rows,setRows]=useState([]),[goals,setGoals]=useState([]);
+ const [plans,setPlans]=useState([]),[units,setUnits]=useState([]),[rows,setRows]=useState([]),[goals,setGoals]=useState([]),[userId,setUserId]=useState('');
  const [planId,setPlanId]=useState(''),[unitId,setUnitId]=useState(''),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState('');
  const [detailWorkout,setDetailWorkout]=useState(null),[detailExercises,setDetailExercises]=useState([]),[detailLoading,setDetailLoading]=useState(false);
  const load=useCallback(async()=>{
@@ -19,13 +19,30 @@ export default function KalendarzPage(){
   const {error:syncError}=await sb.functions.invoke('ecomfly-access',{body:{}});if(syncError)throw new Error('Nie udało się potwierdzić dostępu. Spróbuj ponownie.');
   const {data:access,error:ae}=await sb.from('access_periods').select('starts_at,ends_at').eq('user_id',session.user.id);if(ae)throw ae;
   const now=Date.now();if(!(access||[]).some(x=>new Date(x.starts_at).getTime()<=now&&new Date(x.ends_at).getTime()>now))throw new Error('Kalendarz jest dostępny po aktywowaniu dostępu do Tren!uj.');
-  const [{data:p,error:pe},{data:w,error:we},{data:g,error:ge}]=await Promise.all([
+  const [{data:p,error:pe},{data:g,error:ge}]=await Promise.all([
    sb.from('plans').select('id,name').eq('published',true).order('sort_order'),
-   sb.from('workouts').select('id,status,planned_for,completed_at,started_at,duration_seconds,note,mode,session_data,plan_workout_id,plan_workout:plan_workouts(name,approx_minutes,plan:plans(name))').eq('user_id',session.user.id).order('created_at'),
    sb.from('goals').select('id,target_reps,due_date,achieved_at,exercise:exercises(name)').eq('user_id',session.user.id).not('due_date','is',null).order('due_date')
-  ]);if(pe||we||ge)throw pe||we||ge;setPlans(p||[]);setPlanId(v=>v||p?.[0]?.id||'');setRows(w||[]);setGoals(g||[]);setLoading(false);
+  ]);if(pe||ge)throw pe||ge;setUserId(session.user.id);setPlans(p||[]);setPlanId(v=>v||p?.[0]?.id||'');setGoals(g||[]);setLoading(false);
  },[sb,router]);
  useEffect(()=>{load().catch(e=>{setError(e.message||'Błąd kalendarza');setLoading(false);});},[load]);
+ useEffect(()=>{
+  if(!userId)return;
+  let cancelled=false;
+  const start=iso(new Date(month.getFullYear(),month.getMonth(),1));
+  const end=iso(new Date(month.getFullYear(),month.getMonth()+1,1));
+  const startTime=start+'T00:00:00';
+  const endTime=end+'T00:00:00';
+  (async()=>{
+   const {data,error:e}=await sb.from('workouts')
+    .select('id,status,planned_for,completed_at,started_at,duration_seconds,note,mode,session_data,plan_workout_id,plan_workout:plan_workouts(name,approx_minutes,plan:plans(name))')
+    .eq('user_id',userId)
+    .or(`and(planned_for.gte.${start},planned_for.lt.${end}),and(completed_at.gte.${startTime},completed_at.lt.${endTime}),and(started_at.gte.${startTime},started_at.lt.${endTime})`)
+    .order('created_at',{ascending:false});
+   if(e)throw e;
+   if(!cancelled)setRows(data||[]);
+  })().catch(e=>{if(!cancelled)setError(e.message||'Nie udało się pobrać treningów z tego miesiąca.');});
+  return()=>{cancelled=true;};
+ },[sb,userId,month]);
  useEffect(()=>{if(!planId){setUnits([]);return;}sb.from('plan_workouts').select('id,name,approx_minutes').eq('plan_id',planId).order('position').then(({data,error:e})=>{if(e)setError(e.message);else{setUnits(data||[]);setUnitId(data?.[0]?.id||'');}});},[sb,planId]);
  const days=useMemo(()=>{const first=new Date(month.getFullYear(),month.getMonth(),1),offset=(first.getDay()+6)%7,count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),total=Math.ceil((offset+count)/7)*7;return Array.from({length:total},(_,i)=>{const n=i-offset+1;return n<1||n>count?null:new Date(month.getFullYear(),month.getMonth(),n);});},[month]);
  const events=rows.filter(r=>workoutDate(r)===selected),monthRows=rows.filter(r=>{const date=workoutDate(r);if(!date)return false;const d=new Date(date+'T12:00:00');return d.getMonth()===month.getMonth()&&d.getFullYear()===month.getFullYear();}),dueGoals=goals.filter(g=>g.due_date===selected),monthGoals=goals.filter(g=>{const d=new Date(g.due_date+'T12:00:00');return d.getMonth()===month.getMonth()&&d.getFullYear()===month.getFullYear();});
