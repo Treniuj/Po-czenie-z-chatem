@@ -658,3 +658,6 @@ summary{font-size:15px}
 .calendar-detail-note{margin:14px 0;padding:13px;border-radius:12px;background:#fff5fa;font-size:13px}
 .calendar-detail-note p{margin:5px 0 0;white-space:pre-wrap}
 @media(max-width:520px){.calendar-detail-modal{padding:22px 16px}.calendar-detail-exercise-head{flex-direction:column;gap:5px}}
+
+.training-set-row>span{display:flex;flex-direction:column;gap:3px;min-width:76px}
+.training-set-target{display:block;color:var(--pink-dark);font-size:10px;font-weight:800;line-height:1.2;white-space:nowrap}
