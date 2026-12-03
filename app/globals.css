@@ -871,3 +871,11 @@ p,.landing-lead,.landing-intro-copy,.landing-feature p,.landing-steps p,
 .landing-video-placeholder small{color:#c6c6ce;font-size:11px}
 @media(max-width:850px){.landing-overview{grid-template-columns:1fr;gap:32px}}
 @media(max-width:620px){.landing-overview{gap:26px}.landing-overview-list{gap:10px}.landing-overview-list li{font-size:12px}.landing-video-placeholder{min-height:190px;border-radius:19px}}
+
+
+/* Hero: film bezpośrednio pod przyciskami, bez dekoracyjnego znaku */
+.landing-hero-inner.landing-hero-single{display:block;max-width:980px}
+.landing-hero-single .landing-hero-copy{max-width:780px}
+.landing-hero-single .landing-hero-video{margin-top:34px;width:100%;max-width:900px;min-height:280px}
+@media(min-width:851px){.landing-hero-single .landing-hero-copy{max-width:850px}.landing-hero-single .landing-hero-video{aspect-ratio:16/7}}
+@media(max-width:620px){.landing-hero-single .landing-hero-video{margin-top:25px;min-height:190px}}
