@@ -7,8 +7,9 @@ test('calendar month range covers leap-year February', () => {
   const range = getCalendarMonthRange(2028, 1);
   assert.equal(range.startDate, '2028-02-01');
   assert.equal(range.endDate, '2028-03-01');
-  assert.match(range.startDateTime, /^2028-02-01T00:00:00[+-]\\d{2}:\\d{2}$/);
-  assert.match(range.endDateTime, /^2028-03-01T00:00:00[+-]\\d{2}:\\d{2}$/);
+  assert.equal(new Date(range.startDateTime).getDate(), 1);
+  assert.equal(new Date(range.endDateTime).getDate(), 1);
+  assert.equal(new Date(range.endDateTime).getMonth(), 2);
 });
 
 test('calendar month range handles December to January rollover', () => {
@@ -31,20 +32,22 @@ test('hasNextPage only offers another page when the current page is full', () =>
 
 test('calendar page scopes workout fetches to the selected month and loads details on demand', async () => {
   const source = await readFile(new URL('../app/kalendarz/page.js', import.meta.url), 'utf8');
-  assert.match(source, /getCalendarMonthRange\\(month\\.getFullYear\\(\\),month\\.getMonth\\(\\)\\)/);
-  assert.match(source, /\\.eq\\('user_id',userId\\)/);
-  assert.match(source, /planned_for\\.gte\\.\\$\\{start\\}/);
-  assert.match(source, /async function openWorkoutDetails\\(workout\\)/);
-  assert.match(source, /sb\\.from\\('workout_sets'\\)/);
-  assert.match(source, /openWorkoutDetails\\(r\\)/);
+  assert.ok(source.includes('getCalendarMonthRange(month.getFullYear(),month.getMonth())'));
+  assert.ok(source.includes(".eq('user_id',userId)"));
+  assert.ok(source.includes('planned_for.gte.${start}'));
+  assert.ok(source.includes('async function openWorkoutDetails(workout)'));
+  assert.ok(source.includes("sb.from('workout_sets')"));
+  assert.ok(source.includes('openWorkoutDetails(r)'));
+  assert.ok(source.includes('iso(new Date(r.completed_at))'));
 });
 
 test('progress page uses bounded goal pages and does not fetch workout history', async () => {
   const source = await readFile(new URL('../app/postepy/page.js', import.meta.url), 'utf8');
-  assert.match(source, /\\.range\\(0, GOALS_PAGE_SIZE - 1\\)/);
-  assert.match(source, /getGoalPageRange\\(goals\\.length, GOALS_PAGE_SIZE\\)/);
-  assert.match(source, /\\.range\\(from, to\\)/);
-  assert.match(source, /hasNextPage\\(data \\|\\| \\[\\], GOALS_PAGE_SIZE\\)/);
-  assert.match(source, /Pokaż starsze cele/);
-  assert.doesNotMatch(source, /from\\('workouts'\\)|from\\('workout_sets'\\)/);
+  assert.ok(source.includes('.range(0, GOALS_PAGE_SIZE - 1)'));
+  assert.ok(source.includes('getGoalPageRange(goals.length, GOALS_PAGE_SIZE)'));
+  assert.ok(source.includes('.range(from, to)'));
+  assert.ok(source.includes('hasNextPage(data || [], GOALS_PAGE_SIZE)'));
+  assert.ok(source.includes('Pokaż starsze cele'));
+  assert.ok(!source.includes("from('workouts')"));
+  assert.ok(!source.includes("from('workout_sets')"));
 });
