@@ -6,7 +6,7 @@ import {getSupabase} from '../../lib/supabase';
 import {getCalendarMonthRange,toLocalDateString} from '../../lib/tracking-pagination.mjs';
 const iso=toLocalDateString;
 const same=(a,b)=>a===b;
-const workoutDate=r=>r.planned_for||(r.completed_at?r.completed_at.slice(0,10):r.started_at?.slice(0,10)||null);
+const workoutDate=r=>r.planned_for||(r.completed_at?iso(new Date(r.completed_at)):r.started_at?iso(new Date(r.started_at)):null);
 const durationLabel=value=>{const n=Math.max(0,Number(value)||0);return `${Math.floor(n/60)} min ${n%60} s`;};
 export default function KalendarzPage(){
  const router=useRouter(),sb=useMemo(()=>getSupabase(),[]);
