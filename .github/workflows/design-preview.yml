@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_PUBLIC_SUPABASE_URL: https://fhyvpamvjfmnamawtxdt.supabase.co
-      NEXT_PUBLIC_SUPABASE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_KEY }}
+      NEXT_PUBLIC_SUPABASE_KEY: sb_publishable_bhx6TVbpmt3Sl_Dik4Stmg_plV-6Bvq
     steps:
       - name: Checkout
         uses: actions/checkout@v4
