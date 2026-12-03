@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
+import { getGoalPageRange, hasNextPage } from '../../lib/tracking-pagination.mjs';
 
 export default function PostepyPage() {
   const router = useRouter();
@@ -12,13 +12,16 @@ export default function PostepyPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [goals, setGoals] = useState([]);
+  const [goalsHasMore, setGoalsHasMore] = useState(false);
+  const [loadingMoreGoals, setLoadingMoreGoals] = useState(false);
+  const GOALS_PAGE_SIZE = 20;
   const [exercises, setExercises] = useState([]);
   const [exerciseId, setExerciseId] = useState('');
   const [target, setTarget] = useState(15);
   const [dueDate, setDueDate] = useState('');
   const [saving, setSaving] = useState(false);
   const [locked, setLocked] = useState(false);
-  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
+  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || '';
 
   async function load() {
     const { data: { session } } = await sb.auth.getSession();
@@ -35,17 +38,41 @@ export default function PostepyPage() {
       if (!hasAccess) { setLocked(true); setLoading(false); return; }
     }
     const [{ data: goalRows, error: goalError }, { data: exerciseRows, error: exerciseError }] = await Promise.all([
-      sb.from('goals').select('id, target_reps, achieved_at, created_at, due_date, exercise:exercises(id,name)').eq('user_id', session.user.id).order('created_at', { ascending: false }),
+      sb.from('goals').select('id, target_reps, achieved_at, created_at, due_date, exercise:exercises(id,name)').eq('user_id', session.user.id).order('created_at', { ascending: false }).range(0, GOALS_PAGE_SIZE - 1),
       sb.from('exercises').select('id,name').eq('published', true).order('name')
     ]);
     if (goalError || exerciseError) throw goalError || exerciseError;
     setGoals(goalRows || []);
+    setGoalsHasMore(hasNextPage(goalRows || [], GOALS_PAGE_SIZE));
     setExercises(exerciseRows || []);
     if (!exerciseId && exerciseRows?.length) setExerciseId(exerciseRows[0].id);
     setLoading(false);
   }
 
   useEffect(() => { load().catch(e => { setError(e.message || 'Nie udało się pobrać celów.'); setLoading(false); }); }, []);
+
+  async function loadMoreGoals() {
+    if (loadingMoreGoals || !goalsHasMore) return;
+    setLoadingMoreGoals(true);
+    setError('');
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session?.user) return router.replace('/logowanie/');
+      const { from, to } = getGoalPageRange(goals.length, GOALS_PAGE_SIZE);
+      const { data, error: queryError } = await sb.from('goals')
+        .select('id, target_reps, achieved_at, created_at, due_date, exercise:exercises(id,name)')
+        .eq('user_id', session.user.id)
+        .order('created_at', { ascending: false })
+        .range(from, to);
+      if (queryError) throw queryError;
+      setGoals(current => [...current, ...(data || [])]);
+      setGoalsHasMore(hasNextPage(data || [], GOALS_PAGE_SIZE));
+    } catch (e) {
+      setError(e.message || 'Nie udało się pobrać starszych celów.');
+    } finally {
+      setLoadingMoreGoals(false);
+    }
+  }
 
   async function addGoal(e) {
     e.preventDefault(); setSaving(true); setError('');
@@ -65,12 +92,12 @@ export default function PostepyPage() {
     if (deleteError) setError(deleteError.message); else await load();
   }
 
-  if (locked) return <AuthShell><section className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Postępy i cele są zablokowane</h1><p className="hint">Zapisywanie celów i śledzenie postępów jest dostępne po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
+  if (locked) return <AuthShell><section className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Postępy i cele są zablokowane</h1><p className="hint">Zapisywanie celów i śledzenie postępów jest dostępne po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}</section></AuthShell>;
   return <AuthShell>
     <p className="training-eyebrow">TREN!UJ / POSTĘPY</p>
     <h1>Twoje cele</h1>
     <p className="hint">Ustal własny cel i oznacz go, gdy go osiągniesz. Bez narzuconych terminów.</p>
-    <div className="training-top"><span></span><Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link></div>
+    
     {error && <div className="msg err" role="alert">{error}</div>}
     {loading ? <p className="hint">Ładuję cele…</p> : <>
       <section className="training-card">
@@ -88,6 +115,7 @@ export default function PostepyPage() {
           <div><strong>{g.exercise?.name || 'Ćwiczenie'}</strong><div className="hint">{g.target_reps} powtórzeń · {g.achieved_at ? 'Osiągnięty' : 'W trakcie'}{g.due_date ? ` · Termin: ${new Date(g.due_date+'T12:00:00').toLocaleDateString('pl-PL')}` : ''}</div></div>
           <div>{!g.achieved_at && <button className="btn small" onClick={()=>completeGoal(g.id)}>Osiągnięty</button>} <button className="btn ghost small" onClick={()=>removeGoal(g.id)}>Usuń</button></div>
         </div>) : <p className="hint">Nie masz jeszcze celów. Dodaj pierwszy powyżej.</p>}
+        {goalsHasMore && <button className="btn ghost" onClick={loadMoreGoals} disabled={loadingMoreGoals}>{loadingMoreGoals ? 'Ładuję…' : 'Pokaż starsze cele'}</button>}
       </section>
     </>}
   </AuthShell>;

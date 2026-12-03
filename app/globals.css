@@ -595,3 +595,69 @@ summary{font-size:15px}
 .calendar-goal-deadlines{margin:12px 0 16px;padding:13px 15px;border:1px solid #f4bfd6;border-radius:14px;background:#fff5fa;color:#a91b5e;font-size:13px}
 .calendar-goal-deadlines>strong{display:block;margin-bottom:6px}
 .calendar-goal-deadlines>div{padding:3px 0;color:#33333b}
+
+
+/* ---------- Okno szybkiego rozpoczęcia treningu ---------- */
+.start-modal-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(12,12,16,.68);backdrop-filter:blur(7px)}
+.start-modal{position:relative;width:min(100%,560px);max-height:min(90vh,820px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,34px);box-shadow:0 28px 90px rgba(0,0,0,.3)}
+.start-modal h2{font:800 clamp(30px,6vw,42px)/1.05 Montserrat,sans-serif;margin:10px 34px 10px 0}
+.start-modal>.hint{color:var(--muted);font-size:14px;line-height:1.55}
+.start-modal-close{position:absolute;right:16px;top:12px;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:26px;cursor:pointer}
+.start-recommendation{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;margin:20px 0;padding:17px;border:2px solid var(--pink);border-radius:15px;background:#fff7fa;color:var(--ink)}
+.start-recommendation>span{display:grid;gap:5px}.start-recommendation small,.start-recommendation em{font-size:12px;color:var(--muted);font-style:normal}.start-recommendation strong{font:800 21px Montserrat,sans-serif}.start-recommendation>b{font-size:12px;color:var(--pink-dark);white-space:nowrap}
+.start-modal-label{display:block;font-weight:800;margin:20px 0 9px}
+.start-modal-options,.start-modal-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.start-modal-options button,.start-modal-modes button{border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:13px 10px;font:700 15px Montserrat,sans-serif;cursor:pointer}
+.start-modal-options button.selected,.start-modal-modes button.selected{border-color:var(--pink);background:#fff0f6;box-shadow:inset 0 0 0 1px var(--pink)}
+.start-modal-modes{grid-template-columns:repeat(2,1fr)}
+.start-modal-modes button{display:grid;gap:5px;text-align:left}
+.start-modal-modes small{font:400 12px system-ui,sans-serif;color:var(--muted)}
+.start-modal-submit{width:100%;margin-top:24px;display:flex;justify-content:center;gap:12px}
+.start-modal-footnote{font-size:12px;color:var(--muted);text-align:center;margin:12px 0 0}
+.training-start-toast{position:fixed;z-index:1300;top:24px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:14px 22px;border-radius:999px;background:#17171b;color:#fff;box-shadow:0 12px 36px #0003;font-weight:800;text-align:center;animation:trainingToastIn .2s ease-out}
+@keyframes trainingToastIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:480px){.start-modal{padding:22px 18px}.start-recommendation{align-items:flex-start;flex-direction:column}.start-modal-options button{padding:12px 4px;font-size:14px}}
+
+.start-modal-select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:600 15px inherit}
+.start-modal-select:focus{outline:2px solid var(--pink);outline-offset:2px}
+
+
+/* Stały skrót nawigacyjny do panelu */
+.floating-panel-home{
+  position:fixed;right:22px;bottom:22px;z-index:80;
+  display:inline-flex;align-items:center;gap:9px;
+  padding:13px 19px;border-radius:999px;
+  background:var(--ink);color:#fff;text-decoration:none;
+  font:700 14px/1.2 Montserrat,system-ui,sans-serif;
+  box-shadow:0 8px 26px rgba(0,0,0,.2);
+  transition:background .15s,transform .15s;
+}
+.floating-panel-home:hover{background:var(--pink-dark);transform:translateY(-2px)}
+.floating-panel-home span{font-size:20px;line-height:1}
+@media(max-width:520px){
+  .floating-panel-home{right:12px;bottom:12px;padding:12px 16px;font-size:13px}
+}
+
+/* Ukończony trening i podgląd historii w kalendarzu */
+.calendar-day{position:relative}
+.calendar-workout-done{position:absolute;right:5px;top:3px;font-size:17px;line-height:1;transform:rotate(30deg);transform-origin:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.calendar-day.selected .calendar-workout-done{filter:drop-shadow(0 1px 2px rgba(255,255,255,.25))}
+.calendar-details-link{display:block;margin-top:8px;padding:0;border:0;background:transparent;color:var(--pink-dark);font:700 12px Montserrat,system-ui,sans-serif;cursor:pointer;text-align:left}
+.calendar-detail-backdrop{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;padding:16px;background:rgba(12,12,16,.68);backdrop-filter:blur(6px)}
+.calendar-detail-modal{position:relative;width:min(100%,620px);max-height:88vh;overflow:auto;padding:26px;border-radius:22px;background:#fff;box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.calendar-detail-modal h3{margin:8px 42px 6px 0;font:800 clamp(24px,5vw,34px) Montserrat,sans-serif;letter-spacing:-.8px}
+.calendar-detail-meta{margin:0 0 18px;color:var(--muted);font-size:12px}
+.calendar-detail-close{position:absolute;right:14px;top:13px;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:24px;cursor:pointer}
+.calendar-detail-exercises{display:grid;gap:10px;margin:18px 0}
+.calendar-detail-exercises article{padding:14px;border:1px solid #ececf1;border-radius:14px;background:#fcfcfe}
+.calendar-detail-exercise-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.calendar-detail-exercise-head strong{font-size:13px}
+.calendar-detail-exercise-head>span{flex-shrink:0;color:var(--pink-dark);font-size:11px;font-weight:800}
+.calendar-detail-set-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.calendar-detail-set-list span{padding:6px 9px;border-radius:9px;background:#f1f1f5;color:#555;font-size:11px}
+.calendar-detail-note{margin:14px 0;padding:13px;border-radius:12px;background:#fff5fa;font-size:13px}
+.calendar-detail-note p{margin:5px 0 0;white-space:pre-wrap}
+@media(max-width:520px){.calendar-detail-modal{padding:22px 16px}.calendar-detail-exercise-head{flex-direction:column;gap:5px}}
+
+.training-set-row>span{display:flex;flex-direction:column;gap:3px;min-width:76px}
+.training-set-target{display:block;color:var(--pink-dark);font-size:10px;font-weight:800;line-height:1.2;white-space:nowrap}

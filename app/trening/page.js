@@ -42,11 +42,20 @@ export default function TreningPage() {
   const [planWorkouts, setPlanWorkouts] = useState([]);
   const [availablePlans, setAvailablePlans] = useState([]);
   const [selectedWorkoutId, setSelectedWorkoutId] = useState('');
+  const [targetDurationMinutes, setTargetDurationMinutes] = useState(60);
+  const [startToast, setStartToast] = useState('');
+  const [launchConfig] = useState(() => {
+    if (typeof window === 'undefined') return {};
+    const params = new URLSearchParams(window.location.search);
+    const duration = Number(params.get('duration'));
+    return { workoutId: params.get('workoutId') || '', plannedRecordId: params.get('plannedRecordId') || '', duration: [30, 60, 90].includes(duration) ? duration : 60, mode: params.get('mode') === 'circuit' ? 'circuit' : 'standard' };
+  });
   const [activeWorkout, setActiveWorkout] = useState(null);
   const [exercises, setExercises] = useState([]);
   const [exerciseOptions, setExerciseOptions] = useState([]);
   const [progressionPrefs, setProgressionPrefs] = useState(DEFAULT_PROGRESSION);
   const [sets, setSets] = useState({});
+  const [repTargets, setRepTargets] = useState({});
   const [skipped, setSkipped] = useState([]);
   const [mode, setMode] = useState('standard');
   const [note, setNote] = useState('');
@@ -63,7 +72,7 @@ export default function TreningPage() {
   const [previewExercises, setPreviewExercises] = useState([]);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
+  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || '';
 
   const sb = useMemo(() => getSupabase(), []);
 
@@ -96,6 +105,7 @@ export default function TreningPage() {
     const ids = withOverrides.map((row) => row.id);
     setSkipped(Array.isArray(workout.session_data?.skippedIds) ? workout.session_data.skippedIds : []);
     setMode(workout.mode || 'standard');
+    setTargetDurationMinutes(Number(workout.session_data?.targetDurationMinutes) || 60);
     setNote(workout.note || '');
     const savedActiveIndex = ids.indexOf(workout.session_data?.activeExerciseId);
     setActiveIndex(savedActiveIndex >= 0 ? savedActiveIndex : 0);
@@ -111,6 +121,37 @@ export default function TreningPage() {
       mapped[item.plan_workout_exercise_id + ':' + item.set_number] = item.reps;
     });
     setSets(mapped);
+
+    // Cel kolejnego treningu: wynik z ostatniej ukończonej jednostki
+    // tego samego treningu + 1 powtórzenie, osobno dla każdej serii.
+    const { data: previousWorkout, error: previousWorkoutError } = await sb
+      .from('workouts')
+      .select('id')
+      .eq('user_id', workout.user_id)
+      .eq('plan_workout_id', workout.plan_workout_id)
+      .eq('status', 'completed')
+      .neq('id', workout.id)
+      .order('completed_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (previousWorkoutError) throw previousWorkoutError;
+    const targets = {};
+    if (previousWorkout?.id) {
+      const { data: previousSets, error: previousSetsError } = await sb
+        .from('workout_sets')
+        .select('plan_workout_exercise_id, exercise_id, set_number, reps, value_unit')
+        .eq('workout_id', previousWorkout.id);
+      if (previousSetsError) throw previousSetsError;
+      (previousSets || []).forEach((item) => {
+        const currentRow = withOverrides.find(row => row.id === item.plan_workout_exercise_id);
+        if (!currentRow || currentRow.exercise?.id !== item.exercise_id || item.value_unit === 'seconds') return;
+        const reps = Number(item.reps);
+        if (Number.isFinite(reps) && reps > 0) {
+          targets[item.plan_workout_exercise_id + ':' + item.set_number] = Math.min(1000, reps + 1);
+        }
+      });
+    }
+    setRepTargets(targets);
   }, [sb, progressionPrefs]);
 
   useEffect(() => {
@@ -161,7 +202,8 @@ export default function TreningPage() {
         setExerciseOptions(libraryRows || []);
         setAvailablePlans(plans);
         setPlanWorkouts(workouts);
-        setSelectedWorkoutId(inProgress?.plan_workout_id || workouts[0]?.id || '');
+        setSelectedWorkoutId(inProgress?.plan_workout_id || (workouts.some(x => x.id === launchConfig.workoutId) ? launchConfig.workoutId : workouts[0]?.id) || '');
+        if (!inProgress) { setMode(launchConfig.mode || 'standard'); setTargetDurationMinutes(launchConfig.duration || 60); }
         setState({ loading: false, nickname: profile?.nickname || 'sportowcu', planId, error: '' });
 
         if (inProgress) {
@@ -173,7 +215,7 @@ export default function TreningPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [sb, router, loadExercises]);
+  }, [sb, router, loadExercises, launchConfig]);
 
   useEffect(() => {
     if ('Notification' in window) setNotificationPermission(Notification.permission);
@@ -354,17 +396,29 @@ export default function TreningPage() {
     try {
       const { data: sessionData } = await sb.auth.getSession();
       const user = sessionData.session?.user;
-      const { data: created, error } = await sb.from('workouts').insert({
-        user_id: user.id,
-        plan_workout_id: selectedWorkoutId,
-        mode,
-        status: 'in_progress',
-        started_at: new Date().toISOString(),
-        session_data: {},
-      }).select('*').single();
-      if (error) throw error;
+      let created;
+      if (launchConfig.plannedRecordId && launchConfig.workoutId === selectedWorkoutId) {
+        const { data, error } = await sb.from('workouts').update({
+          mode, status: 'in_progress', started_at: new Date().toISOString(),
+          session_data: { targetDurationMinutes }, updated_at: new Date().toISOString(),
+        }).eq('id', launchConfig.plannedRecordId).eq('user_id', user.id).eq('status', 'planned').select('*').maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error('Ten trening nie jest już zaplanowany. Odśwież panel i wybierz aktualny trening.');
+        created = data;
+      } else {
+        const { data, error } = await sb.from('workouts').insert({
+          user_id: user.id, plan_workout_id: selectedWorkoutId, mode, status: 'in_progress',
+          started_at: new Date().toISOString(), session_data: { targetDurationMinutes },
+        }).select('*').single();
+        if (error) throw error;
+        created = data;
+      }
+      if (!created) throw new Error('Nie udało się uruchomić zaplanowanego treningu. Odśwież stronę i spróbuj ponownie.');
       setActiveWorkout(created);
       await loadExercises(created, false);
+      const chosenName = planWorkouts.find(item => item.id === selectedWorkoutId)?.name || 'Trening';
+      setStartToast(chosenName + ' · trening ' + (mode === 'circuit' ? 'obwodowy' : 'standardowy'));
+      window.setTimeout(() => setStartToast(''), 1800);
     } catch (error) {
       setState((s) => ({ ...s, error: error.message || 'Nie udało się rozpocząć treningu. Sprawdź, czy masz aktywny dostęp.' }));
     } finally {
@@ -467,7 +521,7 @@ export default function TreningPage() {
   const currentIndex = currentExercise ? orderedExercises.findIndex((item) => item.id === currentExercise.id) : -1;
 
   if (state.loading) return <AuthShell><p className="hint">Ładuję trening…</p></AuthShell>;
-  if (state.locked) return <AuthShell><div className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Trening jest zablokowany</h1><p className="hint">Twój plan jest opublikowany, ale treningi są dostępne po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, a następnie odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></div></AuthShell>;
+  if (state.locked) return <AuthShell><div className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Trening jest zablokowany</h1><p className="hint">Twój plan jest opublikowany, ale treningi są dostępne po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, a następnie odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></div></AuthShell>;
 
   return (
     <AuthShell>
@@ -481,6 +535,7 @@ export default function TreningPage() {
         {!activeWorkout && <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>}
       </div>
 
+      {startToast && <div className="training-start-toast" role="status">{startToast}</div>}
       {state.error && <div className="msg err" role="alert">{state.error}</div>}
       {state.notificationMessage && <div className="msg" role="status">{state.notificationMessage}</div>}
       {state.completed && (
@@ -530,7 +585,7 @@ export default function TreningPage() {
                 ))}
               </div>
               {selectedWorkoutId && <div className="training-preview"><div className="training-preview-heading"><div><span className="training-eyebrow">PODGLĄD JEDNOSTKI</span><h3>{planWorkouts.find(x=>x.id===selectedWorkoutId)?.name}</h3></div><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span></div>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong><small>{row.sets} serie · {row.exercise?.reps_min ?? 10}–{row.exercise?.reps_max ?? 10} {row.exercise?.target_unit === 'seconds' ? 'sek.' : 'powt.'} · odpoczynek {fmtTime(row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60)}{(row.rest_max_seconds ?? row.rest_min_seconds) !== (row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60) ? '–' + fmtTime(row.rest_max_seconds) : ''}</small></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</div>}
-              <p className="hint">Tryb treningu: standardowy</p>
+              <p className="hint">Tryb treningu: {mode === 'circuit' ? 'obwodowy' : 'standardowy'} · cel czasu: {targetDurationMinutes} min</p>
               <button className="btn" disabled={!selectedWorkoutId || busy} onClick={startWorkout}>{busy ? 'Uruchamiam…' : 'Rozpocznij trening'}</button>
             </>
           ) : (
@@ -547,7 +602,7 @@ export default function TreningPage() {
                 <span className="training-eyebrow">{mode === 'circuit' ? 'TRYB OBWODOWY' : 'TRYB STANDARDOWY'}</span>
                 <h2>{planWorkouts.find((item) => item.id === activeWorkout.plan_workout_id)?.name || 'Trening'}</h2>
               </div>
-              <span className="training-progress">{completedExercises}/{orderedExercises.length} ćwiczeń</span>
+              <span className="training-progress">{completedExercises}/{orderedExercises.length} ćwiczeń · cel {targetDurationMinutes} min</span>
             </div>
 
             <div className="training-progress-track"><span style={{ width: (orderedExercises.length ? Math.min(100, completedExercises / orderedExercises.length * 100) : 0) + '%' }} /></div><p className="training-progress-caption">Tren!uj · {completedExercises}/{orderedExercises.length} ćwiczeń ukończonych · {completedSets}/{totalSets} serii</p>
@@ -575,12 +630,13 @@ export default function TreningPage() {
                   {Array.from({ length: currentExercise.sets }, (_, index) => {
                     const setNumber = index + 1;
                     const key = currentExercise.id + ':' + setNumber;
+                    const repTarget = repTargets[key] ?? currentExercise.exercise.reps_min ?? 10;
                     return (
                       <div className="training-set-row" key={key}>
-                        <span>Seria {setNumber}</span>
-                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1))}>−</button>
-                        <input aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
-                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1)}>+</button>
+                        <span>Seria {setNumber}<small className="training-set-target">Cel: {repTarget} {currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'pow.'}</small></span>
+                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] ?? repTarget) - 1))}>−</button>
+                        <input aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? repTarget} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
+                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, (sets[key] ?? repTarget) + 1)}>+</button>
                         <span className="training-rep-label">{currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                       </div>
                     );
