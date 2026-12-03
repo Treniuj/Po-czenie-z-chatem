@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
+import { getGoalPageRange, hasNextPage } from '../../lib/tracking-pagination.mjs';
 
 export default function PostepyPage() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export default function PostepyPage() {
     ]);
     if (goalError || exerciseError) throw goalError || exerciseError;
     setGoals(goalRows || []);
-    setGoalsHasMore((goalRows || []).length === GOALS_PAGE_SIZE);
+    setGoalsHasMore(hasNextPage(goalRows || [], GOALS_PAGE_SIZE));
     setExercises(exerciseRows || []);
     if (!exerciseId && exerciseRows?.length) setExerciseId(exerciseRows[0].id);
     setLoading(false);
@@ -57,15 +58,15 @@ export default function PostepyPage() {
     try {
       const { data: { session } } = await sb.auth.getSession();
       if (!session?.user) return router.replace('/logowanie/');
-      const from = goals.length;
+      const { from, to } = getGoalPageRange(goals.length, GOALS_PAGE_SIZE);
       const { data, error: queryError } = await sb.from('goals')
         .select('id, target_reps, achieved_at, created_at, due_date, exercise:exercises(id,name)')
         .eq('user_id', session.user.id)
         .order('created_at', { ascending: false })
-        .range(from, from + GOALS_PAGE_SIZE - 1);
+        .range(from, to);
       if (queryError) throw queryError;
       setGoals(current => [...current, ...(data || [])]);
-      setGoalsHasMore((data || []).length === GOALS_PAGE_SIZE);
+      setGoalsHasMore(hasNextPage(data || [], GOALS_PAGE_SIZE));
     } catch (e) {
       setError(e.message || 'Nie udało się pobrać starszych celów.');
     } finally {
