@@ -626,3 +626,28 @@ summary{font-size:15px}
 .calendar-goal-deadlines{margin:12px 0 16px;padding:13px 15px;border:1px solid #f4bfd6;border-radius:14px;background:#fff5fa;color:#a91b5e;font-size:13px}
 .calendar-goal-deadlines>strong{display:block;margin-bottom:6px}
 .calendar-goal-deadlines>div{padding:3px 0;color:#33333b}
+
+
+/* Trening na komputerze: wykorzystaj szerokość ekranu zamiast wąskiego AuthShell */
+.auth-wrap:has(.training-layout){
+  width:100%;
+  max-width:1480px;
+  padding:24px clamp(20px,4vw,64px) 64px;
+}
+.auth-card:has(.training-layout){
+  width:100%;
+  padding:clamp(20px,2.4vw,34px);
+}
+.training-layout{
+  grid-template-columns:minmax(0,1fr) minmax(300px,360px);
+  gap:24px;
+}
+.training-main,.training-sidebar{min-width:0}
+.training-exercise-head>div{min-width:0}
+.training-exercise-head h3{overflow-wrap:anywhere}
+@media(max-width:760px){
+  .auth-wrap:has(.training-layout){padding:18px 14px 40px}
+  .auth-card:has(.training-layout){padding:16px}
+  .training-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+  .training-sidebar{position:static}
+}
