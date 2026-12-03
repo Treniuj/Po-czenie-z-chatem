@@ -595,3 +595,19 @@ summary{font-size:15px}
 .calendar-goal-deadlines{margin:12px 0 16px;padding:13px 15px;border:1px solid #f4bfd6;border-radius:14px;background:#fff5fa;color:#a91b5e;font-size:13px}
 .calendar-goal-deadlines>strong{display:block;margin-bottom:6px}
 .calendar-goal-deadlines>div{padding:3px 0;color:#33333b}
+
+
+/* Dashboard wide layout + icon system */
+.auth-wrap-wide{max-width:1220px;padding-left:clamp(16px,3vw,32px);padding-right:clamp(16px,3vw,32px)}
+.auth-wrap-wide>.auth-card:has(.dashboard){width:100%;max-width:none;padding:clamp(22px,3vw,42px)}
+.dashboard-welcome{position:static;top:auto;z-index:auto;padding:8px 2px 4px;border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.dashboard-icon-svg{display:block;width:22px;height:22px}
+.dashboard-tile-icon .dashboard-icon-svg{width:23px;height:23px}
+.dashboard-account-icon .dashboard-icon-svg{width:20px;height:20px}
+.dashboard-tile{min-height:146px;grid-template-columns:50px minmax(0,1fr);padding:21px}
+.dashboard-tile-icon{width:50px;height:50px;border-radius:16px}
+.dashboard-tile-featured .dashboard-tile-icon{background:rgba(255,255,255,.13);color:#ff83b7}
+.dashboard-tile:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.dashboard-access-detail{box-shadow:0 10px 28px rgba(245,43,131,.055)}
+@media(min-width:1000px){.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.dashboard-tile{min-height:154px}}
+@media(max-width:620px){.auth-wrap-wide{padding:18px 12px 40px}.auth-wrap-wide>.auth-card:has(.dashboard){padding:18px 15px}.dashboard-tile{min-height:132px}}
