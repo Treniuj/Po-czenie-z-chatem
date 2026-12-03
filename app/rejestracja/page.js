@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
@@ -14,6 +14,18 @@ export default function Rejestracja() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const [returnToCheckout, setReturnToCheckout] = useState(false);
+  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
+
+  useEffect(() => {
+    const wantsCheckout = new URLSearchParams(window.location.search).get('next') === 'checkout';
+    setReturnToCheckout(wantsCheckout);
+    if (wantsCheckout) {
+      getSupabase().auth.getSession().then(({ data }) => {
+        if (data.session?.user) window.location.replace(checkoutUrl);
+      });
+    }
+  }, [checkoutUrl]);
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -25,11 +37,11 @@ export default function Rejestracja() {
     if (!terms) return setError('Aby założyć konto, zaakceptuj regulamin i politykę prywatności.');
 
     setBusy(true);
-    const { error: err } = await getSupabase().auth.signUp({
+    const { data: signUpData, error: err } = await getSupabase().auth.signUp({
       email: email.trim(),
       password,
       options: {
-        emailRedirectTo: window.location.origin + '/logowanie/',
+        emailRedirectTo: window.location.origin + '/logowanie/' + (returnToCheckout ? '?next=checkout' : ''),
         data: { nickname: nick, adult_confirmed: true },
       },
     });
@@ -43,6 +55,10 @@ export default function Rejestracja() {
       else setError('Nie udało się założyć konta. Spróbuj ponownie za chwilę.');
       return;
     }
+    if (returnToCheckout && signUpData.session?.user) {
+      window.location.assign(checkoutUrl);
+      return;
+    }
     setDone(true);
   }
 
@@ -54,7 +70,7 @@ export default function Rejestracja() {
           Jeśli ten adres nie był wcześniej używany, wysłaliśmy na niego wiadomość z linkiem
           potwierdzającym. Kliknij go, a potem zaloguj się.
         </p>
-        <Link className="btn" href="/logowanie/">Przejdź do logowania</Link>
+        <Link className="btn" href={returnToCheckout ? '/logowanie/?next=checkout' : '/logowanie/'}>Przejdź do logowania</Link>
       </AuthShell>
     );
   }
@@ -62,7 +78,7 @@ export default function Rejestracja() {
   return (
     <AuthShell>
       <h1>Załóż konto</h1>
-      <p className="hint">Dostęp kupisz po zalogowaniu.</p>
+      <p className="hint">{returnToCheckout ? 'Po utworzeniu konta i zalogowaniu przejdziesz bezpośrednio do zakupu.' : 'Dostęp kupisz po zalogowaniu.'}</p>
       {error && <div className="msg err" role="alert">{error}</div>}
       <form onSubmit={onSubmit} noValidate>
         <div className="field">
