@@ -91,7 +91,19 @@ export default function TreningPage() {
     if (libraryError) throw libraryError;
     setExerciseOptions(library || []);
     const overrides = workout.session_data?.exerciseOverrides || {};
-    const withOverrides = valid.map(row => ({ ...row, exercise: library?.find(item => item.id === overrides[row.id]) || row.exercise }));
+    // Ćwiczenia progresywne mogą nie mieć bezpośredniego exercise_id.
+    // Rozwiąż ich wariant z ustawień użytkownika, tak samo jak w podglądzie planu.
+    const resolvedRows = valid.map(row => ({
+      ...row,
+      exercise: library?.find(item => item.id === overrides[row.id]) || row.exercise,
+    })).map(row => resolveDynamicExercise(row, library || [], prefsOverride));
+    const withOverrides = resolvedRows.filter(row => row.exercise);
+    if (withOverrides.length !== valid.length) {
+      setState(current => ({
+        ...current,
+        error: 'Niektórych ćwiczeń z tego planu nie udało się wczytać. Sprawdź bibliotekę ćwiczeń lub wybierz inny plan.',
+      }));
+    }
     setExercises(withOverrides);
     const ids = withOverrides.map((row) => row.id);
     setSkipped(Array.isArray(workout.session_data?.skippedIds) ? workout.session_data.skippedIds : []);
