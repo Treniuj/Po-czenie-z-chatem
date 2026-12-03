@@ -53,13 +53,44 @@ section.alt{background:var(--surface);border-top:1px solid var(--line);border-bo
 .shots .ph{aspect-ratio:9/16}
 .video{aspect-ratio:16/9;max-width:820px}
 .video-wrap{max-width:820px}
-details{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:0 20px}
-details[open]{border-color:var(--ink)}
-summary{cursor:pointer;font-weight:600;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details{
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;
+  margin-bottom:12px;padding:0 24px;overflow:hidden;
+  interpolate-size:allow-keywords;
+  transition:border-color .28s ease,box-shadow .28s ease,background-color .28s ease;
+}
+details[open]{
+  border-color:var(--pink);background:#fff;
+  box-shadow:0 8px 26px rgba(255,47,135,.06);
+}
+summary{
+  cursor:pointer;font-weight:600;padding:20px 0;list-style:none;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--pink);font-size:26px;line-height:1;transition:transform .2s}
+summary::after{
+  content:"+";flex:0 0 auto;color:var(--pink);font-size:26px;line-height:1;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1);
+}
 details[open] summary::after{transform:rotate(45deg)}
-details p{color:var(--muted);padding-bottom:16px}
+details p{color:var(--muted);padding:0 0 20px;margin:0;line-height:1.65}
+details::details-content{
+  block-size:0;overflow-y:clip;opacity:0;
+  transition:block-size .38s cubic-bezier(.2,.8,.2,1),opacity .24s ease,
+    content-visibility .38s allow-discrete;
+}
+details[open]::details-content{block-size:auto;opacity:1}
+@supports not selector(details::details-content){
+  details[open] > p{animation:faq-answer-in .34s cubic-bezier(.2,.8,.2,1) both}
+}
+@keyframes faq-answer-in{
+  from{opacity:0;transform:translateY(-8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  details,summary::after,details::details-content{transition:none!important}
+  details[open] > p{animation:none!important}
+}
 .cta{background:var(--ink);color:#fff;text-align:center;border:0}
 .cta h2 b{color:var(--pink)}
 .cta p{color:#c9c9d0}
