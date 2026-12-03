@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
@@ -13,6 +13,18 @@ export default function Logowanie() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
+  const [returnToCheckout, setReturnToCheckout] = useState(false);
+
+  useEffect(() => {
+    const wantsCheckout = new URLSearchParams(window.location.search).get('next') === 'checkout';
+    setReturnToCheckout(wantsCheckout);
+    if (wantsCheckout) {
+      getSupabase().auth.getSession().then(({ data }) => {
+        if (data.session?.user) window.location.replace(checkoutUrl);
+      });
+    }
+  }, [checkoutUrl]);
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -26,13 +38,14 @@ export default function Logowanie() {
       else setError('Nieprawidłowy adres e-mail lub hasło.');
       return;
     }
-    router.push('/panel/');
+    if (returnToCheckout) window.location.assign(checkoutUrl);
+    else router.push('/panel/');
   }
 
   return (
     <AuthShell>
       <h1>Zaloguj się</h1>
-      <p className="hint">Zaloguj się raz — pozostaniesz zalogowany na tym urządzeniu, także po powrocie na stronę główną.</p>
+      <p className="hint">{returnToCheckout ? 'Po zalogowaniu przejdziesz bezpośrednio do bezpiecznego formularza zakupu.' : 'Zaloguj się raz — pozostaniesz zalogowany na tym urządzeniu, także po powrocie na stronę główną.'}</p>
       {error && <div className="msg err" role="alert">{error}</div>}
       <form onSubmit={onSubmit}>
         <div className="field">
@@ -52,7 +65,7 @@ export default function Logowanie() {
       </form>
       <div className="auth-links">
         <Link href="/zapomniane-haslo/">Nie pamiętasz hasła?</Link>
-        <Link href="/rejestracja/">Nie masz konta? Załóż je</Link>
+        <Link href={returnToCheckout ? '/rejestracja/?next=checkout' : '/rejestracja/'}>Nie masz konta? Załóż je</Link>
       </div>
     </AuthShell>
   );
