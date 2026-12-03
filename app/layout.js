@@ -1,5 +1,8 @@
 import './globals.css';
 import CookieNotice from './CookieNotice';
+import { Montserrat } from 'next/font/google';
+
+const montserrat = Montserrat({ subsets: ['latin', 'latin-ext'], weight: ['400', '500', '600', '700', '800', '900'], display: 'swap', variable: '--font-montserrat' });
 
 export const metadata = {
   title: 'Tren!uj – Twój trening. Twój własny progres.',
@@ -22,7 +25,7 @@ export default function RootLayout({ children }) {
         <meta name="theme-color" content="#ffffff" />
         <meta name="color-scheme" content="light" />
       </head>
-      <body>{children}<CookieNotice /></body>
+      <body className={montserrat.className}>{children}<CookieNotice /></body>
     </html>
   );
 }
