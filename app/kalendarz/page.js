@@ -3,7 +3,8 @@ import {useCallback,useEffect,useMemo,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import AuthShell from '../AuthShell';
 import {getSupabase} from '../../lib/supabase';
-const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+import {getCalendarMonthRange,toLocalDateString} from '../../lib/tracking-pagination.mjs';
+const iso=toLocalDateString;
 const same=(a,b)=>a===b;
 const workoutDate=r=>r.planned_for||(r.completed_at?r.completed_at.slice(0,10):r.started_at?.slice(0,10)||null);
 const durationLabel=value=>{const n=Math.max(0,Number(value)||0);return `${Math.floor(n/60)} min ${n%60} s`;};
@@ -28,10 +29,7 @@ export default function KalendarzPage(){
  useEffect(()=>{
   if(!userId)return;
   let cancelled=false;
-  const start=iso(new Date(month.getFullYear(),month.getMonth(),1));
-  const end=iso(new Date(month.getFullYear(),month.getMonth()+1,1));
-  const startTime=start+'T00:00:00';
-  const endTime=end+'T00:00:00';
+  const {startDate:start,endDate:end,startDateTime:startTime,endDateTime:endTime}=getCalendarMonthRange(month.getFullYear(),month.getMonth());
   (async()=>{
    const {data,error:e}=await sb.from('workouts')
     .select('id,status,planned_for,completed_at,started_at,duration_seconds,note,mode,session_data,plan_workout_id,plan_workout:plan_workouts(name,approx_minutes,plan:plans(name))')
