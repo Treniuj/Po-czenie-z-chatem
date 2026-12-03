@@ -879,3 +879,12 @@ p,.landing-lead,.landing-intro-copy,.landing-feature p,.landing-steps p,
 .landing-hero-single .landing-hero-video{margin-top:34px;width:100%;max-width:900px;min-height:280px}
 @media(min-width:851px){.landing-hero-single .landing-hero-copy{max-width:850px}.landing-hero-single .landing-hero-video{aspect-ratio:16/7}}
 @media(max-width:620px){.landing-hero-single .landing-hero-video{margin-top:25px;min-height:190px}}
+
+
+/* Miejsce na przyszłe zdjęcie Tren!uj pod głównym przyciskiem */
+.landing-hero-single .landing-hero-image{width:100%;max-width:900px;min-height:220px;margin-top:22px;border:1px dashed #d7d7df;border-radius:22px;background:linear-gradient(135deg,#f7f7fa,#ededf2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#777780;text-align:center;padding:24px}
+.landing-hero-image>span{font-size:38px;line-height:1;color:var(--pink)}
+.landing-hero-image strong{font-size:16px;font-weight:900;color:#34343b}
+.landing-hero-image small{font-size:11px;color:#777780}
+@media(min-width:851px){.landing-hero-single .landing-hero-image{aspect-ratio:16/6}}
+@media(max-width:620px){.landing-hero-single .landing-hero-image{min-height:165px;margin-top:18px;border-radius:18px}}
