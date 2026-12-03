@@ -74,8 +74,8 @@ export default function Panel() {
   ];
 
   return (
-    <AuthShell>
-      <main className="dashboard">
+    <AuthShell wide>
+      <main className="dashboard dashboard-apple">
         <header className="dashboard-welcome">
           <div>
             <span className="dashboard-kicker">TREN!UJ / TWOJA STREFA</span>
@@ -94,7 +94,22 @@ export default function Panel() {
           <div className="dashboard-account-period"><small>TWÓJ DOSTĘP</small><strong>{active ? 'Do ' + fmt(access.ends_at) : 'Brak aktywnego dostępu'}</strong></div>
         </section>
 
-        <div className="dashboard-section-title"><div><span className="dashboard-kicker">TWOJE MOŻLIWOŚCI</span><h2>Wybierz, co robimy</h2></div></div>
+        <section className="dashboard-hero">
+          <div className="dashboard-hero-copy">
+            <span className="dashboard-kicker">TWÓJ RYTM. TWOJE ZASADY.</span>
+            <h2>Małe kroki.<br/><span>Wielki progres.</span></h2>
+            <p>Wróć do treningu, zaplanuj kolejną sesję i obserwuj, jak budujesz regularność.</p>
+            <a className="dashboard-hero-cta" href="/trening/">Rozpocznij trening <span aria-hidden="true">↗</span></a>
+          </div>
+          <div className="dashboard-rings" aria-hidden="true">
+            <span className="dashboard-ring dashboard-ring-one"></span>
+            <span className="dashboard-ring dashboard-ring-two"></span>
+            <span className="dashboard-ring dashboard-ring-three"></span>
+            <div className="dashboard-ring-center"><DashboardIcon name="workout" /><small>RUSZAJ<br/>W SWOIM<br/>TEMPIE</small></div>
+          </div>
+        </section>
+
+        <div className="dashboard-section-title"><div><span className="dashboard-kicker">WSZYSTKO W JEDNYM MIEJSCU</span><h2>Twoja przestrzeń</h2></div></div>
         <section className="dashboard-grid">
           {navItems.map((item) => (
             <a key={item.href} href={item.href} className={'dashboard-tile' + (item.featured ? ' dashboard-tile-featured' : '')}>
