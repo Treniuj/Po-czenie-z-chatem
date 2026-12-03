@@ -55,6 +55,7 @@ export default function TreningPage() {
   const [exerciseOptions, setExerciseOptions] = useState([]);
   const [progressionPrefs, setProgressionPrefs] = useState(DEFAULT_PROGRESSION);
   const [sets, setSets] = useState({});
+  const [repTargets, setRepTargets] = useState({});
   const [skipped, setSkipped] = useState([]);
   const [mode, setMode] = useState('standard');
   const [note, setNote] = useState('');
@@ -120,6 +121,37 @@ export default function TreningPage() {
       mapped[item.plan_workout_exercise_id + ':' + item.set_number] = item.reps;
     });
     setSets(mapped);
+
+    // Cel kolejnego treningu: wynik z ostatniej ukończonej jednostki
+    // tego samego treningu + 1 powtórzenie, osobno dla każdej serii.
+    const { data: previousWorkout, error: previousWorkoutError } = await sb
+      .from('workouts')
+      .select('id')
+      .eq('user_id', workout.user_id)
+      .eq('plan_workout_id', workout.plan_workout_id)
+      .eq('status', 'completed')
+      .neq('id', workout.id)
+      .order('completed_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (previousWorkoutError) throw previousWorkoutError;
+    const targets = {};
+    if (previousWorkout?.id) {
+      const { data: previousSets, error: previousSetsError } = await sb
+        .from('workout_sets')
+        .select('plan_workout_exercise_id, exercise_id, set_number, reps, value_unit')
+        .eq('workout_id', previousWorkout.id);
+      if (previousSetsError) throw previousSetsError;
+      (previousSets || []).forEach((item) => {
+        const currentRow = withOverrides.find(row => row.id === item.plan_workout_exercise_id);
+        if (!currentRow || currentRow.exercise?.id !== item.exercise_id || item.value_unit === 'seconds') return;
+        const reps = Number(item.reps);
+        if (Number.isFinite(reps) && reps > 0) {
+          targets[item.plan_workout_exercise_id + ':' + item.set_number] = Math.min(1000, reps + 1);
+        }
+      });
+    }
+    setRepTargets(targets);
   }, [sb, progressionPrefs]);
 
   useEffect(() => {
@@ -598,12 +630,13 @@ export default function TreningPage() {
                   {Array.from({ length: currentExercise.sets }, (_, index) => {
                     const setNumber = index + 1;
                     const key = currentExercise.id + ':' + setNumber;
+                    const repTarget = repTargets[key] ?? currentExercise.exercise.reps_min ?? 10;
                     return (
                       <div className="training-set-row" key={key}>
-                        <span>Seria {setNumber}</span>
-                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1))}>−</button>
-                        <input aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
-                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1)}>+</button>
+                        <span>Seria {setNumber}<small className="training-set-target">Cel: {repTarget} {currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'pow.'}</small></span>
+                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] ?? repTarget) - 1))}>−</button>
+                        <input aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? repTarget} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
+                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, (sets[key] ?? repTarget) + 1)}>+</button>
                         <span className="training-rep-label">{currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                       </div>
                     );
