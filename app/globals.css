@@ -637,3 +637,24 @@ summary{font-size:15px}
 @media(max-width:520px){
   .floating-panel-home{right:12px;bottom:12px;padding:12px 16px;font-size:13px}
 }
+
+/* Ukończony trening i podgląd historii w kalendarzu */
+.calendar-day{position:relative}
+.calendar-workout-done{position:absolute;right:5px;top:3px;font-size:17px;line-height:1;transform:rotate(30deg);transform-origin:center;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.calendar-day.selected .calendar-workout-done{filter:drop-shadow(0 1px 2px rgba(255,255,255,.25))}
+.calendar-details-link{display:block;margin-top:8px;padding:0;border:0;background:transparent;color:var(--pink-dark);font:700 12px Montserrat,system-ui,sans-serif;cursor:pointer;text-align:left}
+.calendar-detail-backdrop{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;padding:16px;background:rgba(12,12,16,.68);backdrop-filter:blur(6px)}
+.calendar-detail-modal{position:relative;width:min(100%,620px);max-height:88vh;overflow:auto;padding:26px;border-radius:22px;background:#fff;box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.calendar-detail-modal h3{margin:8px 42px 6px 0;font:800 clamp(24px,5vw,34px) Montserrat,sans-serif;letter-spacing:-.8px}
+.calendar-detail-meta{margin:0 0 18px;color:var(--muted);font-size:12px}
+.calendar-detail-close{position:absolute;right:14px;top:13px;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:24px;cursor:pointer}
+.calendar-detail-exercises{display:grid;gap:10px;margin:18px 0}
+.calendar-detail-exercises article{padding:14px;border:1px solid #ececf1;border-radius:14px;background:#fcfcfe}
+.calendar-detail-exercise-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.calendar-detail-exercise-head strong{font-size:13px}
+.calendar-detail-exercise-head>span{flex-shrink:0;color:var(--pink-dark);font-size:11px;font-weight:800}
+.calendar-detail-set-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.calendar-detail-set-list span{padding:6px 9px;border-radius:9px;background:#f1f1f5;color:#555;font-size:11px}
+.calendar-detail-note{margin:14px 0;padding:13px;border-radius:12px;background:#fff5fa;font-size:13px}
+.calendar-detail-note p{margin:5px 0 0;white-space:pre-wrap}
+@media(max-width:520px){.calendar-detail-modal{padding:22px 16px}.calendar-detail-exercise-head{flex-direction:column;gap:5px}}
