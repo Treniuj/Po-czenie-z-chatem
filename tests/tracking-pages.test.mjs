@@ -63,3 +63,32 @@ test('training loader resolves dynamic exercise slots and filters missing exerci
   assert.ok(source.includes('resolveDynamicExercise(row, library || [], prefsOverride)'));
   assert.ok(source.includes('resolvedRows.filter(row => row.exercise)'));
 });
+
+import { getCalendarSummary, getNextPlannedWorkout, getCalendarWeekDays } from '../lib/calendar-dashboard.mjs';
+
+test('calendar dashboard separates completed, upcoming, missed and skipped sessions', () => {
+  const summary = getCalendarSummary([
+    { status: 'completed', duration_seconds: 3600 },
+    { status: 'planned', planned_for: '2026-12-05' },
+    { status: 'planned', planned_for: '2026-12-02' },
+    { status: 'skipped', planned_for: '2026-12-03' },
+  ], '2026-12-04');
+  assert.deepEqual(summary, { completed: 1, planned: 1, missed: 1, skipped: 1, durationSeconds: 3600, completionRate: 25 });
+});
+
+test('next workout is found even when it is outside the visible month', () => {
+  const next = getNextPlannedWorkout([
+    { id: 'later', status: 'planned', planned_for: '2027-01-08' },
+    { id: 'past', status: 'planned', planned_for: '2026-12-01' },
+    { id: 'done', status: 'completed', planned_for: '2026-12-06' },
+  ], '2026-12-04');
+  assert.equal(next.id, 'later');
+});
+
+test('week view always returns all seven days across month boundaries', () => {
+  const days = getCalendarWeekDays('2027-01-01');
+  assert.equal(days.length, 7);
+  assert.deepEqual(days.map(day => day.toISOString().slice(0, 10)), [
+    '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03',
+  ]);
+});
