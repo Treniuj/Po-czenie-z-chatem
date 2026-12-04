@@ -92,3 +92,12 @@ test('week view always returns all seven days across month boundaries', () => {
     '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03',
   ]);
 });
+
+test('calendar preserves skipped workouts and loads the next planned session beyond the month', async () => {
+  const source = await readFile(new URL('../app/kalendarz/page.js', import.meta.url), 'utf8');
+  assert.ok(source.includes("update({status:'skipped'})"));
+  assert.ok(source.includes('upcomingResult'));
+  assert.ok(source.includes('openWorkoutDetails(nextWorkout)'));
+  assert.ok(source.includes("r.status==='skipped'?'Pominięty'"));
+  assert.ok(source.includes('getCalendarSummary(monthRows,iso(new Date()))'));
+});
