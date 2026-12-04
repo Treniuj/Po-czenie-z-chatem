@@ -1327,3 +1327,15 @@ summary{font-size:15px}
  .pull-progression-extras{grid-template-columns:minmax(0,1fr)}
  .pull-progression-step{padding:13px}
 }
+
+
+/* ---------- Cele programu dla początkujących ---------- */
+.beginner-goal-card{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(210px,.85fr);gap:18px;align-items:center;padding:20px;border:1px solid #f0d7e3;border-radius:18px;background:linear-gradient(145deg,#fff7fb,#fff)}
+.beginner-goal-card h3{margin:5px 0 8px;font-size:19px}
+.beginner-goal-card p{margin:0;color:#77747f;font-size:12px;line-height:1.65}
+.beginner-goal-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.beginner-goal-stats div{display:grid;gap:3px;padding:14px 10px;border-radius:14px;background:#fff;border:1px solid #f3e5ec;text-align:center}
+.beginner-goal-stats strong{font-family:Montserrat,system-ui,sans-serif;font-size:clamp(23px,4vw,32px);font-weight:900;line-height:1;color:#c91d70}
+.beginner-goal-stats span{font-size:11px;color:#77747f;font-weight:700}
+.beginner-goal-footnote{grid-column:1/-1;padding-top:12px;border-top:1px solid #f0d7e3}
+@media(max-width:760px){.beginner-goal-card{grid-template-columns:1fr}.beginner-goal-footnote{grid-column:auto}}
