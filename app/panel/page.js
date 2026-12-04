@@ -31,9 +31,11 @@ export default function Panel() {
       }
 
       const [{ data: profile }, { data: access }] = await Promise.all([
-        sb.from('profiles').select('nickname').eq('id', user.id).maybeSingle(),
+        sb.from('profiles').select('nickname,onboarding_completed_at').eq('id', user.id).maybeSingle(),
         sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(1).maybeSingle(),
       ]);
+      const accessActive = !paymentCheckFailed && access && new Date(access.starts_at).getTime() <= Date.now() && new Date(access.ends_at).getTime() > Date.now();
+      if (!cancelled && (adminRow || accessActive) && !profile?.onboarding_completed_at) { router.replace('/start/'); return; }
       if (!cancelled) {
         setAdmin(!!adminRow);
         setState({ loading: false, email: user.email, nickname: profile?.nickname, access: paymentCheckFailed ? null : (access || null) });

@@ -46,6 +46,7 @@ export default function PostepyPage() {
   const [workouts, setWorkouts] = useState([]);
   const [workoutSets, setWorkoutSets] = useState([]);
   const [profileProgressions, setProfileProgressions] = useState({});
+  const [baseline, setBaseline] = useState({ pullup: null, pushup: null, testedAt: null });
   const [trendExerciseId, setTrendExerciseId] = useState('');
   const [exerciseId, setExerciseId] = useState('');
   const [target, setTarget] = useState(15);
@@ -72,7 +73,7 @@ export default function PostepyPage() {
     const [{ data: goalRows, error: goalError }, { data: exerciseRows, error: exerciseError }, { data: profileRow, error: profileError }] = await Promise.all([
       sb.from('goals').select('id, target_reps, achieved_at, created_at, due_date, exercise:exercises(id,name,target_unit)').eq('user_id', session.user.id).order('created_at', { ascending: false }).range(0, PAGE_SIZE - 1),
       sb.from('exercises').select('id,name,target_unit,reps_max').eq('published', true).order('name'),
-      sb.from('profiles').select('progression_pullup_id,progression_pushup_id').eq('id', session.user.id).maybeSingle()
+      sb.from('profiles').select('progression_pullup_id,progression_pushup_id,baseline_pullup_reps,baseline_pushup_reps,baseline_tested_at').eq('id', session.user.id).maybeSingle()
     ]);
     if (goalError || exerciseError || profileError) throw goalError || exerciseError || profileError;
 
@@ -302,6 +303,19 @@ export default function PostepyPage() {
             </div>
           </section>
 
+          {baseline.testedAt && <div className="progress-baseline">
+            <div className="progress-section-heading"><div><span className="training-eyebrow">TWÓJ PUNKT STARTOWY</span><h2>Sprawdź, jak daleko zaszedłeś</h2></div></div>
+            <p className="progress-muted">Porównanie testu początkowego z najlepszą zapisaną pojedynczą serią klasycznego ćwiczenia. To zapis treningowy, nie deklaracja aktualnego maksimum.</p>
+            <div className="progress-baseline-grid">
+              <article><span>Podciąganie klasyczne</span><strong>{baseline.pullup} <small>na starcie</small></strong><b>{stats.bestByExercise['9437fa1f-11b0-4253-893e-adbe6024b032'] ?? '—'} <small>najlepszy zapis</small></b>
+                {stats.bestByExercise['9437fa1f-11b0-4253-893e-adbe6024b032'] != null && <em>{Math.max(0, stats.bestByExercise['9437fa1f-11b0-4253-893e-adbe6024b032'] - baseline.pullup) > 0 ? '+' : ''}{stats.bestByExercise['9437fa1f-11b0-4253-893e-adbe6024b032'] - baseline.pullup} powt. względem startu</em>}
+              </article>
+              <article><span>Pompki klasyczne</span><strong>{baseline.pushup} <small>na starcie</small></strong><b>{stats.bestByExercise['ce00e7c3-f849-4edc-a408-a8ba61cb99af'] ?? '—'} <small>najlepszy zapis</small></b>
+                {stats.bestByExercise['ce00e7c3-f849-4edc-a408-a8ba61cb99af'] != null && <em>{Math.max(0, stats.bestByExercise['ce00e7c3-f849-4edc-a408-a8ba61cb99af'] - baseline.pushup) > 0 ? '+' : ''}{stats.bestByExercise['ce00e7c3-f849-4edc-a408-a8ba61cb99af'] - baseline.pushup} powt. względem startu</em>}
+              </article>
+            </div>
+            <span className="progress-baseline-date">Test początkowy: {new Date(baseline.testedAt).toLocaleDateString('pl-PL')}</span>
+          </div>}
           <section className="training-card progress-journey-card">
             <div className="progress-section-heading"><div><span className="training-eyebrow">DROGA DO CELU</span><h2>Od pierwszego wariantu do klasycznych powtórzeń</h2></div><span className="progress-section-icon">↗</span></div>
             <p className="progress-muted">Postęp liczymy z najlepszej zapisanej serii w konkretnym wariancie. Nie sumujemy serii i nie traktujemy łatwiejszego ćwiczenia jak klasycznego podciągania lub pompki.</p>
