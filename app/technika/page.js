@@ -20,6 +20,7 @@ export default function TechnikaPage() {
   const [categories, setCategories] = useState([]);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('push');
+  const [view, setView] = useState('library');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [locked, setLocked] = useState(false);
@@ -76,6 +77,11 @@ export default function TechnikaPage() {
       </div>
       {error && <div className="msg err">{error}</div>}
       <section className="exercise-library-card">
+        <div className="exercise-view-switch" role="tablist" aria-label="Widok biblioteki">
+          <button type="button" role="tab" aria-selected={view === 'library'} className={view === 'library' ? 'active' : ''} onClick={() => setView('library')}>Biblioteka ćwiczeń</button>
+          <button type="button" role="tab" aria-selected={view === 'progressions'} className={view === 'progressions' ? 'active' : ''} onClick={() => { setGroup('pull'); setView('progressions'); }}>Progresje</button>
+        </div>
+        {view === 'library' && <>
         <div className="exercise-tabs" role="tablist" aria-label="Kategorie ćwiczeń">
           {GROUPS.map(g => <button key={g.key} type="button" role="tab" aria-selected={group === g.key} className={group === g.key ? 'active' : ''} onClick={() => setGroup(g.key)}><strong>{g.label}</strong><span>{counts[g.key] || 0} ćw.</span></button>)}
         </div>
@@ -92,6 +98,33 @@ export default function TechnikaPage() {
             {x.video_url && <a className="exercise-video" href={x.video_url} target="_blank" rel="noreferrer">Obejrzyj film instruktażowy ↗</a>}
           </article>)}
         </div> : <div className="exercise-empty"><strong>Brak ćwiczeń w tej kategorii</strong><p>Ta część biblioteki będzie uzupełniana.</p></div>}
+        </>}
+        {view === 'progressions' && <section className="pull-progression">
+          <div className="pull-progression-heading">
+            <span className="training-eyebrow">ŚCIEŻKA NAUKI</span>
+            <h2>Od pierwszego zwisu do podciągnięcia</h2>
+            <p>Przechodź dalej, gdy kontrolujesz aktualny wariant. Dobierz poziom do swoich możliwości.</p>
+          </div>
+          <div className="pull-progression-list">
+            {[
+              ['01','Zwis na drążku','Zbuduj pewny chwyt i naucz się utrzymywać stabilną pozycję.'],
+              ['02','Scapular pull-ups','W zwisie wykonuj kontrolowany ruch łopatek bez zginania łokci.'],
+              ['03','Podciąganie australijskie','Ćwicz przyciąganie klatki do drążka ustawionego niżej, utrzymując napięte ciało.'],
+              ['04','Negatywy podciągania podchwytem','Wejdź do górnej pozycji z pomocą i powoli opuszczaj ciało.'],
+              ['05','Negatywy podciągania nachwytem','Powtórz kontrolowane opuszczanie nachwytem.'],
+              ['06','Izometryczne utrzymanie na drążku','Utrzymaj pozycję z brodą nad drążkiem. Skup się na stabilności i napięciu, bez kołysania.'],
+              ['07','Klasyczne podciąganie','Wykonaj pełny, kontrolowany ruch od zwisu do brody nad drążkiem.']
+            ].map(([number, name, description]) => <article className="pull-progression-step" key={number}>
+              <span className="pull-progression-number">{number}</span>
+              <div><h3>{name}</h3><p>{description}</p></div>
+            </article>)}
+          </div>
+          <div className="pull-progression-extras">
+            <div className="pull-extra-card"><span className="pull-extra-label">WARIANT DODATKOWY</span><h3>Podciąganie z gumą oporową</h3><p>Może ułatwić wykonanie pełnego ruchu, jeśli masz gumę. Nie jest obowiązkowym etapem.</p></div>
+            <div className="pull-extra-card"><span className="pull-extra-label">WSKAZÓWKA</span><h3>Nie ścigaj się z etapami</h3><p>Najważniejsza jest kontrola ruchu. Jeśli tracisz technikę, wróć do łatwiejszego wariantu.</p></div>
+          </div>
+          <button className="btn ghost small" type="button" onClick={() => setView('library')}>Zobacz ćwiczenia z biblioteki</button>
+        </section>}
       </section>
     </AuthShell>
   );
