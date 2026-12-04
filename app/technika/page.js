@@ -24,6 +24,10 @@ export default function TechnikaPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [locked, setLocked] = useState(false);
+  const [pathCategory, setPathCategory] = useState('podciaganie');
+  const [currentProgressions, setCurrentProgressions] = useState({ progression_pullup_id: '3405570e-2471-417b-8889-10b3b57ed22b', progression_pushup_id: '69d2ad9d-5e24-40ba-907b-7f62111c4241' });
+  const [savingProgression, setSavingProgression] = useState('');
+  const [progressionMessage, setProgressionMessage] = useState('');
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
 
   useEffect(() => {
@@ -43,13 +47,21 @@ export default function TechnikaPage() {
           const hasAccess = (accessRows || []).some(a => new Date(a.starts_at).getTime() <= now && new Date(a.ends_at).getTime() > now);
           if (!hasAccess) { if (!cancelled) { setLocked(true); setLoading(false); } return; }
         }
-        const [{ data: ex, error: ee }, { data: cats, error: ce }] = await Promise.all([
+        const [{ data: ex, error: ee }, { data: cats, error: ce }, { data: profile, error: pe }] = await Promise.all([
           sb.from('exercises').select('id,name,technique,rest_seconds,reps_min,reps_max,target_unit,photo1_url,photo2_url,video_url,category_id,category:categories(name)').eq('published', true).order('name'),
           sb.from('categories').select('id,name').order('name'),
+          sb.from('profiles').select('progression_pullup_id,progression_pushup_id').eq('id', session.user.id).maybeSingle(),
         ]);
         if (ee) throw ee;
         if (ce) throw ce;
-        if (!cancelled) { setItems(ex || []); setCategories(cats || []); }
+        if (pe) throw pe;
+        if (!cancelled) {
+          setItems(ex || []); setCategories(cats || []);
+          setCurrentProgressions(current => ({
+            progression_pullup_id: profile?.progression_pullup_id || current.progression_pullup_id,
+            progression_pushup_id: profile?.progression_pushup_id || current.progression_pushup_id,
+          }));
+        }
       } catch (e) {
         if (!cancelled) setError(e.message || 'Nie udało się załadować biblioteki.');
       } finally {
@@ -102,40 +114,72 @@ export default function TechnikaPage() {
         {view === 'progressions' && <section className="pull-progression">
           <div className="pull-progression-heading">
             <span className="training-eyebrow">PROGRAM DLA POCZĄTKUJĄCYCH</span>
-            <h2>Od pierwszego zwisu do 5–10 podciągnięć</h2>
-            <p>Tren!uj skupia się teraz na solidnych podstawach kalisteniki. Przechodź dalej, gdy kontrolujesz aktualny wariant i mieścisz się w zakresie powtórzeń.</p>
+            <h2>Buduj siłę krok po kroku</h2>
+            <p>Wybierz ścieżkę i ustaw wariant, nad którym aktualnie pracujesz. Tren!uj zapamięta wybór i wykorzysta go w Twoich treningach.</p>
           </div>
           <div className="beginner-goal-card">
-            <div>
-              <span className="pull-extra-label">CEL OBECNEGO PROGRAMU</span>
-              <h3>Zbuduj solidne podstawy</h3>
-              <p>Program ma pomóc Ci stopniowo dojść do tych wyników. Tempo zależy od Twojego poziomu, regularności i możliwości — nie obiecujemy konkretnego terminu.</p>
-            </div>
-            <div className="beginner-goal-stats">
-              <div><strong>5–10</strong><span>podciągnięć</span></div>
-              <div><strong>10–15</strong><span>pompek</span></div>
-            </div>
-            <p className="beginner-goal-footnote">To zakresy docelowe etapu początkującego, a nie limit Twoich dalszych możliwości. Kolejne poziomy będą osobnym rozszerzeniem Tren!uj.</p>
+            <div><span className="pull-extra-label">CEL OBECNEGO PROGRAMU</span><h3>Zbuduj solidne podstawy</h3><p>To cele etapu początkującego, a nie gwarantowany wynik ani termin. Kolejne poziomy będą osobnym rozszerzeniem Tren!uj.</p></div>
+            <div className="beginner-goal-stats"><div><strong>5–10</strong><span>podciągnięć</span></div><div><strong>10–15</strong><span>pompek</span></div></div>
           </div>
-          <div className="pull-progression-list">
-            {[
-              ['01','Zwis na drążku','Zbuduj pewny chwyt i naucz się utrzymywać stabilną pozycję.'],
-              ['02','Scapular pull-ups','W zwisie wykonuj kontrolowany ruch łopatek bez zginania łokci.'],
-              ['03','Podciąganie australijskie','Ćwicz przyciąganie klatki do drążka ustawionego niżej, utrzymując napięte ciało.'],
-              ['04','Negatywy podciągania podchwytem','Wejdź do górnej pozycji z pomocą i powoli opuszczaj ciało.'],
-              ['05','Negatywy podciągania nachwytem','Powtórz kontrolowane opuszczanie nachwytem.'],
-              ['06','Izometryczne utrzymanie na drążku','Utrzymaj pozycję z brodą nad drążkiem. Skup się na stabilności i napięciu, bez kołysania.'],
-              ['07','Klasyczne podciąganie','Wykonaj pełny, kontrolowany ruch od zwisu do brody nad drążkiem.']
-            ].map(([number, name, description]) => <article className="pull-progression-step" key={number}>
-              <span className="pull-progression-number">{number}</span>
-              <div><h3>{name}</h3><p>{description}</p></div>
-            </article>)}
+          <div className="progression-path-switch" role="tablist" aria-label="Wybierz ścieżkę progresji">
+            <button type="button" role="tab" aria-selected={pathCategory === 'podciaganie'} className={pathCategory === 'podciaganie' ? 'active' : ''} onClick={() => { setPathCategory('podciaganie'); setProgressionMessage(''); }}>Podciąganie</button>
+            <button type="button" role="tab" aria-selected={pathCategory === 'pompki'} className={pathCategory === 'pompki' ? 'active' : ''} onClick={() => { setPathCategory('pompki'); setProgressionMessage(''); }}>Pompki</button>
           </div>
-          <div className="pull-progression-extras">
-            <div className="pull-extra-card"><span className="pull-extra-label">WARIANT DODATKOWY</span><h3>Podciąganie z gumą oporową</h3><p>Może ułatwić wykonanie pełnego ruchu, jeśli masz gumę. Nie jest obowiązkowym etapem.</p></div>
-            <div className="pull-extra-card"><span className="pull-extra-label">WSKAZÓWKA</span><h3>Nie ścigaj się z etapami</h3><p>Najważniejsza jest kontrola ruchu. Jeśli tracisz technikę, wróć do łatwiejszego wariantu.</p></div>
-          </div>
-          <button className="btn ghost small" type="button" onClick={() => setView('library')}>Zobacz ćwiczenia z biblioteki</button>
+          {(() => {
+            const paths = {
+              podciaganie: {
+                title: 'Droga do pierwszego podciągnięcia',
+                intro: 'Pracuj nad chwytem, kontrolą łopatek i siłą przyciągania. Gdy opanujesz dany wariant, przejdź do kolejnego.',
+                profileField: 'progression_pullup_id',
+                ids: ['dc635b2c-3def-4728-bdc4-42061d5c6544','8df7f261-d5ad-44f8-ab70-39bb4675b59d','da80ce1a-c212-4e85-ace5-5b5c85cb1d75','cbd9a559-dc87-4acc-aec0-fb04b8839043','f561c802-aaa7-40e4-b2db-4099b23a8298','3405570e-2471-417b-8889-10b3b57ed22b','9437fa1f-11b0-4253-893e-adbe6024b032'],
+                notes: ['Buduj pewny chwyt. Utrzymuj aktywne barki i kontroluj pozycję.','Wykonuj ruch łopatkami bez zginania łokci.','Przyciągaj klatkę do drążka, utrzymując napięte ciało.','Opuszczaj się powoli z górnej pozycji, używając podchwytu.','Kontroluj fazę opuszczania nachwytem.','Użyj gumy, jeśli potrzebujesz wsparcia przy pełnym ruchu.','Wykonuj pełny ruch bez bujania i z kontrolą.'],
+              },
+              pompki: {
+                title: 'Droga do 10–15 pompek',
+                intro: 'Zacznij od wariantu, w którym możesz utrzymać stabilną sylwetkę i pełny, kontrolowany zakres ruchu.',
+                profileField: 'progression_pushup_id',
+                ids: ['4dea66a6-70dc-4119-8ccc-e2a191149010','5d68787b-b6a9-48c2-843a-c4212cc14713','69d2ad9d-5e24-40fe-b35e-d5e98de219dc','770e593c-5f6b-4877-83ab-4193e9ece9bc','ad732a92-eec2-4bc5-8694-0d3f64a46597','12f63cfa-e18b-40fe-b35e-d5e98de219dc','ce00e7c3-f849-4edc-a408-a8ba61cb99af'],
+                notes: ['Zacznij od ściany, pilnując napięcia brzucha i stabilnych barków.','Stopniowo obniżaj podwyższenie pod rękami.','Wykonuj pompki na kolanach w pełnym, kontrolowanym zakresie.','Pracuj nad coraz większym zakresem klasycznej pompki.','Kontroluj powolne opuszczanie ciała.','Wzmacniaj kontrolę łopatek w podporze.','Pracuj nad pełnymi pompkami z zachowaniem techniki.'],
+              },
+            };
+            const path = paths[pathCategory];
+            const selectedId = currentProgressions[path.profileField];
+            const available = path.ids.map((id, index) => ({ exercise: items.find(item => item.id === id), index })).filter(item => item.exercise);
+            async function chooseProgression(exerciseId) {
+              setSavingProgression(path.profileField);
+              setProgressionMessage('');
+              const { data: { session } } = await sb.auth.getSession();
+              if (!session?.user) { setSavingProgression(''); setProgressionMessage('Sesja wygasła. Zaloguj się ponownie.'); return; }
+              const { error: saveError } = await sb.from('profiles').update({ [path.profileField]: exerciseId }).eq('id', session.user.id);
+              setSavingProgression('');
+              if (saveError) { setProgressionMessage('Nie udało się zapisać wariantu. Spróbuj ponownie.'); return; }
+              setCurrentProgressions(current => ({ ...current, [path.profileField]: exerciseId }));
+              setProgressionMessage('Zapisano. Ten wariant będzie używany w kolejnych treningach.');
+            }
+            return <div className="progression-path-content">
+              <div className="progression-path-title"><div><span className="training-eyebrow">ŚCIEŻKA PROGRESJI</span><h3>{path.title}</h3><p>{path.intro}</p></div><span className="progression-count">{available.length} etapów</span></div>
+              <div className="progression-stage-list">
+                {available.map(({ exercise, index }) => {
+                  const active = selectedId === exercise.id;
+                  const isDone = selectedId && path.ids.indexOf(selectedId) > index;
+                  return <article className={'progression-stage' + (active ? ' is-current' : '') + (isDone ? ' is-before' : '')} key={exercise.id}>
+                    <div className="progression-stage-number">{isDone ? '✓' : String(index + 1).padStart(2, '0')}</div>
+                    <div className="progression-stage-main">
+                      <div className="progression-stage-heading"><h4>{exercise.name}</h4>{active && <span className="progression-current-label">TWÓJ WARIANT</span>}</div>
+                      <p>{path.notes[index]}</p>
+                      <div className="progression-stage-meta">{exercise.target_unit === 'seconds' ? 'Czas: ' : 'Zakres: '}{exercise.reps_min}–{exercise.reps_max} {exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</div>
+                      {exercise.technique && <details className="progression-technique"><summary>Wskazówki techniczne</summary><p>{exercise.technique}</p></details>}
+                      {!active && <button type="button" className="btn ghost small progression-select" disabled={!!savingProgression} onClick={() => chooseProgression(exercise.id)}>{savingProgression === path.profileField ? 'Zapisuję…' : 'Ustaw jako aktualny wariant'}</button>}
+                    </div>
+                  </article>;
+                })}
+              </div>
+              {!available.length && <div className="exercise-empty"><strong>Nie znaleziono ćwiczeń w tej ścieżce</strong><p>Sprawdź, czy ćwiczenia są opublikowane w bibliotece.</p></div>}
+              <div className="progression-guidance"><strong>Kiedy przejść dalej?</strong><p>Przejdź do trudniejszego wariantu, gdy wykonujesz obecne ćwiczenie w górnym zakresie powtórzeń lub czasu, we wszystkich seriach i bez utraty techniki. Jeśli ruch staje się niekontrolowany, zostań przy obecnym etapie.</p></div>
+              {progressionMessage && <p className="msg ok" role="status">{progressionMessage}</p>}
+            </div>;
+          })()}
+          <button className="btn ghost small" type="button" onClick={() => { setView('library'); setGroup(pathCategory === 'pompki' ? 'push' : 'pull'); }}>Zobacz ćwiczenia z biblioteki</button>
         </section>}
       </section>
     </AuthShell>
