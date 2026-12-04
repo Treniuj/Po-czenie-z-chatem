@@ -575,7 +575,7 @@ export default function TreningPage() {
                     <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} {currentExercise.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'} · {currentExercise.sets} serii</p>
                   </div>
                   <button className="training-skip" onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć' : 'Pomiń ćwiczenie'}</button>
-                  <label className="training-exercise-change">Zmień ćwiczenie<select value={currentExercise.exercise.id} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name}</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                  <label className="training-exercise-change"><span className="training-exercise-change-title">Zmień ćwiczenie</span><small>Wybierz inny wariant z tej samej kategorii</small><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
                 </div>
 
                 <div className="training-media">
