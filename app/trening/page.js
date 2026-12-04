@@ -62,19 +62,44 @@ export default function TreningPage() {
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [previewExercises, setPreviewExercises] = useState([]);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const previewRequestRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
 
   const sb = useMemo(() => getSupabase(), []);
 
   useEffect(() => {
-    if (!selectedWorkoutId || activeWorkout) { setPreviewExercises([]); return; }
+    const requestId = ++previewRequestRef.current;
+    if (!selectedWorkoutId || activeWorkout) {
+      setPreviewExercises([]);
+      setPreviewLoading(false);
+      return;
+    }
+
+    // Nie pokazuj ćwiczeń z poprzedniego dnia podczas pobierania nowego podglądu.
+    setPreviewExercises([]);
+    setPreviewLoading(true);
+
     let cancelled = false;
     (async () => {
-      setPreviewLoading(true);
-      const { data, error } = await sb.from('plan_workout_exercises').select('id,position,sets,progression_category,progression_offset,rest_min_seconds,rest_max_seconds,exercise:exercises(id,name,reps_min,reps_max,target_unit,rest_seconds)').eq('plan_workout_id', selectedWorkoutId).order('position');
-      if (!cancelled) { setPreviewExercises(error ? [] : (data || []).map(row => resolveDynamicExercise(row, exerciseOptions, progressionPrefs)).filter(x=>x.exercise)); setPreviewLoading(false); }
+      const { data, error } = await sb.from('plan_workout_exercises')
+        .select('id,position,sets,progression_category,progression_offset,rest_min_seconds,rest_max_seconds,exercise:exercises(id,name,reps_min,reps_max,target_unit,rest_seconds)')
+        .eq('plan_workout_id', selectedWorkoutId)
+        .order('position');
+
+      if (cancelled || requestId !== previewRequestRef.current) return;
+
+      if (error) {
+        setPreviewExercises([]);
+        setState(current => ({ ...current, error: 'Nie udało się wczytać podglądu tej jednostki. Wybierz ją ponownie.' }));
+      } else {
+        setPreviewExercises((data || [])
+          .map(row => resolveDynamicExercise(row, exerciseOptions, progressionPrefs))
+          .filter(row => row.exercise));
+      }
+      setPreviewLoading(false);
     })();
+
     return () => { cancelled = true; };
   }, [sb, selectedWorkoutId, activeWorkout, exerciseOptions, progressionPrefs]);
 
