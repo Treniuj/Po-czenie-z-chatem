@@ -95,10 +95,11 @@ export default function PostepyPage() {
 
   if (locked) return <AuthShell><section className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Postępy i cele są zablokowane</h1><p className="hint">Zapisywanie celów i śledzenie postępów jest dostępne po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
   return <AuthShell>
-    <p className="training-eyebrow">TREN!UJ / POSTĘPY</p>
-    <h1>Twoje cele</h1>
-    <p className="hint">Ustal własny cel i oznacz go, gdy go osiągniesz. Bez narzuconych terminów.</p>
-    <div className="training-top"><span></span><Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link></div>
+    <main className="progress-page">
+    <header className="progress-page-head">
+      <div><p className="training-eyebrow">TREN!UJ / POSTĘPY</p><h1>Twoje cele</h1><p className="hint">Ustal własny cel i oznacz go, gdy go osiągniesz. Bez narzuconych terminów.</p></div>
+      <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>
+    </header>
     
     {error && <div className="msg err" role="alert">{error}</div>}
     {loading ? <p className="hint">Ładuję cele…</p> : <>
@@ -120,5 +121,6 @@ export default function PostepyPage() {
         {goalsHasMore && <button className="btn ghost" onClick={loadMoreGoals} disabled={loadingMoreGoals}>{loadingMoreGoals ? 'Ładuję…' : 'Pokaż starsze cele'}</button>}
       </section>
     </>}
+    </main>
   </AuthShell>;
 }
