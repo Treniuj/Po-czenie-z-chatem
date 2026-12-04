@@ -41,15 +41,21 @@ test('calendar page scopes workout fetches to the selected month and loads detai
   assert.ok(source.includes('iso(new Date(r.completed_at))'));
 });
 
-test('progress page uses bounded goal pages and does not fetch workout history', async () => {
+test('progress page loads real completed workouts and set history for stats', async () => {
   const source = await readFile(new URL('../app/postepy/page.js', import.meta.url), 'utf8');
-  assert.ok(source.includes('.range(0, GOALS_PAGE_SIZE - 1)'));
-  assert.ok(source.includes('getGoalPageRange(goals.length, GOALS_PAGE_SIZE)'));
+  assert.ok(source.includes('.range(0, PAGE_SIZE - 1)'));
+  assert.ok(source.includes('getGoalPageRange(goals.length, PAGE_SIZE)'));
   assert.ok(source.includes('.range(from, to)'));
-  assert.ok(source.includes('hasNextPage(data || [], GOALS_PAGE_SIZE)'));
+  assert.ok(source.includes('hasNextPage(data || [], PAGE_SIZE)'));
   assert.ok(source.includes('Pokaż starsze cele'));
-  assert.ok(!source.includes("from('workouts')"));
-  assert.ok(!source.includes("from('workout_sets')"));
+  assert.ok(source.includes("from('workouts')"));
+  assert.ok(source.includes("from('workout_sets')"));
+  assert.ok(source.includes(".eq('status', 'completed')"));
+  assert.ok(source.includes('WORKOUT_PAGE_SIZE'));
+  assert.ok(source.includes('Kamienie milowe'));
+  assert.ok(source.includes('Rekordy osobiste'));
+  assert.ok(source.includes('Historia wyników'));
+  assert.ok(source.includes('bestByExercise'));
 });
 
 test('training loader resolves dynamic exercise slots and filters missing exercises before render', async () => {
