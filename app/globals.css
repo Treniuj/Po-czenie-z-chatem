@@ -473,7 +473,7 @@ details[open]{border-color:#f3a0c4;box-shadow:0 7px 22px rgba(245,43,131,.055)}
 summary{font-size:15px}
 :focus-visible{outline:3px solid rgba(255,59,141,.65);outline-offset:3px;border-radius:8px}
 @keyframes soft-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.auth-card,.training-card,.settings-section{animation:soft-rise .38s ease both}
+.auth-card,.settings-section{animation:soft-rise .38s ease both}
 @media(hover:hover){
  .training-card:hover{transform:translateY(-1px)}
 }
@@ -542,7 +542,7 @@ summary{font-size:15px}
 /* Trening: animacje przewijania, podgląd planu i postęp */
 .scroll-reveal{opacity:0;transform:translateY(22px) scale(.99);transition:opacity .65s cubic-bezier(.2,.7,.2,1),transform .65s cubic-bezier(.2,.7,.2,1)}
 .scroll-reveal.in-view{opacity:1;transform:translateY(0) scale(1)}
-.training-preview{margin:18px 0 22px;padding:20px;border:1px solid #e8e8ef;border-radius:19px;background:linear-gradient(145deg,#fff,#faf9fc);animation:soft-rise .3s ease both}
+.training-preview{margin:18px 0 22px;padding:20px;border:1px solid #e8e8ef;border-radius:19px;background:linear-gradient(145deg,#fff,#faf9fc);animation:training-preview-fade .2s ease both;overflow-anchor:none}
 .training-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .training-preview-heading h3{margin:5px 0 0;font-size:21px;letter-spacing:-.6px}
 .training-preview-time{padding:9px 12px;border-radius:12px;background:#fff0f6;color:#c51c67;font-size:13px;font-weight:800;white-space:nowrap}
@@ -651,3 +651,6 @@ summary{font-size:15px}
   .training-layout{grid-template-columns:minmax(0,1fr);gap:14px}
   .training-sidebar{position:static}
 }
+
+@keyframes training-preview-fade{from{opacity:0}to{opacity:1}}
+.training-choice-list,.training-choice,.training-preview{overflow-anchor:none}
