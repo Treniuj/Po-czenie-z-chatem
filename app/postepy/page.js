@@ -132,10 +132,13 @@ export default function PostepyPage() {
 
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const previousMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const previousMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    const previousMonthComparableEnd = new Date(previousMonthStart);
+    previousMonthComparableEnd.setDate(Math.min(now.getDate(), previousMonthDays) + 1);
     const currentMonthCount = workouts.filter(item => new Date(item.completed_at) >= monthStart).length;
     const previousMonthCount = workouts.filter(item => {
       const date = new Date(item.completed_at);
-      return date >= previousMonthStart && date < monthStart;
+      return date >= previousMonthStart && date < previousMonthComparableEnd;
     }).length;
 
     const firstWeek = mondayOf(now);
@@ -303,8 +306,8 @@ export default function PostepyPage() {
               </div>
               <div className="progress-month-compare">
                 <div><span>Ten miesiąc</span><strong>{stats.currentMonthCount} treningów</strong></div>
-                <div><span>Poprzedni miesiąc</span><strong>{stats.previousMonthCount} treningów</strong></div>
-                <p>{stats.currentMonthCount > stats.previousMonthCount ? 'Masz już więcej treningów niż w poprzednim miesiącu.' : stats.currentMonthCount === stats.previousMonthCount ? 'Utrzymujesz wynik z poprzedniego miesiąca.' : 'Każdy kolejny trening przybliża Cię do poprawienia wyniku.'}</p>
+                <div><span>Poprzedni miesiąc · ten sam okres</span><strong>{stats.previousMonthCount} treningów</strong></div>
+                <p>{stats.currentMonthCount > stats.previousMonthCount ? 'Świetnie — masz już więcej treningów niż w analogicznym okresie poprzedniego miesiąca.' : stats.currentMonthCount === stats.previousMonthCount ? 'Utrzymujesz tempo z analogicznego okresu poprzedniego miesiąca.' : 'Masz jeszcze czas, by poprawić wynik z analogicznego okresu poprzedniego miesiąca.'}</p>
               </div>
             </section>
 
