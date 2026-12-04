@@ -6,6 +6,8 @@ import Link from 'next/link';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { getGoalPageRange, hasNextPage } from '../../lib/tracking-pagination.mjs';
+import { buildTrainingJourney } from '../../lib/training-goal-progress.mjs';
+
 
 const PAGE_SIZE = 20;
 const WORKOUT_PAGE_SIZE = 500;
@@ -43,6 +45,7 @@ export default function PostepyPage() {
   const [exercises, setExercises] = useState([]);
   const [workouts, setWorkouts] = useState([]);
   const [workoutSets, setWorkoutSets] = useState([]);
+  const [profileProgressions, setProfileProgressions] = useState({});
   const [trendExerciseId, setTrendExerciseId] = useState('');
   const [exerciseId, setExerciseId] = useState('');
   const [target, setTarget] = useState(15);
@@ -66,11 +69,12 @@ export default function PostepyPage() {
       if (!hasAccess) { setLocked(true); setLoading(false); return; }
     }
 
-    const [{ data: goalRows, error: goalError }, { data: exerciseRows, error: exerciseError }] = await Promise.all([
+    const [{ data: goalRows, error: goalError }, { data: exerciseRows, error: exerciseError }, { data: profileRow, error: profileError }] = await Promise.all([
       sb.from('goals').select('id, target_reps, achieved_at, created_at, due_date, exercise:exercises(id,name,target_unit)').eq('user_id', session.user.id).order('created_at', { ascending: false }).range(0, PAGE_SIZE - 1),
-      sb.from('exercises').select('id,name,target_unit').eq('published', true).order('name')
+      sb.from('exercises').select('id,name,target_unit,reps_max').eq('published', true).order('name'),
+      sb.from('profiles').select('progression_pullup_id,progression_pushup_id').eq('id', session.user.id).maybeSingle()
     ]);
-    if (goalError || exerciseError) throw goalError || exerciseError;
+    if (goalError || exerciseError || profileError) throw goalError || exerciseError || profileError;
 
     // Pobieraj historię stronami, aby statystyki nie kończyły się na ostatnich kilku treningach.
     const allWorkouts = [];
@@ -94,7 +98,7 @@ export default function PostepyPage() {
       const ids = allWorkouts.slice(i, i + 100).map(item => item.id);
       if (!ids.length) continue;
       const { data, error: setsError } = await sb.from('workout_sets')
-        .select('workout_id, exercise_id, reps, value_unit, exercise:exercises(id,name,target_unit)')
+        .select('workout_id, exercise_id, reps, value_unit, exercise:exercises(id,name,target_unit,reps_max)')
         .in('workout_id', ids);
       if (setsError) throw setsError;
       allSets.push(...(data || []));
@@ -105,6 +109,7 @@ export default function PostepyPage() {
     setExercises(exerciseRows || []);
     setWorkouts(allWorkouts);
     setWorkoutSets(allSets);
+    setProfileProgressions({ pullup: profileRow?.progression_pullup_id || '', pushup: profileRow?.progression_pushup_id || '' });
     if (!exerciseId && exerciseRows?.length) setExerciseId(exerciseRows[0].id);
     if (!trendExerciseId && allSets.length) setTrendExerciseId(allSets[0].exercise_id);
     setLoading(false);
@@ -206,6 +211,9 @@ export default function PostepyPage() {
   }, [workouts, workoutSets, trendExerciseId]);
 
   const trendExercise = exercises.find(item => item.id === trendExerciseId) || workoutSets.find(item => item.exercise_id === trendExerciseId)?.exercise;
+  const pullupJourney = useMemo(() => buildTrainingJourney('pullup', workoutSets, exercises, profileProgressions.pullup), [workoutSets, exercises, profileProgressions.pullup]);
+  const pushupJourney = useMemo(() => buildTrainingJourney('pushup', workoutSets, exercises, profileProgressions.pushup), [workoutSets, exercises, profileProgressions.pushup]);
+
   const activeGoals = goals.filter(goal => !goal.achieved_at);
   const achievedGoals = goals.filter(goal => goal.achieved_at);
 
@@ -291,6 +299,29 @@ export default function PostepyPage() {
               <article className="progress-stat"><span className="progress-stat-icon">◷</span><strong>{formatDuration(stats.totalDuration)}</strong><span>Łączny czas treningów</span></article>
               <article className="progress-stat"><span className="progress-stat-icon">▦</span><strong>{stats.currentMonthCount}</strong><span>Treningi w tym miesiącu</span></article>
               <article className="progress-stat"><span className="progress-stat-icon">↗</span><strong>{stats.streak} {stats.streak === 1 ? 'dzień' : 'dni'}</strong><span>Aktualna seria regularności</span></article>
+            </div>
+          </section>
+
+          <section className="training-card progress-journey-card">
+            <div className="progress-section-heading"><div><span className="training-eyebrow">DROGA DO CELU</span><h2>Od pierwszego wariantu do klasycznych powtórzeń</h2></div><span className="progress-section-icon">↗</span></div>
+            <p className="progress-muted">Postęp liczymy z najlepszej zapisanej serii w konkretnym wariancie. Nie sumujemy serii i nie traktujemy łatwiejszego ćwiczenia jak klasycznego podciągania lub pompki.</p>
+            <div className="progress-journey-grid">
+              {[pullupJourney, pushupJourney].map((journey) => journey && (
+                <article className="progress-journey" key={journey.title}>
+                  <div className="progress-journey-head"><div><span className="training-eyebrow">{journey.title.toUpperCase()}</span><h3>{journey.goalLabel}</h3></div><span className="progress-journey-step">ETAP {journey.stageIndex + 1}/7</span></div>
+                  <div className="progress-journey-current"><span>Najwyższy wybrany / zapisany wariant</span><strong>{journey.stageName}</strong></div>
+                  {journey.hasRecord ? <>
+                    <div className="progress-journey-result"><strong>{journey.best} {journey.stageName.toLowerCase().includes('zwis') ? 's' : 'powt.'}</strong><span>Najlepszy zapis w tym wariancie</span></div>
+                    <div className="progress-journey-track"><span style={{ width: journey.percent + '%' }} /></div>
+                    <div className="progress-journey-meta"><span>{journey.percent}% do progu tego etapu</span><span>Próg: {journey.stageTarget}</span></div>
+                  </> : <div className="progress-empty progress-journey-empty"><strong>Brak zapisanego wyniku w tym wariancie</strong><span>Wykonaj trening i zapisz przynajmniej jedną serię, aby rozpocząć pomiar.</span></div>}
+                  <div className="progress-journey-next">
+                    <span>{journey.isFinal ? 'CEL KOŃCOWY' : journey.stageComplete ? 'NASTĘPNY ETAP' : 'CO DALEJ?'}</span>
+                    <strong>{journey.isFinal ? (journey.finalHasRecord ? 'Najlepsza klasyczna seria: ' + journey.finalBest + ' / ' + journey.goal : 'Zapisz pierwszą klasyczną serię') : journey.stageComplete ? journey.nextStageName : 'Dobij do ' + (journey.stageTarget || 'progu') + (journey.stageName.toLowerCase().includes('zwis') ? ' sekund' : ' powtórzeń') + ' w tym wariancie'}</strong>
+                    <small>{journey.isFinal ? 'Cel Tren!uj: ' + journey.goalLabel + '. To kierunek treningowy, nie gwarancja wyniku.' : 'Przejście dalej wymaga osiągnięcia górnej granicy zakresu w zapisanym wariancie. Ocenę techniki zostawiamy Tobie.'}</small>
+                  </div>
+                </article>
+              ))}
             </div>
           </section>
 
