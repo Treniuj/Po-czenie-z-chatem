@@ -507,17 +507,18 @@ export default function TreningPage() {
         <section className="training-card">
           <span className="training-eyebrow">TWÓJ PLAN</span>
           <h2>Wybierz plan treningowy</h2>
-          {availablePlans.length > 1 && <div className="training-mode"><label htmlFor="plan-choice">Długość planu</label><select id="plan-choice" value={state.planId || ''} disabled={busy} onChange={(e) => changePlan(e.target.value)}>{availablePlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select></div>}
+          {availablePlans.length > 1 && <div className="training-mode training-plan-length"><label htmlFor="plan-choice">Długość planu</label><select id="plan-choice" value={state.planId || ''} disabled={busy} onChange={(e) => changePlan(e.target.value)}>{availablePlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select></div>}
           {availablePlans.length === 0 && <p className="hint">Nie ma obecnie opublikowanego planu.</p>}
-          <div className="training-mode">
-            <strong>Poziom ćwiczeń</strong>
-            <p className="hint">Wybierz aktualny najtrudniejszy wariant, który potrafisz wykonać. Plan dobierze łatwiejsze wersje tam, gdzie przewiduje to trening.</p>
+          <div className="training-mode training-level-settings">
+            <div className="training-level-intro"><strong>Poziom ćwiczeń</strong>
+            <p className="hint">Wybierz aktualny najtrudniejszy wariant, który potrafisz wykonać. Plan dobierze łatwiejsze wersje tam, gdzie przewiduje to trening.</p></div>
+            <div className="training-level-grid">
             {[
               ['podciaganie','Podciąganie','progression_pullup_id'],
               ['pompki','Pompki','progression_pushup_id'],
               ['nogi','Nogi','progression_legs_id'],
               ['brzuch','Brzuch','progression_abs_id'],
-            ].map(([category,label,field]) => <label key={field}>{label}
+            ].map(([category,label,field]) => <label className="training-level-field" key={field}><span>{label}</span>
               <select value={progressionPrefs[field] || DEFAULT_PROGRESSION[field]} onChange={async e => {
                 const value=e.target.value;
                 const next={...progressionPrefs,[field]:value};
@@ -528,6 +529,7 @@ export default function TreningPage() {
                 {(PROGRESSION_IDS[category] || []).map(id => {const item=exerciseOptions.find(x=>x.id===id);return item?<option key={id} value={id}>{item.name}</option>:null;})}
               </select>
             </label>)}
+            </div>
           </div>
           <span className="training-eyebrow">WYBIERZ JEDNOSTKĘ</span>
           <h2>Od czego zaczynamy?</h2>
