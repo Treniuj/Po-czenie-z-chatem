@@ -1418,3 +1418,6 @@ summary{font-size:15px}
 .progress-baseline-grid em{font-size:11px;font-style:normal;color:#187346;font-weight:800}
 .progress-baseline-date{font-size:10px;color:var(--muted)}
 @media(max-width:600px){.progress-baseline{padding:16px}.progress-baseline-grid{grid-template-columns:1fr}}
+
+.calendar-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.calendar-status.skipped{background:#f1f1f3;color:#66636d}
