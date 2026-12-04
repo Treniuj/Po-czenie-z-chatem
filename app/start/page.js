@@ -12,8 +12,8 @@ export default function StartTreninguPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [pullups, setPullups] = useState('0');
-  const [pushups, setPushups] = useState('0');
+  const [pullups, setPullups] = useState('');
+  const [pushups, setPushups] = useState('');
   const [pullupVariant, setPullupVariant] = useState(ONBOARDING_PATHS.pullup[5].id);
   const [pushupVariant, setPushupVariant] = useState(ONBOARDING_PATHS.pushup[3].id);
   const [userId, setUserId] = useState('');
