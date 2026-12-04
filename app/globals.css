@@ -1406,3 +1406,15 @@ summary{font-size:15px}
 .onboarding-submit,.onboarding-skip{width:100%;text-align:center;margin-top:10px}
 .onboarding-skip{font-size:14px}
 @media(max-width:520px){.onboarding-test-card{grid-template-columns:1fr;padding:16px;gap:8px}.onboarding-number{width:36px;height:36px}.onboarding-copy h2{font-size:23px}}
+
+.progress-baseline{margin:18px 0;padding:22px;border:1px solid #eee8ef;border-radius:18px;background:#fff}
+.progress-baseline h2{font-size:clamp(23px,4vw,30px);margin:7px 0 10px}
+.progress-baseline-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 10px}
+.progress-baseline-grid article{display:grid;gap:7px;padding:15px;border-radius:13px;background:#faf7fa}
+.progress-baseline-grid article>span{font-size:12px;color:var(--muted);font-weight:700}
+.progress-baseline-grid article>strong{font-size:23px}
+.progress-baseline-grid article>b{font-size:19px;color:var(--pink-dark)}
+.progress-baseline-grid small{font-size:11px;color:var(--muted);font-weight:500}
+.progress-baseline-grid em{font-size:11px;font-style:normal;color:#187346;font-weight:800}
+.progress-baseline-date{font-size:10px;color:var(--muted)}
+@media(max-width:600px){.progress-baseline{padding:16px}.progress-baseline-grid{grid-template-columns:1fr}}
