@@ -176,7 +176,7 @@ export default function TechnikaPage() {
               </div>
               {!available.length && <div className="exercise-empty"><strong>Nie znaleziono ćwiczeń w tej ścieżce</strong><p>Sprawdź, czy ćwiczenia są opublikowane w bibliotece.</p></div>}
               <div className="progression-guidance"><strong>Kiedy przejść dalej?</strong><p>Przejdź do trudniejszego wariantu, gdy wykonujesz obecne ćwiczenie w górnym zakresie powtórzeń lub czasu, we wszystkich seriach i bez utraty techniki. Jeśli ruch staje się niekontrolowany, zostań przy obecnym etapie.</p></div>
-              {progressionMessage && <p className="msg ok" role="status">{progressionMessage}</p>}
+              {progressionMessage && <p className={progressionMessage.startsWith('Zapisano') ? 'msg ok' : 'msg err'} role="status">{progressionMessage}</p>}
             </div>;
           })()}
           <button className="btn ghost small" type="button" onClick={() => { setView('library'); setGroup(pathCategory === 'pompki' ? 'push' : 'pull'); }}>Zobacz ćwiczenia z biblioteki</button>
