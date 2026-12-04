@@ -816,3 +816,85 @@ summary{font-size:15px}
   .training-exercise-change select{font-size:14px}
   .training-skip{justify-self:start}
 }
+
+
+/* Kalendarz — bardziej dopracowany widok miesięczny i agenda */
+.calendar-head{align-items:center;margin-bottom:26px}
+.calendar-head .hint{max-width:560px;line-height:1.6}
+.calendar-layout{gap:20px}
+.calendar-card{padding:clamp(18px,2.4vw,26px);border-radius:26px;box-shadow:0 14px 38px rgba(25,20,30,.055)}
+.calendar-monthbar{padding:2px 0 16px;border-bottom:1px solid #f0eff3;margin-bottom:16px}
+.calendar-monthbar h2{font-size:clamp(19px,2vw,23px);font-weight:800;letter-spacing:-.6px}
+.calendar-monthbar button{width:42px;height:42px;background:#fafafd;border-color:#ecebf1;color:#26252b;font-size:27px}
+.calendar-weekdays{color:#9998a2;font-size:11px;letter-spacing:.5px;margin-bottom:10px}
+.calendar-days{gap:6px}
+.calendar-day{position:relative;aspect-ratio:1;min-height:36px;border-radius:13px;background:#f8f8fa;font-size:13px;font-weight:700;gap:3px}
+.calendar-day.selected{background:linear-gradient(145deg,#29282f,#151419);box-shadow:0 6px 15px rgba(20,20,25,.15)}
+.calendar-day.today:not(.selected){outline:2px solid #ff8abd;outline-offset:-3px;background:#fff7fb}
+.calendar-day i{width:5px;height:5px;background:#f22e85}
+.calendar-day.selected i{background:#fff}
+.calendar-day .calendar-workout-done{font-size:10px;line-height:1}
+.calendar-today{margin-top:17px;padding:8px 13px;border-radius:10px;background:#fff0f6;font-size:12px}
+.calendar-agenda{min-height:100%}
+.calendar-agenda>.training-eyebrow{margin-bottom:5px}
+.calendar-agenda h2{font-size:clamp(21px,2vw,25px);line-height:1.25;letter-spacing:-.6px;margin:6px 0 18px}
+.calendar-event{gap:14px;padding:15px 13px;border:1px solid #eeeef2;border-radius:16px;margin:10px 0;background:linear-gradient(145deg,#fff,#fdfdff)}
+.calendar-event>div:nth-child(2){gap:5px;min-width:0}
+.calendar-event>div:nth-child(2)>strong{font-size:14px}
+.calendar-event span,.calendar-event small{font-size:12px;line-height:1.45}
+.calendar-event>button{flex:none}
+.calendar-empty{min-height:150px;align-content:center;padding:25px 15px;border-radius:18px;background:linear-gradient(145deg,#fff8fb,#fcfbfd);border:1px dashed #e8dce4}
+.calendar-empty>span{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 10px;border-radius:14px;background:#ffeaf3;font-size:20px}
+.calendar-empty strong{font-size:16px}
+.calendar-empty p{font-size:13px;line-height:1.5}
+.calendar-form{gap:13px;margin-top:18px;padding-top:20px;border-top:1px solid #eeeef2}
+.calendar-form h3{font-size:21px;letter-spacing:-.5px;margin-bottom:2px}
+.calendar-form label{gap:7px;color:#36353d;font-size:13px}
+.calendar-form select{min-height:48px;padding:11px 42px 11px 14px;border-radius:13px;background-color:#fbfbfd;font-size:14px}
+.calendar-form .btn{min-height:54px;border-radius:16px;font-size:15px;font-weight:800;box-shadow:0 10px 22px rgba(255,59,141,.16)}
+.calendar-goal-deadlines{border-radius:16px;line-height:1.55}
+.calendar-details-link{justify-self:start;margin-top:3px}
+@media(min-width:761px){.calendar-layout{grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr)}}
+@media(max-width:760px){
+ .calendar-head{flex-direction:column;gap:10px}
+ .calendar-head .btn{align-self:flex-start}
+ .calendar-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ .calendar-card{padding:17px;border-radius:21px}
+ .calendar-monthbar{margin-bottom:14px}
+ .calendar-days{gap:5px}
+ .calendar-day{border-radius:11px;min-height:34px}
+ .calendar-agenda h2{font-size:22px}
+ .calendar-empty{min-height:130px}
+ .calendar-form .btn{min-height:52px}
+}
+
+/* Postępy i cele — spójny nagłówek, formularz i karty celów */
+.progress-page{display:grid;gap:18px}
+.progress-page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:2px}
+.progress-page-head h1{font-size:clamp(36px,6vw,52px);letter-spacing:-1.6px;margin:5px 0 8px}
+.progress-page-head .hint{max-width:580px;line-height:1.6}
+.progress-page-head .btn{flex:none;margin-top:8px}
+.progress-page>.training-card{margin:0;padding:clamp(19px,2.5vw,27px);border-radius:23px;background:rgba(255,255,255,.96);border:1px solid #e8e7ed;box-shadow:0 12px 34px rgba(25,20,30,.045)}
+.progress-page>.training-card h2{font-size:23px;letter-spacing:-.7px;margin:0 0 17px}
+.progress-page .admin-form{gap:14px;margin:0}
+.progress-page .admin-form label{gap:7px;color:#393841;font-size:13px;font-weight:750}
+.progress-page .admin-form input,.progress-page .admin-form select{box-sizing:border-box;width:100%;min-height:48px;padding:11px 13px;border:1px solid #e5e4eb;border-radius:13px;background:#fbfbfd;font:500 14px Montserrat,system-ui,sans-serif}
+.progress-page .admin-form input:focus,.progress-page .admin-form select:focus{outline:0;border-color:#f18ab8;box-shadow:0 0 0 3px rgba(255,59,141,.11)}
+.progress-page .admin-form .btn{min-height:52px;border-radius:15px;font-weight:800}
+.progress-page .admin-list-row{align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #efeff3}
+.progress-page .admin-list-row:last-of-type{border-bottom:0}
+.progress-page .admin-list-row>div:first-child{min-width:0;display:grid;gap:5px}
+.progress-page .admin-list-row>div:first-child strong{font-size:15px}
+.progress-page .admin-list-row .hint{font-size:12px;line-height:1.5}
+.progress-page .admin-list-row>div:last-child{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.progress-page .admin-list-row .btn{min-height:36px;border-radius:11px;font-size:12px}
+.progress-page>.training-card>.btn{margin-top:12px}
+@media(max-width:760px){
+ .progress-page{gap:14px}
+ .progress-page-head{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ .progress-page-head .btn{justify-self:start;margin:0}
+ .progress-page>.training-card{padding:17px;border-radius:20px}
+ .progress-page>.training-card h2{font-size:21px}
+ .progress-page .admin-list-row{align-items:flex-start;flex-direction:column;gap:10px}
+ .progress-page .admin-list-row>div:last-child{justify-content:flex-start;width:100%}
+}
