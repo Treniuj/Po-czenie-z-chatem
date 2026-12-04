@@ -654,3 +654,97 @@ summary{font-size:15px}
 
 @keyframes training-preview-fade{from{opacity:0}to{opacity:1}}
 .training-choice-list,.training-choice,.training-preview{overflow-anchor:none}
+
+
+/* Ustawienia planu treningowego — uporządkowany układ mobilny i desktopowy */
+.training-card .training-plan-length{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);
+  align-items:center;
+  gap:12px 20px;
+  padding:18px 20px;
+  margin:18px 0 22px;
+  border:1px solid #ececf1;
+  border-radius:17px;
+  background:linear-gradient(135deg,#fff8fb,#fff 75%);
+}
+.training-plan-length label{
+  color:#26252b;
+  font-size:15px;
+  font-weight:800;
+}
+.training-card .training-mode select{
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  padding:11px 42px 11px 14px;
+  border:1px solid #e3e3ea;
+  border-radius:12px;
+  background-color:#fff;
+  color:#26252b;
+  font:600 14px Montserrat,system-ui,sans-serif;
+  box-shadow:0 2px 6px rgba(20,20,30,.025);
+  appearance:none;
+  -webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e72d82' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 14px center;
+}
+.training-card .training-mode select:focus{
+  outline:0;
+  border-color:#f18ab8;
+  box-shadow:0 0 0 3px rgba(255,59,141,.12);
+}
+.training-level-settings{
+  display:grid;
+  gap:16px;
+  padding:20px;
+  margin:18px 0 30px;
+  border:1px solid #ececf1;
+  border-radius:18px;
+  background:#fafafd;
+}
+.training-level-intro strong{
+  display:block;
+  margin-bottom:5px;
+  font-size:17px;
+  letter-spacing:-.3px;
+}
+.training-level-intro .hint{
+  max-width:620px;
+  margin:0;
+  font-size:13px;
+  line-height:1.55;
+}
+.training-level-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.training-level-field{
+  display:grid;
+  gap:7px;
+  min-width:0;
+  color:#55545e;
+  font-size:12px;
+  font-weight:800;
+}
+.training-level-field span{
+  overflow-wrap:anywhere;
+}
+.training-level-field select{
+  min-width:0;
+  width:100%;
+}
+@media(max-width:760px){
+  .training-card .training-plan-length{
+    grid-template-columns:minmax(0,1fr);
+    gap:9px;
+    padding:15px;
+  }
+  .training-plan-length label{font-size:14px}
+  .training-level-settings{padding:15px;gap:14px}
+  .training-level-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .training-level-field{font-size:12px}
+  .training-card .training-mode select{font-size:14px}
+}
