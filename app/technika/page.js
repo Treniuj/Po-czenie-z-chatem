@@ -101,9 +101,21 @@ export default function TechnikaPage() {
         </>}
         {view === 'progressions' && <section className="pull-progression">
           <div className="pull-progression-heading">
-            <span className="training-eyebrow">ŚCIEŻKA NAUKI</span>
-            <h2>Od pierwszego zwisu do podciągnięcia</h2>
-            <p>Przechodź dalej, gdy kontrolujesz aktualny wariant. Dobierz poziom do swoich możliwości.</p>
+            <span className="training-eyebrow">PROGRAM DLA POCZĄTKUJĄCYCH</span>
+            <h2>Od pierwszego zwisu do 5–10 podciągnięć</h2>
+            <p>Tren!uj skupia się teraz na solidnych podstawach kalisteniki. Przechodź dalej, gdy kontrolujesz aktualny wariant i mieścisz się w zakresie powtórzeń.</p>
+          </div>
+          <div className="beginner-goal-card">
+            <div>
+              <span className="pull-extra-label">CEL OBECNEGO PROGRAMU</span>
+              <h3>Zbuduj solidne podstawy</h3>
+              <p>Program ma pomóc Ci stopniowo dojść do tych wyników. Tempo zależy od Twojego poziomu, regularności i możliwości — nie obiecujemy konkretnego terminu.</p>
+            </div>
+            <div className="beginner-goal-stats">
+              <div><strong>5–10</strong><span>podciągnięć</span></div>
+              <div><strong>10–15</strong><span>pompek</span></div>
+            </div>
+            <p className="beginner-goal-footnote">To zakresy docelowe etapu początkującego, a nie limit Twoich dalszych możliwości. Kolejne poziomy będą osobnym rozszerzeniem Tren!uj.</p>
           </div>
           <div className="pull-progression-list">
             {[
