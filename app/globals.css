@@ -748,3 +748,71 @@ summary{font-size:15px}
   .training-level-field{font-size:12px}
   .training-card .training-mode select{font-size:14px}
 }
+
+
+/* Wybór zamiennego ćwiczenia — czytelny panel na telefonie i komputerze */
+.training-exercise-head{
+  flex-wrap:wrap;
+  align-items:flex-start;
+}
+.training-exercise-change{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:6px;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  margin:8px 0 2px;
+  padding:15px 16px;
+  border:1px solid #e9e9ef;
+  border-radius:16px;
+  background:linear-gradient(135deg,#fff8fb,#fff 78%);
+  color:#26252b;
+  box-sizing:border-box;
+}
+.training-exercise-change-title{
+  font-size:14px;
+  font-weight:800;
+  letter-spacing:-.2px;
+}
+.training-exercise-change small{
+  display:block;
+  color:#85858f;
+  font-size:11px;
+  line-height:1.45;
+  font-weight:500;
+}
+.training-exercise-change select{
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:48px;
+  margin-top:5px;
+  padding:11px 42px 11px 13px;
+  border:1px solid #e2e2e9;
+  border-radius:12px;
+  background-color:#fff;
+  color:#292830;
+  font:600 14px Montserrat,system-ui,sans-serif;
+  appearance:none;
+  -webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e72d82' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 14px center;
+}
+.training-exercise-change select:focus{
+  outline:0;
+  border-color:#f18ab8;
+  box-shadow:0 0 0 3px rgba(255,59,141,.12);
+}
+@media(min-width:761px){
+  .training-exercise-change{max-width:460px}
+}
+@media(max-width:760px){
+  .training-exercise-head{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .training-exercise-head>div{min-width:0}
+  .training-exercise-change{margin-top:4px;padding:14px}
+  .training-exercise-change select{font-size:14px}
+  .training-skip{justify-self:start}
+}
