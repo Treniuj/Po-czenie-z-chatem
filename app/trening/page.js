@@ -306,7 +306,7 @@ export default function TreningPage() {
   }, [activeWorkout, notificationPermission, planWorkouts, exercises, sets]);
 
   useEffect(() => {
-    const nodes = document.querySelectorAll('.training-card,.training-choice,.training-success,.training-top');
+    const nodes = document.querySelectorAll('.training-success,.training-top');
     if (!('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
       if (entry.isIntersecting) { entry.target.classList.add('in-view'); observer.unobserve(entry.target); }
