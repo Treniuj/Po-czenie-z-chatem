@@ -94,7 +94,7 @@ export default function StartTreninguPage() {
       <main className="onboarding">
         <span className="training-eyebrow">TREN!UJ / TWÓJ START</span>
         <h1>Sprawdź swój punkt startowy</h1>
-        <p className="hint">Dwa krótkie wyniki pomogą dobrać wariant ćwiczeń. Możesz też pominąć test i ustawić poziom później w zakładce Progresje.</p>
+        <p className="hint">Na podstawie dwóch krótkich wyników dobiorę Ci warianty ćwiczeń. Możesz też pominąć test i ustawić poziom później w zakładce Progresje.</p>
         {error && <div className="msg err" role="alert">{error}</div>}
         <section className="onboarding-test-card">
           <div className="onboarding-number">01</div>
@@ -103,7 +103,7 @@ export default function StartTreninguPage() {
             <p>Wpisz liczbę poprawnych klasycznych podciągnięć wykonanych bez pomocy gumy. Jeśli jeszcze nie wykonujesz żadnego, wpisz 0.</p>
             <label htmlFor="baseline-pullups">Twoja liczba powtórzeń</label>
             <input id="baseline-pullups" type="number" min="0" max="100" step="1" inputMode="numeric" value={pullups} onChange={e => { setPullups(e.target.value); updateRecommendations(e.target.value, pushups); }} />
-            <label htmlFor="baseline-pullup-variant">Proponowany wariant treningowy — możesz zmienić</label>
+            <label htmlFor="baseline-pullup-variant">Proponowany przeze mnie wariant — możesz go zmienić</label>
             <select id="baseline-pullup-variant" value={pullupVariant} onChange={e => setPullupVariant(e.target.value)}>
               {ONBOARDING_PATHS.pullup.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name}</option>)}
             </select>
@@ -116,13 +116,13 @@ export default function StartTreninguPage() {
             <p>Wpisz liczbę poprawnych klasycznych pompek. Jeśli jeszcze nie wykonujesz żadnej, wpisz 0.</p>
             <label htmlFor="baseline-pushups">Twoja liczba powtórzeń</label>
             <input id="baseline-pushups" type="number" min="0" max="100" step="1" inputMode="numeric" value={pushups} onChange={e => { setPushups(e.target.value); updateRecommendations(pullups, e.target.value); }} />
-            <label htmlFor="baseline-pushup-variant">Proponowany wariant treningowy — możesz zmienić</label>
+            <label htmlFor="baseline-pushup-variant">Proponowany przeze mnie wariant — możesz go zmienić</label>
             <select id="baseline-pushup-variant" value={pushupVariant} onChange={e => setPushupVariant(e.target.value)}>
               {ONBOARDING_PATHS.pushup.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name}</option>)}
             </select>
           </div>
         </section>
-        <p className="onboarding-safety">Nie testuj się na siłę. Zapisz tylko powtórzenia wykonane poprawną techniką i przerwij, gdy tracisz kontrolę ruchu lub odczuwasz ból. Wyniki możesz zmienić później.</p>
+        <p className="onboarding-safety">Nie testuj się na siłę. Zapisz tylko powtórzenia wykonane poprawną techniką i przerwij, gdy tracisz kontrolę ruchu lub odczuwasz ból. Później możesz zmienić zapisane wyniki.</p>
         <button className="btn onboarding-submit" type="button" disabled={saving} onClick={() => finish(true)}>{saving ? 'Zapisuję…' : 'Zapisz wyniki i rozpocznij →'}</button>
         <button className="btn ghost onboarding-skip" type="button" disabled={saving} onClick={() => finish(false)}>Pomiń test — wybiorę poziom później</button>
       </main>
