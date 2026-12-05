@@ -279,14 +279,14 @@ export default function PostepyPage() {
   return (
     <AuthShell wide>
       <main className="progress-page">
-        <header className="progress-page-head">
+        <div className="progress-page-head">
           <div>
             <p className="training-eyebrow">TREN!UJ / CENTRUM ROZWOJU</p>
             <h1>Twoje postępy</h1>
             <p className="hint">Każdy trening zostawia ślad. Zobacz, jak konsekwentnie budujesz formę.</p>
           </div>
           <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>
-        </header>
+        </div>
 
         {error && <div className="msg err" role="alert">{error}</div>}
         {loading ? <p className="hint">Ładuję Twoje wyniki…</p> : <>
