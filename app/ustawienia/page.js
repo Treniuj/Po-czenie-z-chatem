@@ -62,10 +62,10 @@ export default function UstawieniaKonta() {
     router.replace('/');
   }
 
-  if (loading) return <AuthShell><p className="hint">Ładuję ustawienia…</p></AuthShell>;
+  if (loading) return <AuthShell wide><p className="hint">Ładuję ustawienia…</p></AuthShell>;
 
   return (
-    <AuthShell>
+    <AuthShell wide>
       <div className="training-top"><h1>Ustawienia konta</h1><a className="btn ghost small" href="/panel/">Wróć do panelu →</a></div>
       <p className="hint">Zarządzaj powiadomieniami i swoimi danymi.</p>
       <div className="panel-row"><span>Adres e-mail</span><strong>{user?.email}</strong></div>
