@@ -87,10 +87,10 @@ export default function StartTreninguPage() {
     router.replace('/panel/');
   }
 
-  if (loading) return <AuthShell><p className="hint">Przygotowuję Twój start…</p></AuthShell>;
+  if (loading) return <AuthShell wide><p className="hint">Przygotowuję Twój start…</p></AuthShell>;
 
   return (
-    <AuthShell>
+    <AuthShell wide>
       <main className="onboarding">
         <span className="training-eyebrow">TREN!UJ / TWÓJ START</span>
         <h1>Sprawdź swój punkt startowy</h1>
