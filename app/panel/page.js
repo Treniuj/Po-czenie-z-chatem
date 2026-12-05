@@ -49,7 +49,7 @@ export default function Panel() {
     router.push('/');
   }
 
-  if (state.loading) return <AuthShell><p className="hint">Ładuję…</p></AuthShell>;
+  if (state.loading) return <AuthShell wide><p className="hint">Ładuję…</p></AuthShell>;
 
   const { access } = state;
   const active = access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date();
@@ -63,7 +63,7 @@ export default function Panel() {
   ];
 
   return (
-    <AuthShell>
+    <AuthShell wide>
       <main className="dashboard">
         <header className="dashboard-welcome">
           <div>
