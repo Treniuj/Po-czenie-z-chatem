@@ -1,8 +1,6 @@
 # Dokumenty sklepu Ecomfly Tren!uj
 Data przygotowania: 5 grudnia 2026 r.
 
-To jest projekt tekstu do wklejenia w Ecomfly w sekcji Ustawienia → Zgodność. Nie został opublikowany w Ecomfly. Przed wklejeniem trzeba sprawdzić, czy funkcje newslettera, odzyskiwania koszyków, opinii i zapisanych kart są włączone na koncie. Jeśli nie są, nie należy ich deklarować jako aktywnych.
-
 ## 1. Regulamin sklepu Tren!uj
 
 ### §1. Sprzedawca i kontakt
@@ -41,7 +39,7 @@ Zasady przetwarzania danych osobowych opisuje Polityka prywatności Tren!uj udos
 ### §10. Postanowienia końcowe
 W sprawach nieuregulowanych zastosowanie mają przepisy prawa polskiego, z poszanowaniem bezwzględnie obowiązujących praw konsumenta. Data obowiązywania: 5 grudnia 2026 r.
 
-## 2. Polityka prywatności sklepu Tren!uj – tekst proponowany
+## 2. Polityka prywatności sklepu Tren!uj
 
 ### 1. Administrator
 Administratorem danych osobowych związanych z zamówieniem i umową sprzedaży Tren!uj jest Jonasz Mierzejewski, osoba fizyczna prowadząca działalność nierejestrowaną. Adres: ul. Opaczewska 34, 02-372 Warszawa, Polska. E-mail: Treniujmarka@gmail.com. Telefon: 455 408 855.
@@ -80,21 +78,3 @@ Stosujemy środki techniczne i organizacyjne odpowiednie do ryzyka, w tym uwierz
 
 ### 11. Zmiany
 Polityka może być aktualizowana w razie zmian prawnych, technologicznych lub funkcjonalnych. Aktualna wersja jest publikowana w sklepie. Data obowiązywania: 5 grudnia 2026 r.
-
-## 3. Co musi zostać ustawione w Ecomfly przed publikacją
-
-1. Wkleić pełne dane Sprzedawcy (imię i nazwisko, adres, e-mail, telefon) w regulaminie i polityce prywatności sklepu.
-2. Usunąć z szablonu Ecomfly newsletter, opinie, fizyczną wysyłkę i przypomnienia o niedokończonym zamówieniu, jeżeli te funkcje nie są faktycznie włączone.
-3. Sprawdzić, czy checkbox „zgoda na zapisanie danych na koncie Ecomfly” jest opcjonalny. Nie może zastępować akceptacji regulaminu ani osobnego żądania rozpoczęcia świadczenia usługi przed upływem 14 dni.
-4. Nie włączać automatycznie opcji „zgoda na natychmiastowe dostarczenie treści cyfrowych” – Tren!uj sprzedaje roczny dostęp do usługi cyfrowej, a nie pojedynczy plik do pobrania. Potrzebne jest osobne, prawidłowe żądanie rozpoczęcia świadczenia usługi.
-5. Jeśli chcesz dawać dostęp natychmiast, poproś Ecomfly o osobne, niezaznaczone domyślnie pole wyboru dla żądania rozpoczęcia świadczenia usługi przed upływem 14 dni oraz o zapisanie treści zgody, czasu, wersji regulaminu i identyfikatora zamówienia. Jeśli Ecomfly nie obsługuje takiego pola, bezpieczniejszą opcją jest aktywowanie dostępu po upływie 14 dni.
-6. Sprawdzić w panelu Ecomfly, czy włączono odzyskiwanie koszyków, marketing, newsletter lub inne integracje. Dokumenty powinny opisywać wyłącznie funkcje faktycznie używane.
-
-## 4. Treść pola wyboru – do konsultacji z Ecomfly
-
-„Żądam rozpoczęcia świadczenia usługi cyfrowej Tren!uj przed upływem 14 dni od zawarcia umowy. Przyjmuję do wiadomości, że w razie odstąpienia od umowy w tym terminie będę zobowiązany/-a do zapłaty za świadczenia spełnione do chwili odstąpienia, proporcjonalnie do zakresu wykonanej usługi, oraz że prawo odstąpienia wygasa po pełnym wykonaniu usługi, jeżeli spełnione zostaną ustawowe warunki.”
-
-Pole powinno być osobne, niezaznaczone domyślnie i niezależne od akceptacji regulaminu. Brak zaznaczenia powinien oznaczać, że dostęp zostanie aktywowany dopiero po upływie 14 dni. Nie należy traktować tego pola jako automatycznego zrzeczenia się prawa odstąpienia od razu po zakupie.
-
----
-To jest projekt do akceptacji, nie potwierdzenie zgodności prawnej. Szczególnie treść checkboxa i kwalifikację usługi warto zatwierdzić z prawnikiem przed uruchomieniem sprzedaży.
