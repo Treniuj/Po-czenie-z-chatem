@@ -1478,3 +1478,37 @@ summary{font-size:15px}
  .calendar-event-actions{grid-column:2;justify-content:flex-start}
  .calendar-event{flex-wrap:wrap}
 }
+
+/* Desktop: wspólna szerokość dla wszystkich zakładek aplikacji; mobile pozostaje bez zmian. */
+@media (min-width: 1024px) {
+  .auth-wrap:has(.dashboard),
+  .auth-wrap:has(.training-layout),
+  .auth-wrap:has(.calendar-layout),
+  .auth-wrap:has(.progress-page),
+  .auth-wrap:has(.exercise-library-card),
+  .auth-wrap:has(.settings-section),
+  .auth-wrap:has(.admin-head),
+  .auth-wrap:has(.admin-tabs) {
+    width: 100%;
+    max-width: 1480px;
+    box-sizing: border-box;
+    margin-inline: auto;
+    padding: 28px clamp(28px, 4vw, 64px) 64px;
+  }
+
+  .auth-card:has(.dashboard),
+  .auth-card:has(.training-layout),
+  .auth-card:has(.calendar-layout),
+  .auth-card:has(.progress-page),
+  .auth-card:has(.exercise-library-card),
+  .auth-card:has(.settings-section),
+  .auth-card:has(.admin-head),
+  .auth-card:has(.admin-tabs) {
+    width: 100%;
+    box-sizing: border-box;
+    padding: clamp(26px, 2.5vw, 38px);
+  }
+
+  .dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dashboard-access-detail { align-items: center; }
+}
