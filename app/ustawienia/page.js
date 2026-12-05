@@ -67,11 +67,11 @@ export default function UstawieniaKonta() {
   return (
     <AuthShell wide>
       <div className="training-top"><h1>Ustawienia konta</h1><a className="btn ghost small" href="/panel/">Wróć do panelu →</a></div>
-      <p className="hint">Zarządzaj powiadomieniami i swoimi danymi.</p>
+      <p className="hint">Tutaj ustawisz powiadomienia i zarządzisz swoimi danymi.</p>
       <div className="panel-row"><span>Adres e-mail</span><strong>{user?.email}</strong></div>
       <form onSubmit={savePrefs} className="settings-section">
         <h2>Powiadomienia</h2>
-        <p className="hint">Wybierz, o czym chcesz otrzymywać wiadomości e-mail, gdy wysyłka zostanie skonfigurowana.</p>
+        <p className="hint">Wybierz, o czym chcesz otrzymywać ode mnie wiadomości e-mail, gdy uruchomię ich wysyłkę.</p>
         {[
           ['notif_workout', 'Przypomnienia o treningu'],
           ['notif_progress', 'Informacje o postępach i nowych sugestiach'],
