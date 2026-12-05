@@ -35,7 +35,7 @@ export default function ZapomnianeHaslo() {
     <AuthShell>
       <h1>Odzyskaj hasło</h1>
       {sent ? (
-        <div className="msg ok">Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link do ustawienia nowego hasła.</div>
+        <div className="msg ok">Jeśli konto z tym adresem istnieje, wysłałem na niego link do ustawienia nowego hasła.</div>
       ) : (
         <>
           <p className="hint">Podaj adres e-mail, a wyślę Ci link do ustawienia nowego hasła.</p>
