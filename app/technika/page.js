@@ -138,8 +138,8 @@ export default function TechnikaPage() {
                 title: 'Droga do 10–15 pompek',
                 intro: 'Zacznij od wariantu, w którym możesz utrzymać stabilną sylwetkę i pełny, kontrolowany zakres ruchu.',
                 profileField: 'progression_pushup_id',
-                ids: ['f904c3e8-33d2-4604-ba9f-b1b5d71db9f0','12f63cfa-e18b-40fe-b35e-d5e98de219dc','4dea66a6-70dc-4119-8ccc-e2a191149010','5d68787b-b6a9-48c2-843a-c4212cc14713','69d2ad9d-5e24-40ba-907b-7f62111c4241','ad732a92-eec2-4bc5-8694-0d3f64a46597','770e593c-5f6b-4877-83ab-4193e9ece9bc','ce00e7c3-f849-4edc-a408-a8ba61cb99af'],
-                notes: ['Utrzymaj prostą linię ciała od głowy do pięt, napnij brzuch i pośladki. Zacznij od stabilnego podporu.','Wykonuj ruch łopatkami bez uginania łokci, zachowując stabilny tułów.','Zacznij od ściany, pilnując napięcia brzucha i stabilnych barków.','Stopniowo obniżaj podwyższenie pod rękami.','Wykonuj pompki na kolanach w pełnym, kontrolowanym zakresie.','Kontroluj powolne opuszczanie ciała.','Pracuj nad coraz większym zakresem klasycznej pompki.','Pracuj nad pełnymi pompkami z zachowaniem techniki.'],
+                ids: ['4dea66a6-70dc-4119-8ccc-e2a191149010','f904c3e8-33d2-4604-ba9f-b1b5d71db9f0','12f63cfa-e18b-40fe-b35e-d5e98de219dc','5d68787b-b6a9-48c2-843a-c4212cc14713','69d2ad9d-5e24-40ba-907b-7f62111c4241','ad732a92-eec2-4bc5-8694-0d3f64a46597','770e593c-5f6b-4877-83ab-4193e9ece9bc','ce00e7c3-f849-4edc-a408-a8ba61cb99af'],
+                notes: ['Zacznij od ściany, pilnując napięcia brzucha i stabilnych barków.','Utrzymaj prostą linię ciała od głowy do pięt, napnij brzuch i pośladki. Zacznij od stabilnego podporu na wyprostowanych rękach.','Wykonuj ruch łopatkami bez uginania łokci, zachowując stabilny tułów.','Stopniowo obniżaj podwyższenie pod rękami.','Wykonuj pompki na kolanach w pełnym, kontrolowanym zakresie.','Kontroluj powolne opuszczanie ciała.','Pracuj nad coraz większym zakresem pompki.','Pracuj nad pełnymi pompkami z zachowaniem techniki.'],
               },
             };
             const path = paths[pathCategory];
