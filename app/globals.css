@@ -1512,3 +1512,7 @@ summary{font-size:15px}
   .dashboard-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dashboard-access-detail { align-items: center; }
 }
+
+
+/* Informacja o ograniczeniu wiekowym na stronie sprzedażowej */
+.age-note{margin:14px 0 0;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.1px}
