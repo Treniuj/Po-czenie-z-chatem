@@ -38,7 +38,7 @@ export default function ZapomnianeHaslo() {
         <div className="msg ok">Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link do ustawienia nowego hasła.</div>
       ) : (
         <>
-          <p className="hint">Podaj adres e-mail, a wyślemy Ci link do ustawienia nowego hasła.</p>
+          <p className="hint">Podaj adres e-mail, a wyślę Ci link do ustawienia nowego hasła.</p>
           {error && <div className="msg err" role="alert">{error}</div>}
           <form onSubmit={onSubmit}>
             <div className="field">
