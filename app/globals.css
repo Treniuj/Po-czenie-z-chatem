@@ -1608,3 +1608,149 @@ summary{font-size:15px}
     cursor: pointer;
   }
 }
+
+
+/* ---------- Tren!uj visual refresh: Apple-inspired, pink accent ---------- */
+:root{
+  --bg:#f5f5f7;
+  --surface:#fff;
+  --ink:#1d1d1f;
+  --muted:#6e6e73;
+  --line:#d2d2d7;
+  --pink:#f12b83;
+  --pink-dark:#d91e70;
+  --ph:#f5f5f7;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;
+  font-size:16px;
+  line-height:1.55;
+  letter-spacing:-.012em;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,h5,h6,.logo,.price strong,.training-timer strong{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif!important;
+  letter-spacing:-.045em!important;
+  font-weight:700!important;
+}
+h1{line-height:1.04}
+h2{line-height:1.08}
+p{letter-spacing:-.012em}
+header{
+  background:rgba(255,255,255,.82);
+  border-bottom:1px solid rgba(0,0,0,.08);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  backdrop-filter:saturate(180%) blur(20px);
+}
+.logo{font-size:28px;letter-spacing:-.06em!important}
+.btn,.auth-card .btn,.training-choice,.training-skip,
+.training-set-row button,.training-timer button,
+.calendar-event-actions>button,.exercise-view-switch button,
+.exercise-tabs button,.progression-path-switch button{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+}
+.btn{
+  background:var(--pink);
+  border-radius:999px;
+  padding:14px 25px;
+  font-size:16px;
+  font-weight:600;
+  letter-spacing:-.01em;
+  box-shadow:none;
+  transition:background .18s ease,transform .18s ease;
+}
+.btn:hover{background:var(--pink-dark)}
+.btn.ghost{border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn.ghost:hover{background:#f5f5f7;color:var(--ink)}
+:focus-visible{outline:3px solid rgba(241,43,131,.45);outline-offset:3px}
+section{padding:76px 0}
+section.alt{background:#fff;border-color:rgba(0,0,0,.07)}
+.hero{padding:72px 0 80px}
+.hero h1{font-size:clamp(54px,8.5vw,104px);letter-spacing:-.065em!important}
+.hero h1 b{color:var(--pink);animation:none}
+.lead{font-size:clamp(17px,2vw,21px);line-height:1.45;color:var(--muted)}
+.price strong{font-size:clamp(34px,5vw,46px)}
+.ph{border:1px solid var(--line);border-radius:24px;background:#f5f5f7}
+.benefits{gap:20px}
+.benefits div{border-top:1px solid var(--line);padding-top:18px}
+.benefits div:first-child{border-top-color:var(--pink)}
+.get li::before{background:var(--pink)}
+details,.auth-card,.training-card,.onboarding-test-card,
+.progress-baseline,.progress-journey,.calendar-summary-grid article,
+.beginner-goal-card,.pull-progression-step,.pull-extra-card,
+.progression-stage,.progression-guidance,.training-technique,
+.calendar-next-card,.admin-card,.dashboard-card{
+  border-radius:20px;
+  border-color:rgba(0,0,0,.09);
+  box-shadow:0 2px 12px rgba(0,0,0,.035);
+}
+details{background:#fff}
+details[open]{border-color:rgba(241,43,131,.45);box-shadow:0 5px 22px rgba(0,0,0,.045)}
+summary::after{color:var(--pink)}
+.cta{background:#1d1d1f;color:#fff}
+.cta h2 b{color:#ff5ca0}
+.auth-wrap{max-width:520px}
+.auth-card{background:#fff;border:1px solid rgba(0,0,0,.08);padding:32px}
+.auth-card h1{font-size:clamp(36px,6vw,48px)}
+.field input[type=text],.field input[type=email],.field input[type=password],
+.onboarding-copy input,.onboarding-copy select,.training-note textarea,
+.training-mode select,.training-set-row input,.training-rest input,
+.exercise-search input{
+  border:1px solid #d2d2d7;
+  border-radius:12px;
+  background:#fff;
+  font-family:inherit;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.field input:focus,.onboarding-copy input:focus,.onboarding-copy select:focus,
+.exercise-search input:focus{
+  border-color:var(--pink);
+  box-shadow:0 0 0 4px rgba(241,43,131,.10);
+  outline:none;
+}
+.training-top h1,.progress-page-head h1{letter-spacing:-.055em!important}
+.training-card{background:#fff}
+.training-choice{border:1px solid var(--line);border-radius:14px}
+.training-choice.selected{border-color:var(--pink);background:#fff7fa}
+.training-progress-track span,.progress-journey-track span{background:var(--pink)}
+.training-timer{background:#1d1d1f;border-radius:16px}
+.training-technique,.onboarding-safety,.progression-guidance{background:#f5f5f7}
+.calendar-next-card{background:#fff;border-color:rgba(241,43,131,.22)}
+.calendar-summary-grid article{border-color:rgba(0,0,0,.08)}
+.calendar-status.planned,.progression-count,.progression-stage-meta{
+  background:#fff0f6;color:var(--pink-dark)
+}
+.exercise-view-switch,.progression-path-switch,.calendar-view-switch{
+  background:#f5f5f7;border-color:rgba(0,0,0,.08);border-radius:14px
+}
+.exercise-view-switch button.active,.progression-path-switch button.active,
+.calendar-view-switch button.active{
+  background:#fff;color:var(--pink-dark);box-shadow:0 1px 5px rgba(0,0,0,.08)
+}
+.exercise-tabs button{border-color:rgba(0,0,0,.09);border-radius:14px}
+.exercise-tabs button.active,.progression-stage.is-current{
+  border-color:rgba(241,43,131,.45);background:#fff7fa;box-shadow:none
+}
+.pull-progression-number,.onboarding-number{
+  background:#fff0f6;color:var(--pink-dark);border-radius:12px
+}
+.progress-journey-step,.progression-current-label,.progression-technique summary,
+.progression-stage.is-current .progression-stage-number{color:var(--pink-dark)}
+.progression-stage.is-current .progression-stage-number{background:#ffe5f0}
+.progress-journey{background:#fff}
+.beginner-goal-card,.pull-extra-card{background:#fff}
+.beginner-goal-stats div{border-color:rgba(0,0,0,.07)}
+.progress-baseline-grid article{background:#f5f5f7}
+footer{border-top:1px solid rgba(0,0,0,.07)}
+@media(max-width:800px){
+  section{padding:56px 0}
+  .hero{padding:48px 0 56px}
+  .auth-card{padding:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+/* ---------- end visual refresh ---------- */
