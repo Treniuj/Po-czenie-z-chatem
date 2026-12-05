@@ -55,7 +55,7 @@ export default function Panel() {
   const active = access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date();
 
   const navItems = [
-    { href: '/trening/', icon: '▶', title: 'Trening', desc: 'Rozpocznij ćwiczenia i zapisuj serie', action: 'Otwórz trening', featured: true },
+    { href: '/trening/', icon: '💪', title: 'Trening', desc: 'Rozpocznij ćwiczenia i zapisuj serie', action: 'Otwórz trening', featured: true },
     { href: '/kalendarz/', icon: '▦', title: 'Kalendarz', desc: 'Zaplanuj trening na wybrany dzień', action: 'Zaplanuj trening' },
     { href: '/postepy/', icon: '↗', title: 'Postępy i cele', desc: 'Sprawdzaj swoje wyniki i realizację celów', action: 'Zobacz postępy' },
     { href: '/technika/', icon: '◎', title: 'Technika ćwiczeń', desc: 'Przejrzyj bibliotekę ćwiczeń', action: 'Otwórz bibliotekę' },
