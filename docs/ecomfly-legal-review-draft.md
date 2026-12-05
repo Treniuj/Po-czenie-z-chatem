@@ -1,9 +1,9 @@
-# Materiał do akceptacji – dokumenty sklepu Ecomfly Tren!uj
+# Dokumenty sklepu Ecomfly Tren!uj
 Data przygotowania: 5 grudnia 2026 r.
 
 To jest projekt tekstu do wklejenia w Ecomfly w sekcji Ustawienia → Zgodność. Nie został opublikowany w Ecomfly. Przed wklejeniem trzeba sprawdzić, czy funkcje newslettera, odzyskiwania koszyków, opinii i zapisanych kart są włączone na koncie. Jeśli nie są, nie należy ich deklarować jako aktywnych.
 
-## 1. Regulamin sklepu Tren!uj – tekst proponowany
+## 1. Regulamin sklepu Tren!uj
 
 ### §1. Sprzedawca i kontakt
 Sprzedawcą jest Jonasz Mierzejewski, osoba fizyczna prowadząca działalność nierejestrowaną, prowadzący sklep Tren!uj. Adres do kontaktu i korespondencji: ul. Opaczewska 34, 02-372 Warszawa, Polska. E-mail: Treniujmarka@gmail.com. Telefon: 455 408 855. Sprzedawca jest stroną umowy zawieranej z Klientem. Ecomfly udostępnia platformę sklepową i obsługuje stronę płatności, ale nie jest sprzedawcą Tren!uj.
