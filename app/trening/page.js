@@ -219,7 +219,13 @@ export default function TreningPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [sb, router, loadExercises]);
+  // Inicjalizację wykonujemy raz dla załadowanej sesji. loadExercises zmienia
+  // referencję po odczycie progresji użytkownika; dodanie go do zależności
+  // ponownie uruchamiało cały loader i nadpisywało wybór dnia A/B/C.
+  // Wznowienie treningu dostaje jawnie savedProgressions, więc nie potrzebuje
+  // ponownego uruchamiania inicjalizacji po zmianie preferencji.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sb, router]);
 
   useEffect(() => {
     if ('Notification' in window) setNotificationPermission(Notification.permission);
