@@ -22,7 +22,7 @@ export default function KalendarzPage(){
   const {data:{session}}=await sb.auth.getSession();if(!session?.user){router.replace('/logowanie/');return;}
   const {error:syncError}=await sb.functions.invoke('ecomfly-access',{body:{}});if(syncError)throw new Error('Nie udało się potwierdzić dostępu. Spróbuj ponownie.');
   const {data:access,error:ae}=await sb.from('access_periods').select('starts_at,ends_at').eq('user_id',session.user.id);if(ae)throw ae;
-  const now=Date.now();if(!(access||[]).some(x=>new Date(x.starts_at).getTime()<=now&&new Date(x.ends_at).getTime()>now))throw new Error('Udostępniam Ci kalendarz po aktywowaniu dostępu do Tren!uj.');
+  const now=Date.now();if(!(access||[]).some(x=>new Date(x.starts_at).getTime()<=now&&new Date(x.ends_at).getTime()>now))throw new Error('Odblokuję kalendarz po aktywowaniu dostępu do Tren!uj.');
   const [{data:p,error:pe},{data:g,error:ge}]=await Promise.all([
    sb.from('plans').select('id,name').eq('published',true).order('sort_order'),
    sb.from('goals').select('id,target_reps,due_date,achieved_at,exercise:exercises(name)').eq('user_id',session.user.id).not('due_date','is',null).order('due_date')
