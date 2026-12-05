@@ -1531,3 +1531,34 @@ summary{font-size:15px}
     padding: clamp(24px, 3vw, 48px);
   }
 }
+
+
+/* Poprawka nagłówka postępów na desktopie */
+.progress-page-head {
+  position: static;
+  top: auto;
+  z-index: auto;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.progress-page-head > div:first-child { min-width: 0; }
+.auth-card .progress-page-head > .btn {
+  width: auto;
+  min-width: max-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  white-space: nowrap;
+  margin: 8px 0 0 auto;
+  padding: 11px 18px;
+}
+@media (min-width: 761px) {
+  .progress-page { gap: 14px; }
+  .progress-page-head h1 { font-size: clamp(32px, 3.2vw, 44px); }
+  .progress-page-head .hint { margin-bottom: 0; }
+}
