@@ -88,10 +88,10 @@ export default function TechnikaPage() {
     return [g.key, items.filter(x => x.category_id === id).length];
   }));
 
-  if (locked) return <AuthShell><section className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Biblioteka ćwiczeń jest zablokowana</h1><p className="hint">Instrukcje i materiały treningowe są dostępne po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież stronę.</p><a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp</a><p style={{marginTop:18}}><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
+  if (locked) return <AuthShell wide><section className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Biblioteka ćwiczeń jest zablokowana</h1><p className="hint">Instrukcje i materiały treningowe są dostępne po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież stronę.</p><a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp</a><p style={{marginTop:18}}><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
 
   return (
-    <AuthShell>
+    <AuthShell wide>
       <div className="exercise-library-head">
         <div><p className="training-eyebrow">TREN!UJ / BIBLIOTEKA</p><h1>Ćwiczenia</h1><p className="hint">Wybierz partię mięśniową i znajdź ćwiczenia do swojego treningu.</p></div>
         <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>
