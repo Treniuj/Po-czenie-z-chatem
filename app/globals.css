@@ -560,6 +560,31 @@ summary{font-size:15px}
 
 
 /* Panel użytkownika — kafelki akcji i czytelny status */
+
+/* Panel użytkownika: szeroki układ na komputerach, bez wąskiej kolumny logowania */
+.auth-wrap:has(.dashboard){
+  width:100%;
+  max-width:1320px;
+  box-sizing:border-box;
+  padding:24px clamp(20px,4vw,64px) 64px;
+}
+.auth-card:has(.dashboard){
+  width:100%;
+  max-width:none;
+  box-sizing:border-box;
+  padding:clamp(24px,3vw,42px);
+}
+.dashboard-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){
+  .auth-wrap:has(.dashboard){max-width:100%;padding:20px 20px 48px}
+  .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .auth-wrap:has(.dashboard){padding:14px 12px 36px}
+  .auth-card:has(.dashboard){padding:18px}
+  .dashboard-grid{grid-template-columns:1fr}
+}
+
 .auth-card:has(.dashboard){max-width:100%;padding:clamp(20px,4vw,38px);overflow:hidden}
 .dashboard{width:100%;display:grid;gap:26px}
 .dashboard-welcome{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:8px 2px 4px}
