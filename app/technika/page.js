@@ -88,12 +88,12 @@ export default function TechnikaPage() {
     return [g.key, items.filter(x => x.category_id === id).length];
   }));
 
-  if (locked) return <AuthShell wide><section className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Biblioteka ćwiczeń jest zablokowana</h1><p className="hint">Instrukcje i materiały treningowe są dostępne po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież stronę.</p><a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp</a><p style={{marginTop:18}}><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
+  if (locked) return <AuthShell wide><section className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Biblioteka ćwiczeń jest zablokowana</h1><p className="hint">Udostępniam instrukcje i materiały treningowe po wykupieniu dostępu. Po zakupie zaloguj się na ten sam adres e-mail, którego użyłeś podczas zakupu, i odśwież stronę.</p><a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp</a><p style={{marginTop:18}}><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
 
   return (
     <AuthShell wide>
       <div className="exercise-library-head">
-        <div><p className="training-eyebrow">TREN!UJ / BIBLIOTEKA</p><h1>Ćwiczenia</h1><p className="hint">Wybierz partię mięśniową i znajdź ćwiczenia do swojego treningu.</p></div>
+        <div><p className="training-eyebrow">TREN!UJ / BIBLIOTEKA</p><h1>Ćwiczenia</h1><p className="hint">Wybierz partię mięśniową, a pokażę Ci ćwiczenia, które możesz wykorzystać w treningu.</p></div>
         <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>
       </div>
       {error && <div className="msg err">{error}</div>}
@@ -124,7 +124,7 @@ export default function TechnikaPage() {
           <div className="pull-progression-heading">
             <span className="training-eyebrow">PROGRAM DLA POCZĄTKUJĄCYCH</span>
             <h2>Buduj siłę krok po kroku</h2>
-            <p>Wybierz ścieżkę i ustaw wariant, nad którym aktualnie pracujesz. Tren!uj zapamięta wybór i wykorzysta go w Twoich treningach.</p>
+            <p>Wybierz ścieżkę i ustaw wariant, nad którym teraz pracujesz. Zapamiętam Twój wybór i wykorzystam go w kolejnych treningach.</p>
           </div>
           <div className="beginner-goal-card">
             <div><span className="pull-extra-label">CEL OBECNEGO PROGRAMU</span><h3>Zbuduj solidne podstawy</h3><p>To cele etapu początkującego, a nie gwarantowany wynik ani termin. Kolejne poziomy będą osobnym rozszerzeniem Tren!uj.</p></div>
@@ -183,7 +183,7 @@ export default function TechnikaPage() {
                   </article>;
                 })}
               </div>
-              {!available.length && <div className="exercise-empty"><strong>Nie znaleziono ćwiczeń w tej ścieżce</strong><p>Sprawdź, czy ćwiczenia są opublikowane w bibliotece.</p></div>}
+              {!available.length && <div className="exercise-empty"><strong>Nie znalazłem ćwiczeń w tej ścieżce</strong><p>Sprawdź, czy opublikowałem ćwiczenia w bibliotece.</p></div>}
               <div className="progression-guidance"><strong>Kiedy przejść dalej?</strong><p>Przejdź do trudniejszego wariantu, gdy wykonujesz obecne ćwiczenie w górnym zakresie powtórzeń lub czasu, we wszystkich seriach i bez utraty techniki. Jeśli ruch staje się niekontrolowany, zostań przy obecnym etapie.</p></div>
               {progressionMessage && <p className={progressionMessage.startsWith('Zapisano') ? 'msg ok' : 'msg err'} role="status">{progressionMessage}</p>}
             </div>;

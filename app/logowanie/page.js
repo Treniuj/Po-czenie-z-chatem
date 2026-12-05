@@ -34,7 +34,7 @@ export default function Logowanie() {
     setBusy(false);
     if (err) {
       const m = (err.message || '').toLowerCase();
-      if (m.includes('confirm')) setError('Najpierw potwierdź adres e-mail, klikając link z wiadomości od nas.');
+      if (m.includes('confirm')) setError('Najpierw potwierdź adres e-mail, klikając link z wiadomości ode mnie.');
       else setError('Nieprawidłowy adres e-mail lub hasło.');
       return;
     }
