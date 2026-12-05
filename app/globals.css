@@ -210,10 +210,12 @@ footer a{margin-right:16px}
   background:rgba(255,255,255,.96);border-top:1px solid var(--line);
   box-shadow:0 -8px 28px rgba(0,0,0,.08);backdrop-filter:blur(12px);
 }
+.floating-buy,
+.floating-buy *{font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 .floating-buy>span{display:grid;line-height:1.25}
-.floating-buy>span strong{font-family:"Montserrat",sans-serif;font-size:21px;font-weight:800}
-.floating-buy>span small{color:var(--muted);font-size:13px}
-.floating-buy .btn{white-space:nowrap}
+.floating-buy>span strong{font-size:21px;font-weight:800;letter-spacing:-.3px}
+.floating-buy>span small{color:var(--muted);font-size:13px;font-weight:500}
+.floating-buy .btn{white-space:nowrap;font-weight:700}
 body:has(.floating-buy){padding-bottom:82px}
 @media(max-width:520px){
   .floating-buy{padding-left:14px;padding-right:14px;gap:10px}
