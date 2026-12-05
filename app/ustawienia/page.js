@@ -57,7 +57,7 @@ export default function UstawieniaKonta() {
     const { error: reauthError } = await sb.auth.signInWithPassword({ email: user.email, password });
     if (reauthError) { setDeleting(false); setError('Hasło jest nieprawidłowe. Konto nie zostało usunięte.'); return; }
     const { error: invokeError } = await sb.functions.invoke('delete-own-account', { body: { confirm: 'DELETE_MY_ACCOUNT' } });
-    if (invokeError) { setDeleting(false); setError('Nie udało się usunąć konta. Spróbuj ponownie lub napisz do nas.'); return; }
+    if (invokeError) { setDeleting(false); setError('Nie udało się usunąć konta. Spróbuj ponownie lub napisz do mnie.'); return; }
     await sb.auth.signOut();
     router.replace('/');
   }
