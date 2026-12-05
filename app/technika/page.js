@@ -6,6 +6,14 @@ import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 
+function getYouTubeEmbedUrl(url) {
+  try {
+    const parsed = new URL(url);
+    const id = parsed.hostname.includes('youtu.be') ? parsed.pathname.slice(1) : parsed.pathname.includes('/shorts/') ? parsed.pathname.split('/shorts/')[1]?.split('/')[0] : parsed.searchParams.get('v');
+    return id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : null;
+  } catch { return null; }
+}
+
 const GROUPS = [
   { key: 'push', label: 'Push', subtitle: 'Klatka piersiowa, barki i tricepsy', category: 'Pompki' },
   { key: 'pull', label: 'Pull', subtitle: 'Plecy, bicepsy i ruchy przyciągania', category: 'Podciąganie' },
@@ -17,6 +25,7 @@ export default function TechnikaPage() {
   const router = useRouter();
   const sb = useMemo(() => getSupabase(), []);
   const [items, setItems] = useState([]);
+  const [activeVideo, setActiveVideo] = useState(null);
   const [categories, setCategories] = useState([]);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('push');
@@ -107,7 +116,7 @@ export default function TechnikaPage() {
             <h3>{x.name}</h3><p className="exercise-reps">{x.reps_min}–{x.reps_max} {x.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'}</p>
             {x.photo1_url || x.photo2_url ? <div className="training-media">{x.photo1_url && <img src={x.photo1_url} alt={x.name} />}{x.photo2_url && <img src={x.photo2_url} alt={x.name + ' — drugi etap'} />}</div> : null}
             {x.technique ? <p className="exercise-technique">{x.technique}</p> : <p className="exercise-missing">Opis techniki i materiały do tego ćwiczenia są w przygotowaniu.</p>}
-            {x.video_url && <a className="exercise-video" href={x.video_url} target="_blank" rel="noreferrer">Obejrzyj film instruktażowy ↗</a>}
+            {x.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(x.video_url); if (src) setActiveVideo({ title: x.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
           </article>)}
         </div> : <div className="exercise-empty"><strong>Brak ćwiczeń w tej kategorii</strong><p>Ta część biblioteki będzie uzupełniana.</p></div>}
         </>}
@@ -182,6 +191,18 @@ export default function TechnikaPage() {
           <button className="btn ghost small" type="button" onClick={() => { setView('library'); setGroup(pathCategory === 'pompki' ? 'push' : 'pull'); }}>Zobacz ćwiczenia z biblioteki</button>
         </section>}
       </section>
+
+      {activeVideo && <div role="dialog" aria-modal="true" aria-label="Film instruktażowy" onClick={() => setActiveVideo(null)} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,.82)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+        <div onClick={event => event.stopPropagation()} style={{ width: 'min(900px, 100%)', background: '#111', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 20px 70px rgba(0,0,0,.45)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '14px 18px', color: '#fff' }}>
+            <strong>{activeVideo.title}</strong>
+            <button type="button" onClick={() => setActiveVideo(null)} aria-label="Zamknij film" style={{ background: 'transparent', border: 0, color: '#fff', fontSize: '28px', cursor: 'pointer', lineHeight: 1 }}>×</button>
+          </div>
+          <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', background: '#000' }}>
+            <iframe src={activeVideo.src} title={activeVideo.title} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+          </div>
+        </div>
+      </div>}
     </AuthShell>
   );
 }
