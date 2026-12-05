@@ -193,12 +193,12 @@ export default function TechnikaPage() {
       </section>
 
       {activeVideo && <div role="dialog" aria-modal="true" aria-label="Film instruktażowy" onClick={() => setActiveVideo(null)} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '12px' }}>
-        <div onClick={event => event.stopPropagation()} style={{ width: 'min(420px, calc((100dvh - 100px) * 9 / 16), 100%)', maxHeight: 'calc(100dvh - 24px)', background: '#111', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 20px 70px rgba(0,0,0,.45)' }}>
+        <div onClick={event => event.stopPropagation()} style={{ width: 'min(420px, 100%)', height: 'min(90dvh, 790px)', background: '#111', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 20px 70px rgba(0,0,0,.45)', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '10px 14px', color: '#fff' }}>
             <strong style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{activeVideo.title}</strong>
             <button type="button" onClick={() => setActiveVideo(null)} aria-label="Zamknij film" style={{ flex: 'none', background: 'transparent', border: 0, color: '#fff', fontSize: '28px', cursor: 'pointer', lineHeight: 1 }}>×</button>
           </div>
-          <div style={{ position: 'relative', width: '100%', aspectRatio: '9 / 16', background: '#000' }}>
+          <div style={{ position: 'relative', height: 'calc(100% - 48px)', width: 'auto', maxWidth: '100%', aspectRatio: '9 / 16', alignSelf: 'center', background: '#000' }}>
             <iframe src={activeVideo.src} title={activeVideo.title} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }} allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
           </div>
         </div>
