@@ -6,6 +6,14 @@ import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 
+function getYouTubeEmbedUrl(url) {
+  try {
+    const parsed = new URL(url);
+    const id = parsed.hostname.includes('youtu.be') ? parsed.pathname.slice(1) : parsed.pathname.includes('/shorts/') ? parsed.pathname.split('/shorts/')[1]?.split('/')[0] : parsed.searchParams.get('v');
+    return id ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : null;
+  } catch { return null; }
+}
+
 const fmtTime = (seconds) => {
   const safe = Math.max(0, Number(seconds) || 0);
   return String(Math.floor(safe / 60)).padStart(2, '0') + ':' + String(safe % 60).padStart(2, '0');
@@ -39,6 +47,7 @@ function resolveDynamicExercise(row, library, prefs) {
 export default function TreningPage() {
   const router = useRouter();
   const [state, setState] = useState({ loading: true, error: '' });
+  const [activeVideo, setActiveVideo] = useState(null);
   const [planWorkouts, setPlanWorkouts] = useState([]);
   const [availablePlans, setAvailablePlans] = useState([]);
   const [selectedWorkoutId, setSelectedWorkoutId] = useState('');
@@ -606,7 +615,7 @@ export default function TreningPage() {
                 <div className="training-media">
                   {currentExercise.exercise.photo1_url && <img src={currentExercise.exercise.photo1_url} alt={'Instrukcja: ' + currentExercise.exercise.name} />}
                   {currentExercise.exercise.photo2_url && <img src={currentExercise.exercise.photo2_url} alt={'Drugi etap: ' + currentExercise.exercise.name} />}
-                  {currentExercise.exercise.video_url && <a href={currentExercise.exercise.video_url} target="_blank" rel="noreferrer">Otwórz film instruktażowy ↗</a>}
+                  {currentExercise.exercise.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(currentExercise.exercise.video_url); if (src) setActiveVideo({ title: currentExercise.exercise.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
                 </div>
                 {currentExercise.exercise.technique && <div className="training-technique"><strong>Technika</strong><p>{currentExercise.exercise.technique}</p></div>}
 
@@ -673,6 +682,18 @@ export default function TreningPage() {
           </aside>
         </div>
       )}
+
+      {activeVideo && <div role="dialog" aria-modal="true" aria-label="Film instruktażowy" onClick={() => setActiveVideo(null)} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,.82)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+        <div onClick={event => event.stopPropagation()} style={{ width: 'min(900px, 100%)', background: '#111', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 20px 70px rgba(0,0,0,.45)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '14px 18px', color: '#fff' }}>
+            <strong>{activeVideo.title}</strong>
+            <button type="button" onClick={() => setActiveVideo(null)} aria-label="Zamknij film" style={{ background: 'transparent', border: 0, color: '#fff', fontSize: '28px', cursor: 'pointer', lineHeight: 1 }}>×</button>
+          </div>
+          <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', background: '#000' }}>
+            <iframe src={activeVideo.src} title={activeVideo.title} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+          </div>
+        </div>
+      </div>}
     </AuthShell>
   );
 }
