@@ -73,6 +73,7 @@ export default function TreningPage() {
   const [previewLoading, setPreviewLoading] = useState(false);
   const previewRequestRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [circuitRound, setCircuitRound] = useState(1);
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
 
   const sb = useMemo(() => getSupabase(), []);
@@ -145,6 +146,7 @@ export default function TreningPage() {
     setNote(workout.note || '');
     const savedActiveIndex = ids.indexOf(workout.session_data?.activeExerciseId);
     setActiveIndex(savedActiveIndex >= 0 ? savedActiveIndex : 0);
+    setCircuitRound(Math.max(1, Number(workout.session_data?.circuitRound) || 1));
     const selected = withOverrides[savedActiveIndex >= 0 ? savedActiveIndex : 0];
     setRestSeconds(Number(workout.session_data?.restSeconds) || selected?.rest_min_seconds || selected?.exercise?.rest_seconds || 60);
     const { data: savedSets, error: setsError } = await sb
@@ -413,10 +415,11 @@ export default function TreningPage() {
         mode,
         status: 'in_progress',
         started_at: new Date().toISOString(),
-        session_data: {},
+        session_data: { circuitRound: 1 },
       }).select('*').single();
       if (error) throw error;
       setActiveWorkout(created);
+      setCircuitRound(1);
       await loadExercises(created, false);
     } catch (error) {
       setState((s) => ({ ...s, error: error.message || 'Nie udało się rozpocząć treningu. Sprawdź, czy masz aktywny dostęp.' }));
@@ -622,7 +625,7 @@ export default function TreningPage() {
               <div className="training-exercise">
                 <div className="training-exercise-head">
                   <div>
-                    <span className="training-eyebrow">{mode === 'circuit' ? 'OBWÓD ' + (Math.floor(currentIndex / 2) + 1) + ' · ĆWICZENIE ' + ((currentIndex % 2) + 1) + ' Z PARY' : 'ĆWICZENIE'} {mode === 'circuit' ? '' : Math.max(1, currentIndex + 1) + ' / ' + orderedExercises.length}</span>
+                    <span className="training-eyebrow">{mode === 'circuit' ? 'OBWÓD ' + (Math.floor(currentIndex / 2) + 1) + ' · RUNDA ' + circuitRound + ' · ĆWICZENIE ' + ((currentIndex % 2) + 1) : 'ĆWICZENIE ' + Math.max(1, currentIndex + 1) + ' / ' + orderedExercises.length}</span>
                     <h3>{currentExercise.exercise.name}</h3>
                     <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} {currentExercise.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'} · {currentExercise.sets} serii</p>
                   </div>
@@ -638,8 +641,8 @@ export default function TreningPage() {
                 {currentExercise.exercise.technique && <div className="training-technique"><strong>Technika</strong><p>{currentExercise.exercise.technique}</p></div>}
 
                 <div className="training-sets">
-                  {Array.from({ length: currentExercise.sets }, (_, index) => {
-                    const setNumber = index + 1;
+                  {Array.from({ length: mode === 'circuit' ? 1 : currentExercise.sets }, (_, index) => {
+                    const setNumber = mode === 'circuit' ? circuitRound : index + 1;
                     const key = currentExercise.id + ':' + setNumber;
                     return (
                       <div className="training-set-row" key={key}>
@@ -667,8 +670,33 @@ export default function TreningPage() {
                 </div>
 
                 <div className="training-navigation">
-                  <button className="btn ghost small" disabled={currentIndex <= 0} onClick={() => { const next = orderedExercises[currentIndex - 1]; setActiveIndex(currentIndex - 1); if (next) setRestSeconds(next.rest_min_seconds ?? next.exercise.rest_seconds ?? 60); saveSession({ activeExerciseId: next?.id, restSeconds: next?.rest_min_seconds ?? next?.exercise?.rest_seconds ?? 60 }); }}>Poprzednie</button>
-                  <button className="btn small" disabled={currentIndex >= orderedExercises.length - 1} onClick={() => { const next = orderedExercises[currentIndex + 1]; setActiveIndex(currentIndex + 1); if (next) setRestSeconds(next.rest_min_seconds ?? next.exercise.rest_seconds ?? 60); saveSession({ activeExerciseId: next?.id, restSeconds: next?.rest_min_seconds ?? next?.exercise?.rest_seconds ?? 60 }); }}>Następne ćwiczenie</button>
+                  <button className="btn ghost small" disabled={mode === 'standard' ? currentIndex <= 0 : currentIndex <= 0 && circuitRound <= 1} onClick={() => {
+                    let nextIndex = currentIndex - 1, nextRound = circuitRound;
+                    if (mode === 'circuit' && currentIndex % 2 === 0 && circuitRound > 1) { nextIndex = Math.min(currentIndex + 1, orderedExercises.length - 1); nextRound = circuitRound - 1; }
+                    const next = orderedExercises[nextIndex];
+                    setActiveIndex(nextIndex); setCircuitRound(nextRound);
+                    const rest = next?.rest_min_seconds ?? next?.exercise?.rest_seconds ?? 60;
+                    if (next) setRestSeconds(rest);
+                    saveSession({ activeExerciseId: next?.id, circuitRound: nextRound, restSeconds: rest });
+                  }}>Poprzednie</button>
+                  <button className="btn small" disabled={mode === 'standard' && currentIndex >= orderedExercises.length - 1} onClick={() => {
+                    let nextIndex = currentIndex + 1, nextRound = circuitRound;
+                    if (mode === 'circuit') {
+                      const pairStart = Math.floor(currentIndex / 2) * 2;
+                      const pair = orderedExercises.slice(pairStart, pairStart + 2);
+                      const roundsInPair = Math.max(1, ...pair.map(item => Number(item.sets) || 1));
+                      if (currentIndex % 2 === 1 || pair.length === 1) {
+                        if (circuitRound < roundsInPair) { nextIndex = pairStart; nextRound = circuitRound + 1; }
+                        else { nextIndex = pairStart + 2; nextRound = 1; }
+                      }
+                    }
+                    if (nextIndex >= orderedExercises.length) return;
+                    const next = orderedExercises[nextIndex];
+                    setActiveIndex(nextIndex); setCircuitRound(nextRound);
+                    const rest = next?.rest_min_seconds ?? next?.exercise?.rest_seconds ?? 60;
+                    if (next) setRestSeconds(rest);
+                    saveSession({ activeExerciseId: next?.id, circuitRound: nextRound, restSeconds: rest });
+                  }}>{mode === 'circuit' ? 'Następne ćwiczenie / runda' : 'Następne ćwiczenie'}</button>
                 </div>
               </div>
             ) : <p className="hint">Nie ma już ćwiczeń do wykonania. Możesz zakończyć trening.</p>}
