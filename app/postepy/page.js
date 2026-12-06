@@ -274,14 +274,14 @@ export default function PostepyPage() {
     if (deleteError) setError(deleteError.message); else await load();
   }
 
-  if (locked) return <AuthShell wide><section className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Postępy i cele są zablokowane</h1><p className="hint">Udostępniam Ci zapisywanie celów i śledzenie postępów po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
+  if (locked) return <AuthShell wide><section className="training-card"><h1>Postępy i cele są zablokowane</h1><p className="hint">Udostępniam Ci zapisywanie celów i śledzenie postępów po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
 
   return (
     <AuthShell wide>
       <main className="progress-page">
         <div className="progress-page-head">
           <div>
-            <p className="training-eyebrow">TREN!UJ / CENTRUM ROZWOJU</p>
+            
             <h1>Twoje postępy</h1>
             <p className="hint">Każdy trening zostawia ślad. Zobacz, jak konsekwentnie budujesz formę.</p>
           </div>
@@ -292,7 +292,7 @@ export default function PostepyPage() {
         {loading ? <p className="hint">Ładuję Twoje wyniki…</p> : <>
           <section className="progress-overview">
             <div className="progress-overview-heading">
-              <div><span className="training-eyebrow">TWOJA PRACA</span><h2>Wyniki, które zrobiłeś</h2></div>
+              <div><h2>Wyniki, które zrobiłeś</h2></div>
               <span className="progress-live-tag">Dane z treningów</span>
             </div>
             <div className="progress-stat-grid">
@@ -304,7 +304,7 @@ export default function PostepyPage() {
           </section>
 
           {baseline.testedAt && <div className="progress-baseline">
-            <div className="progress-section-heading"><div><span className="training-eyebrow">TWÓJ PUNKT STARTOWY</span><h2>Sprawdź, jak daleko zaszedłeś</h2></div></div>
+            <div className="progress-section-heading"><div><h2>Sprawdź, jak daleko zaszedłeś</h2></div></div>
             <p className="progress-muted">Porównanie testu początkowego z najlepszą zapisaną pojedynczą serią klasycznego ćwiczenia. To zapis treningowy, nie deklaracja aktualnego maksimum.</p>
             <div className="progress-baseline-grid">
               <article><span>Podciąganie klasyczne</span><strong>{baseline.pullup} <small>na starcie</small></strong><b>{stats.bestByExercise['9437fa1f-11b0-4253-893e-adbe6024b032'] ?? '—'} <small>najlepszy zapis</small></b>
@@ -317,12 +317,12 @@ export default function PostepyPage() {
             <span className="progress-baseline-date">Test początkowy: {new Date(baseline.testedAt).toLocaleDateString('pl-PL')}</span>
           </div>}
           <section className="training-card progress-journey-card">
-            <div className="progress-section-heading"><div><span className="training-eyebrow">DROGA DO CELU</span><h2>Od pierwszego wariantu do klasycznych powtórzeń</h2></div><span className="progress-section-icon">↗</span></div>
+            <div className="progress-section-heading"><div><h2>Od pierwszego wariantu do klasycznych powtórzeń</h2></div><span className="progress-section-icon">↗</span></div>
             <p className="progress-muted">Twój postęp obliczam na podstawie najlepszej zapisanej serii w konkretnym wariancie. Nie sumujemy serii i nie traktujemy łatwiejszego ćwiczenia jak klasycznego podciągania lub pompki.</p>
             <div className="progress-journey-grid">
               {[pullupJourney, pushupJourney].map((journey) => journey && (
                 <article className="progress-journey" key={journey.title}>
-                  <div className="progress-journey-head"><div><span className="training-eyebrow">{journey.title.toUpperCase()}</span><h3>{journey.goalLabel}</h3></div><span className="progress-journey-step">ETAP {journey.stageIndex + 1}/7</span></div>
+                  <div className="progress-journey-head"><div><h3>{journey.goalLabel}</h3></div><span className="progress-journey-step">ETAP {journey.stageIndex + 1}/7</span></div>
                   <div className="progress-journey-current"><span>Najwyższy wybrany / zapisany wariant</span><strong>{journey.stageName}</strong></div>
                   {journey.hasRecord ? <>
                     <div className="progress-journey-result"><strong>{journey.best} {journey.stageName.toLowerCase().includes('zwis') ? 's' : 'powt.'}</strong><span>Najlepszy zapis w tym wariancie</span></div>
@@ -341,7 +341,7 @@ export default function PostepyPage() {
 
           <div className="progress-dashboard-grid">
             <section className="training-card progress-activity-card">
-              <div className="progress-section-heading"><div><span className="training-eyebrow">KONSEKWENCJA</span><h2>Aktywność w ostatnich tygodniach</h2></div><span className="progress-section-icon">▥</span></div>
+              <div className="progress-section-heading"><div><h2>Aktywność w ostatnich tygodniach</h2></div><span className="progress-section-icon">▥</span></div>
               <p className="progress-muted">Pokazuję liczbę treningów ukończonych w każdym tygodniu</p>
               <div className="progress-week-chart">
                 {stats.weeks.map((week, index) => <div className="progress-week-column" key={week.label + index}>
@@ -357,7 +357,7 @@ export default function PostepyPage() {
             </section>
 
             <section className="training-card progress-milestones-card">
-              <div className="progress-section-heading"><div><span className="training-eyebrow">KROK PO KROKU</span><h2>Kamienie milowe</h2></div><span className="progress-section-icon">✧</span></div>
+              <div className="progress-section-heading"><div><h2>Kamienie milowe</h2></div><span className="progress-section-icon">✧</span></div>
               <p className="progress-muted">Małe etapy, które składają się na dużą zmianę.</p>
               <div className="progress-milestones">
                 {stats.milestones.map(item => <div className={'progress-milestone' + (item.reached ? ' reached' : '')} key={item.value}>
@@ -370,7 +370,7 @@ export default function PostepyPage() {
           </div>
 
           <section className="training-card progress-records-card">
-            <div className="progress-section-heading"><div><span className="training-eyebrow">TWOJE NAJLEPSZE WYNIKI</span><h2>Rekordy osobiste</h2></div><span className="progress-section-icon">♛</span></div>
+            <div className="progress-section-heading"><div><h2>Rekordy osobiste</h2></div><span className="progress-section-icon">♛</span></div>
             <p className="progress-muted">Najwyższy zapisany wynik w pojedynczej serii danego ćwiczenia.</p>
             {stats.records.length ? <div className="progress-record-grid">
               {stats.records.slice(0, 6).map((record, index) => <article className="progress-record" key={record.exerciseId + record.unit}>
@@ -382,7 +382,7 @@ export default function PostepyPage() {
           </section>
 
           <section className="training-card progress-trend-card">
-            <div className="progress-section-heading"><div><span className="training-eyebrow">WIDZISZ RÓŻNICĘ?</span><h2>Historia wyników</h2></div><span className="progress-section-icon">⌁</span></div>
+            <div className="progress-section-heading"><div><h2>Historia wyników</h2></div><span className="progress-section-icon">⌁</span></div>
             <p className="progress-muted">Porównuj najlepszy wynik z kolejnych treningów tego samego ćwiczenia.</p>
             {stats.records.length ? <>
               <label className="progress-trend-select">Wybierz ćwiczenie
@@ -403,7 +403,7 @@ export default function PostepyPage() {
           </section>
 
           <section className="training-card progress-goals-card">
-            <div className="progress-section-heading"><div><span className="training-eyebrow">KIERUNEK</span><h2>Twoje cele</h2></div><span className="progress-section-icon">◎</span></div>
+            <div className="progress-section-heading"><div><h2>Twoje cele</h2></div><span className="progress-section-icon">◎</span></div>
             <p className="progress-muted">Ustal konkretny wynik. Będę pokazywać Ci, jak blisko jesteś osiągnięcia celu.</p>
             <div className="progress-goal-summary"><span><strong>{activeGoals.length}</strong> aktywne</span><span><strong>{achievedGoals.length}</strong> osiągnięte</span></div>
             {goals.length ? <div className="progress-goal-list">
