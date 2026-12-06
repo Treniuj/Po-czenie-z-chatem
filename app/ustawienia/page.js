@@ -57,7 +57,7 @@ export default function UstawieniaKonta() {
     const { error: reauthError } = await sb.auth.signInWithPassword({ email: user.email, password });
     if (reauthError) { setDeleting(false); setError('Hasło jest nieprawidłowe. Konto nie zostało usunięte.'); return; }
     const { error: invokeError } = await sb.functions.invoke('delete-own-account', { body: { confirm: 'DELETE_MY_ACCOUNT' } });
-    if (invokeError) { setDeleting(false); setError('Nie udało się usunąć konta. Spróbuj ponownie lub napisz do nas.'); return; }
+    if (invokeError) { setDeleting(false); setError('Nie udało się usunąć konta. Spróbuj ponownie lub napisz do mnie.'); return; }
     await sb.auth.signOut();
     router.replace('/');
   }
@@ -67,11 +67,11 @@ export default function UstawieniaKonta() {
   return (
     <AuthShell wide>
       <div className="training-top"><h1>Ustawienia konta</h1><a className="btn ghost small" href="/panel/">Wróć do panelu →</a></div>
-      <p className="hint">Zarządzaj powiadomieniami i swoimi danymi.</p>
+      <p className="hint">Tutaj ustawisz powiadomienia i zarządzisz swoimi danymi.</p>
       <div className="panel-row"><span>Adres e-mail</span><strong>{user?.email}</strong></div>
       <form onSubmit={savePrefs} className="settings-section">
         <h2>Powiadomienia</h2>
-        <p className="hint">Wybierz, o czym chcesz otrzymywać wiadomości e-mail, gdy wysyłka zostanie skonfigurowana.</p>
+        <p className="hint">Wybierz, o czym chcesz otrzymywać ode mnie wiadomości e-mail, gdy uruchomię ich wysyłkę.</p>
         {[
           ['notif_workout', 'Przypomnienia o treningu'],
           ['notif_progress', 'Informacje o postępach i nowych sugestiach'],
