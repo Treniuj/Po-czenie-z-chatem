@@ -65,6 +65,7 @@ export default function Panel() {
   return (
     <AuthShell wide>
       <main className="dashboard">
+        <div className="dashboard-hero-photo"><img src="/tren-user-photo.webp" alt="Tren!uj" fetchPriority="high" /></div>
         <header className="dashboard-welcome">
           <div>
             
