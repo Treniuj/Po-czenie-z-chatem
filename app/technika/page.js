@@ -141,7 +141,7 @@ export default function TechnikaPage() {
                 intro: 'Pracuj nad chwytem, kontrolą łopatek i siłą przyciągania. Gdy opanujesz dany wariant, przejdź do kolejnego.',
                 profileField: 'progression_pullup_id',
                 ids: ['dc635b2c-3def-4728-bdc4-42061d5c6544','8df7f261-d5ad-44f8-ab70-39bb4675b59d','da80ce1a-c212-4e85-ace5-5b5c85cb1d75','cbd9a559-dc87-4acc-aec0-fb04b8839043','f561c802-aaa7-40e4-b2db-4099b23a8298','3405570e-2471-417b-8889-10b3b57ed22b','9437fa1f-11b0-4253-893e-adbe6024b032'],
-                notes: ['Buduj pewny chwyt. Utrzymuj aktywne barki i kontroluj pozycję.','Wykonuj ruch łopatkami bez zginania łokci.','Przyciągaj klatkę do drążka, utrzymując napięte ciało.','Opuszczaj się powoli z górnej pozycji, używając podchwytu.','Kontroluj fazę opuszczania nachwytem.','Użyj gumy, jeśli potrzebujesz wsparcia przy pełnym ruchu.','Wykonuj pełny ruch bez bujania i z kontrolą.'],
+                notes: ['Buduj pewny chwyt. Utrzymuj aktywne barki i kontroluj pozycję.','Wykonuj ruch łopatkami bez zginania łokci.','Przyciągaj klatkę do drążka, utrzymując napięte ciało.','Opuszczaj się powoli z górnej pozycji, używając podchwytu.','Kontroluj fazę opuszczania nachwytem.','Wykonuj pełny ruch podchwytem bez bujania i z kontrolą.','Wykonuj pełny ruch nachwytem bez bujania i z kontrolą.'],
               },
               pompki: {
                 title: 'Droga do 10–15 pompek',
@@ -184,6 +184,18 @@ export default function TechnikaPage() {
                 })}
               </div>
               {!available.length && <div className="exercise-empty"><strong>Nie znalazłem ćwiczeń w tej ścieżce</strong><p>Sprawdź, czy opublikowałem ćwiczenia w bibliotece.</p></div>}
+              {pathCategory === 'podciaganie' && (() => {
+                const bandExercise = items.find(item => item.id === '3405570e-2471-417b-8889-10b3b57ed22b');
+                return bandExercise ? <article className="progression-stage progression-extra-stage">
+                  <div className="progression-stage-number">+</div>
+                  <div className="progression-stage-main">
+                    <div className="progression-stage-heading"><h4>{bandExercise.name}</h4><span className="pull-extra-label">ĆWICZENIE DODATKOWE</span></div>
+                    <p>Wariant pomocniczy do ćwiczenia pełnego podciągania. Możesz wykorzystywać go dodatkowo, ale nie jest kolejnym etapem głównej ścieżki progresji.</p>
+                    <div className="progression-stage-meta">Zakres: {bandExercise.reps_min}–{bandExercise.reps_max} powt.</div>
+                    {bandExercise.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(bandExercise.video_url); if (src) setActiveVideo({ title: bandExercise.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
+                  </div>
+                </article> : null;
+              })()}
               <div className="progression-guidance"><strong>Kiedy przejść dalej?</strong><p>Przejdź do trudniejszego wariantu, gdy wykonujesz obecne ćwiczenie w górnym zakresie powtórzeń lub czasu, we wszystkich seriach i bez utraty techniki. Jeśli ruch staje się niekontrolowany, zostań przy obecnym etapie.</p></div>
               {progressionMessage && <p className={progressionMessage.startsWith('Zapisano') ? 'msg ok' : 'msg err'} role="status">{progressionMessage}</p>}
             </div>;
