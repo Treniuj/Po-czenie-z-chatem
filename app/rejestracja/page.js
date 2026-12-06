@@ -67,7 +67,7 @@ export default function Rejestracja() {
       <AuthShell>
         <h1>Sprawdź skrzynkę</h1>
         <p className="hint">
-          Jeśli ten adres nie był wcześniej używany, wysłaliśmy na niego wiadomość z linkiem
+          Jeśli ten adres nie był wcześniej używany, wysłałem na niego wiadomość z linkiem
           potwierdzającym. Kliknij go, a potem zaloguj się.
         </p>
         <Link className="btn" href={returnToCheckout ? '/logowanie/?next=checkout' : '/logowanie/'}>Przejdź do logowania</Link>
@@ -78,7 +78,7 @@ export default function Rejestracja() {
   return (
     <AuthShell>
       <h1>Załóż konto</h1>
-      <p className="hint">{returnToCheckout ? 'Po utworzeniu konta i zalogowaniu przejdziesz bezpośrednio do zakupu.' : 'Dostęp kupisz po zalogowaniu.'}</p>
+      <p className="hint">{returnToCheckout ? 'Po utworzeniu konta i zalogowaniu przekieruję Cię bezpośrednio do zakupu.' : 'Po zalogowaniu przeprowadzę Cię do zakupu dostępu.'}</p>
       {error && <div className="msg err" role="alert">{error}</div>}
       <form onSubmit={onSubmit} noValidate>
         <div className="field">
