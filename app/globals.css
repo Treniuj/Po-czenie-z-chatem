@@ -609,7 +609,7 @@ summary{font-size:15px}
 .dashboard-section-title h2{font-size:clamp(23px,4vw,30px);letter-spacing:-.8px;margin:5px 0 0}
 .dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .dashboard-tile{position:relative;isolation:isolate;overflow:hidden;min-width:0;display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto auto;gap:12px 13px;padding:19px;border:1px solid #e9e9ef;border-radius:19px;background:#fff;text-decoration:none;color:var(--ink);box-shadow:0 5px 18px rgba(20,20,30,.035);transition:transform .22s,border-color .22s,box-shadow .22s}
-.dashboard-tile-watermark{position:absolute;z-index:-1;right:17px;bottom:2px;font-size:clamp(76px,10vw,112px);line-height:1;font-weight:900;opacity:.065;filter:grayscale(.15);pointer-events:none;user-select:none}
+.dashboard-tile-watermark{position:absolute;z-index:0;right:15px;bottom:-8px;font-size:clamp(76px,10vw,112px);line-height:1;font-weight:900;opacity:.10;filter:none;pointer-events:none;user-select:none}
 .dashboard-tile-icon,.dashboard-tile-copy,.dashboard-tile-action{position:relative;z-index:1}
 .dashboard-tile:hover{transform:translateY(-3px);border-color:#f1a8c8;box-shadow:0 12px 26px rgba(30,20,30,.075)}
 .dashboard-tile-featured{background:linear-gradient(135deg,#29252c,#1d1a20);color:#fff;border:1.5px solid #e8a0bf;box-shadow:0 7px 22px rgba(111,38,72,.09)}
