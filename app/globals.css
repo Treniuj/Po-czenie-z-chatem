@@ -1849,3 +1849,36 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
  .calendar-history-table th,.calendar-history-table td{padding:8px 10px}
 }
 @media(prefers-reduced-motion:reduce){.calendar-detail-backdrop,.calendar-detail-modal{animation:none}}
+
+/* Desktop i mniejsze laptopy: szeroki układ wszystkich zakładek aplikacji.
+   Wcześniejszy próg 900 px zostawiał część okien desktopowych w mobilnej,
+   wąskiej kolumnie. Telefony (do 760 px) zachowują dotychczasowy układ. */
+@media (min-width: 761px) {
+  .auth-wrap-wide {
+    display: block;
+    width: 100%;
+    max-width: 1480px;
+    box-sizing: border-box;
+    margin-inline: auto;
+    padding: 28px clamp(24px, 4vw, 64px) 64px;
+  }
+
+  .auth-card-wide {
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: clamp(24px, 2.8vw, 42px);
+  }
+
+  .auth-card-wide > * {
+    min-width: 0;
+  }
+
+  .auth-card-wide .training-card,
+  .auth-card-wide .calendar-card,
+  .auth-card-wide .settings-section {
+    min-width: 0;
+  }
+}
