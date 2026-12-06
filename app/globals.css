@@ -1776,3 +1776,12 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
 .training-exercise-list.is-circuit li:nth-child(odd){margin-top:8px}
 .training-exercise-list.is-circuit li:nth-child(even){margin-bottom:14px}
 @media(max-width:650px){.training-mode-picker{grid-template-columns:1fr;gap:10px}.training-mode-option{min-height:80px;padding:14px}}
+
+
+.training-pause-overlay{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(12,12,16,.68);backdrop-filter:blur(8px)}
+.training-pause-card{width:min(440px,100%);padding:30px;border:1px solid rgba(255,255,255,.14);border-radius:24px;background:var(--card,#fff);color:var(--foreground,#171717);box-shadow:0 24px 80px rgba(0,0,0,.28);text-align:center}
+.training-pause-icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 18px;border-radius:18px;background:rgba(235,90,166,.12);color:#e45aa2;font-size:26px;font-weight:800}
+.training-pause-card h2{margin:8px 0 10px;font-size:clamp(22px,5vw,28px);line-height:1.15}
+.training-pause-card .hint{margin:0 auto;max-width:34ch}
+.training-pause-actions{display:grid;gap:10px;margin-top:24px}
+.training-pause-actions .btn{width:100%;justify-content:center}
