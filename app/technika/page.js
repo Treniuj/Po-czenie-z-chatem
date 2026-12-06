@@ -88,12 +88,12 @@ export default function TechnikaPage() {
     return [g.key, items.filter(x => x.category_id === id).length];
   }));
 
-  if (locked) return <AuthShell wide><section className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Biblioteka ćwiczeń jest zablokowana</h1><p className="hint">Udostępniam instrukcje i materiały treningowe po wykupieniu dostępu. Po zakupie zaloguj się na ten sam adres e-mail, którego użyłeś podczas zakupu, i odśwież stronę.</p><a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp</a><p style={{marginTop:18}}><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
+  if (locked) return <AuthShell wide><section className="training-card"><h1>Biblioteka ćwiczeń jest zablokowana</h1><p className="hint">Udostępniam instrukcje i materiały treningowe po wykupieniu dostępu. Po zakupie zaloguj się na ten sam adres e-mail, którego użyłeś podczas zakupu, i odśwież stronę.</p><a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp</a><p style={{marginTop:18}}><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
 
   return (
     <AuthShell wide>
       <div className="exercise-library-head">
-        <div><p className="training-eyebrow">TREN!UJ / BIBLIOTEKA</p><h1>Ćwiczenia</h1><p className="hint">Wybierz partię mięśniową, a pokażę Ci ćwiczenia, które możesz wykorzystać w treningu.</p></div>
+        <div><h1>Ćwiczenia</h1><p className="hint">Wybierz partię mięśniową, a pokażę Ci ćwiczenia, które możesz wykorzystać w treningu.</p></div>
         <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>
       </div>
       {error && <div className="msg err">{error}</div>}
@@ -107,7 +107,7 @@ export default function TechnikaPage() {
           {GROUPS.map(g => <button key={g.key} type="button" role="tab" aria-selected={group === g.key} className={group === g.key ? 'active' : ''} onClick={() => setGroup(g.key)}><strong>{g.label}</strong><span>{counts[g.key] || 0} ćw.</span></button>)}
         </div>
         <div className="exercise-group-intro">
-          <div><span className="training-eyebrow">KATEGORIA</span><h2>{selectedGroup.label}</h2><p>{selectedGroup.subtitle}</p></div>
+          <div><h2>{selectedGroup.label}</h2><p>{selectedGroup.subtitle}</p></div>
           <label className="exercise-search"><span>Szukaj ćwiczenia</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Np. pompki, plank…" /></label>
         </div>
         {loading ? <p className="hint">Ładuję ćwiczenia…</p> : filtered.length ? <div className="exercise-grid">
@@ -122,7 +122,7 @@ export default function TechnikaPage() {
         </>}
         {view === 'progressions' && <section className="pull-progression">
           <div className="pull-progression-heading">
-            <span className="training-eyebrow">PROGRAM DLA POCZĄTKUJĄCYCH</span>
+            
             <h2>Buduj siłę krok po kroku</h2>
             <p>Wybierz ścieżkę i ustaw wariant, nad którym teraz pracujesz. Zapamiętam Twój wybór i wykorzystam go w kolejnych treningach.</p>
           </div>
@@ -166,7 +166,7 @@ export default function TechnikaPage() {
               setProgressionMessage('Zapisano. Ten wariant będzie używany w kolejnych treningach.');
             }
             return <div className="progression-path-content">
-              <div className="progression-path-title"><div><span className="training-eyebrow">ŚCIEŻKA PROGRESJI</span><h3>{path.title}</h3><p>{path.intro}</p></div><span className="progression-count">{available.length} etapów</span></div>
+              <div className="progression-path-title"><div><h3>{path.title}</h3><p>{path.intro}</p></div><span className="progression-count">{available.length} etapów</span></div>
               <div className="progression-stage-list">
                 {available.map(({ exercise, index }) => {
                   const active = selectedId === exercise.id;
