@@ -55,11 +55,11 @@ export default function Panel() {
   const active = access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date();
 
   const navItems = [
-    { href: '/trening/', icon: '💪', title: 'Trening', desc: 'Zacznij trening', action: 'Otwórz trening' },
-    { href: '/kalendarz/', icon: '📅', title: 'Kalendarz', desc: 'Zaplanuj trening', action: 'Otwórz kalendarz' },
-    { href: '/postepy/', icon: '📈', title: 'Postępy', desc: 'Sprawdź swoje wyniki', action: 'Zobacz postępy' },
-    { href: '/technika/', icon: '📚', title: 'Technika ćwiczeń', desc: 'Instrukcje i poprawna technika', action: 'Otwórz bibliotekę' },
-    { href: '/ustawienia/', icon: '⚙️', title: 'Ustawienia', desc: 'Konto i preferencje', action: 'Ustawienia konta' },
+    { href: '/trening/', icon: '💪', watermark: '💪', title: 'Trening', desc: 'Zacznij trening', action: 'Otwórz trening' },
+    { href: '/kalendarz/', icon: '📅', watermark: '📅', title: 'Kalendarz', desc: 'Zaplanuj trening', action: 'Otwórz kalendarz' },
+    { href: '/postepy/', icon: '📈', watermark: '📈', title: 'Postępy', desc: 'Sprawdź swoje wyniki', action: 'Zobacz postępy' },
+    { href: '/technika/', icon: '📚', watermark: '📚', title: 'Technika ćwiczeń', desc: 'Instrukcje i poprawna technika', action: 'Otwórz bibliotekę' },
+    { href: '/ustawienia/', icon: '⚙️', watermark: '⚙️', title: 'Ustawienia', desc: 'Konto i preferencje', action: 'Ustawienia konta' },
   ];
 
   return (
@@ -87,6 +87,7 @@ export default function Panel() {
         <section className="dashboard-grid">
           {navItems.map((item) => (
             <a key={item.href} href={item.href} className={'dashboard-tile' + (item.featured ? ' dashboard-tile-featured' : '')}>
+              <span className="dashboard-tile-watermark" aria-hidden="true">{item.watermark}</span>
               <span className="dashboard-tile-icon">{item.icon}</span>
               <span className="dashboard-tile-copy"><strong>{item.title}</strong><small>{item.desc}</small></span>
               <span className="dashboard-tile-action">{item.action} <b>→</b></span>
