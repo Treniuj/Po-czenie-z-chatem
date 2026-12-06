@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
+import { WORKOUT_AUTO_PAUSE_MS, shouldAutoPause } from '../../lib/workout-auto-pause.mjs';
 
 function getYouTubeEmbedUrl(url) {
   try {
@@ -60,6 +61,8 @@ export default function TreningPage() {
   const [mode, setMode] = useState('standard');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [autoPaused, setAutoPaused] = useState(false);
+  const autoPauseTimerRef = useRef(null);
   const [restSeconds, setRestSeconds] = useState(120);
   const [timer, setTimer] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -349,6 +352,98 @@ export default function TreningPage() {
   }, [activeWorkout, notificationPermission, planWorkouts, exercises, sets]);
 
   useEffect(() => {
+    if (!activeWorkout) {
+      setAutoPaused(false);
+      return;
+    }
+
+    const storageKey = 'treniuj_workout_hidden_' + activeWorkout.id;
+    let pauseInFlight = false;
+    const clearHiddenMarker = async () => {
+      try { localStorage.removeItem(storageKey); } catch {}
+      const sessionData = { ...(activeWorkout.session_data || {}), hiddenAt: null };
+      const { error } = await sb.from('workouts')
+        .update({ session_data: sessionData, updated_at: new Date().toISOString() })
+        .eq('id', activeWorkout.id);
+      if (!error) setActiveWorkout(current => current ? { ...current, session_data: sessionData } : current);
+    };
+    const pauseWorkout = async () => {
+      if (pauseInFlight || autoPaused) return;
+      pauseInFlight = true;
+      const sessionData = {
+        ...(activeWorkout.session_data || {}),
+        hiddenAt: null,
+        autoPaused: true,
+        pausedAt: new Date().toISOString(),
+      };
+      const { error } = await sb.from('workouts')
+        .update({ session_data: sessionData, updated_at: new Date().toISOString() })
+        .eq('id', activeWorkout.id);
+      if (error) {
+        setState(current => ({ ...current, error: 'Nie udało się automatycznie wstrzymać treningu. Sprawdź połączenie.' }));
+        pauseInFlight = false;
+        return;
+      }
+      try { localStorage.removeItem(storageKey); } catch {}
+      setActiveWorkout(current => current ? { ...current, session_data: sessionData } : current);
+      setAutoPaused(true);
+    };
+
+    const storedAt = (() => {
+      try {
+        return Number(localStorage.getItem(storageKey) || activeWorkout.session_data?.hiddenAt || 0);
+      } catch {
+        return Number(activeWorkout.session_data?.hiddenAt || 0);
+      }
+    })();
+
+    if (activeWorkout.session_data?.autoPaused) {
+      setAutoPaused(true);
+    } else if (storedAt && shouldAutoPause(storedAt)) {
+      pauseWorkout();
+    } else if (storedAt && document.visibilityState === 'visible') {
+      clearHiddenMarker();
+    }
+
+    const markHidden = () => {
+      if (document.visibilityState !== 'hidden' || autoPaused) return;
+      const hiddenAt = Date.now();
+      try { localStorage.setItem(storageKey, String(hiddenAt)); } catch {}
+      const sessionData = { ...(activeWorkout.session_data || {}), hiddenAt };
+      sb.from('workouts')
+        .update({ session_data: sessionData, updated_at: new Date().toISOString() })
+        .eq('id', activeWorkout.id);
+      if (autoPauseTimerRef.current) window.clearTimeout(autoPauseTimerRef.current);
+      autoPauseTimerRef.current = window.setTimeout(() => {
+        if (document.visibilityState === 'hidden') pauseWorkout();
+      }, WORKOUT_AUTO_PAUSE_MS);
+    };
+
+    const checkReturn = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (autoPauseTimerRef.current) window.clearTimeout(autoPauseTimerRef.current);
+      autoPauseTimerRef.current = null;
+      let hiddenAt = 0;
+      try { hiddenAt = Number(localStorage.getItem(storageKey) || activeWorkout.session_data?.hiddenAt || 0); } catch {}
+      if (hiddenAt && shouldAutoPause(hiddenAt)) pauseWorkout();
+      else if (hiddenAt) clearHiddenMarker();
+    };
+
+    document.addEventListener('visibilitychange', markHidden);
+    document.addEventListener('visibilitychange', checkReturn);
+    window.addEventListener('pagehide', markHidden);
+    if (document.visibilityState === 'hidden') markHidden();
+
+    return () => {
+      document.removeEventListener('visibilitychange', markHidden);
+      document.removeEventListener('visibilitychange', checkReturn);
+      window.removeEventListener('pagehide', markHidden);
+      if (autoPauseTimerRef.current) window.clearTimeout(autoPauseTimerRef.current);
+      autoPauseTimerRef.current = null;
+    };
+  }, [activeWorkout?.id, activeWorkout?.session_data?.autoPaused, sb]);
+
+  useEffect(() => {
     const nodes = document.querySelectorAll('.training-success,.training-top');
     if (!('IntersectionObserver' in window)) return;
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -376,6 +471,31 @@ export default function TreningPage() {
     if (error) setState((s) => ({ ...s, error: 'Nie udało się zapisać zmian. Sprawdź połączenie.' }));
     else setActiveWorkout((current) => current ? { ...current, session_data: sessionData, note, mode } : current);
   }, [activeWorkout, sb, exercises, skipped, activeIndex, restSeconds, note, mode]);
+
+  async function resumeAutoPausedWorkout() {
+    if (!activeWorkout || busy) return;
+    setBusy(true);
+    setState(current => ({ ...current, error: '' }));
+    const sessionData = {
+      ...(activeWorkout.session_data || {}),
+      autoPaused: false,
+      pausedAt: null,
+      hiddenAt: null,
+    };
+    try {
+      const { error } = await sb.from('workouts')
+        .update({ session_data: sessionData, updated_at: new Date().toISOString() })
+        .eq('id', activeWorkout.id);
+      if (error) throw error;
+      try { localStorage.removeItem('treniuj_workout_hidden_' + activeWorkout.id); } catch {}
+      setActiveWorkout(current => current ? { ...current, session_data: sessionData } : current);
+      setAutoPaused(false);
+    } catch (error) {
+      setState(current => ({ ...current, error: error.message || 'Nie udało się wznowić treningu.' }));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function changePlan(planId) {
     if (!planId || busy || activeWorkout) return;
@@ -539,6 +659,21 @@ export default function TreningPage() {
 
       {state.error && <div className="msg err" role="alert">{state.error}</div>}
       {state.notificationMessage && <div className="msg" role="status">{state.notificationMessage}</div>}
+      {autoPaused && activeWorkout && (
+        <div className="training-pause-overlay" role="dialog" aria-modal="true" aria-labelledby="training-paused-title">
+          <div className="training-pause-card">
+            <div className="training-pause-icon" aria-hidden="true">Ⅱ</div>
+            <p className="training-eyebrow">TREN!UJ / TRENING</p>
+            <h2 id="training-paused-title">Trening został wstrzymany</h2>
+            <p className="hint">Minęło 10 minut od chwili, gdy opuściłeś stronę. Twój dotychczasowy postęp został zapisany.</p>
+            <div className="training-pause-actions">
+              <button className="btn" type="button" onClick={resumeAutoPausedWorkout} disabled={busy}>{busy ? 'Wznawiam…' : 'Kontynuuj trening'}</button>
+              <button className="btn ghost" type="button" onClick={finishWorkout} disabled={busy}>{busy ? 'Zapisuję…' : 'Zakończ trening'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {state.completed && (
         <div className="training-success">
           <strong>Trening zakończony!</strong>
