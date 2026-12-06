@@ -490,7 +490,7 @@ export default function TreningPage() {
         duration_seconds: duration,
         note,
         mode,
-        session_data: { ...(activeWorkout.session_data || {}), activeExerciseId: exercises[activeIndex]?.id || null, skippedIds: skipped, restSeconds },
+        session_data: { ...(activeWorkout.session_data || {}), activeExerciseId: exercises[activeIndex]?.id || null, skippedIds: skipped, restSeconds, circuitRound },
         updated_at: new Date().toISOString(),
       }).eq('id', activeWorkout.id);
       if (error) throw error;
@@ -679,7 +679,7 @@ export default function TreningPage() {
                     if (next) setRestSeconds(rest);
                     saveSession({ activeExerciseId: next?.id, circuitRound: nextRound, restSeconds: rest });
                   }}>Poprzednie</button>
-                  <button className="btn small" disabled={mode === 'standard' && currentIndex >= orderedExercises.length - 1} onClick={() => {
+                  <button className="btn small" disabled={mode === 'standard' ? currentIndex >= orderedExercises.length - 1 : currentIndex >= orderedExercises.length - 1 && circuitRound >= Math.max(1, ...orderedExercises.slice(Math.floor(currentIndex / 2) * 2).map(item => Number(item.sets) || 1))} onClick={() => {
                     let nextIndex = currentIndex + 1, nextRound = circuitRound;
                     if (mode === 'circuit') {
                       const pairStart = Math.floor(currentIndex / 2) * 2;
