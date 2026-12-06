@@ -34,7 +34,7 @@ export default function TechnikaPage() {
   const [error, setError] = useState('');
   const [locked, setLocked] = useState(false);
   const [pathCategory, setPathCategory] = useState('podciaganie');
-  const [currentProgressions, setCurrentProgressions] = useState({ progression_pullup_id: '3405570e-2471-417b-8889-10b3b57ed22b', progression_pushup_id: '69d2ad9d-5e24-40ba-907b-7f62111c4241' });
+  const [currentProgressions, setCurrentProgressions] = useState({ progression_pullup_id: 'dc635b2c-3def-4728-bdc4-42061d5c6544', progression_pushup_id: '69d2ad9d-5e24-40ba-907b-7f62111c4241' });
   const [savingProgression, setSavingProgression] = useState('');
   const [progressionMessage, setProgressionMessage] = useState('');
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
