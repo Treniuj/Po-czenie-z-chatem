@@ -60,11 +60,15 @@ export default function Logowanie() {
               {showPassword ? 'Ukryj' : 'Pokaż'}
             </button>
           </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '9px' }}>
+            <Link href="/zapomniane-haslo/" style={{ color: 'var(--pink-dark)', fontSize: '14px', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+              Nie pamiętasz hasła? Odzyskaj dostęp
+            </Link>
+          </div>
         </div>
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Loguję…' : 'Zaloguj się'}</button>
       </form>
       <div className="auth-links">
-        <Link href="/zapomniane-haslo/">Nie pamiętasz hasła?</Link>
         <Link href={returnToCheckout ? '/rejestracja/?next=checkout' : '/rejestracja/'}>Nie masz konta? Załóż je</Link>
       </div>
     </AuthShell>
