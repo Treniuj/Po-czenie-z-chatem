@@ -55,11 +55,11 @@ export default function Panel() {
   const active = access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date();
 
   const navItems = [
-    { href: '/trening/', icon: '💪', watermark: '✦', title: 'Trening', desc: 'Zacznij trening', action: 'Otwórz trening' },
-    { href: '/kalendarz/', icon: '📅', watermark: '📅', title: 'Kalendarz', desc: 'Zaplanuj trening', action: 'Otwórz kalendarz' },
-    { href: '/postepy/', icon: '📈', watermark: '↗', title: 'Postępy', desc: 'Sprawdź swoje wyniki', action: 'Zobacz postępy' },
-    { href: '/technika/', icon: '📚', watermark: '◎', title: 'Technika ćwiczeń', desc: 'Instrukcje i poprawna technika', action: 'Otwórz bibliotekę' },
-    { href: '/ustawienia/', icon: '⚙️', watermark: '⚙', title: 'Ustawienia', desc: 'Konto i preferencje', action: 'Ustawienia konta' },
+    { href: '/trening/', icon: '💪', watermark: 'dumbbell', title: 'Trening', desc: 'Zacznij trening', action: 'Otwórz trening' },
+    { href: '/kalendarz/', icon: '📅', watermark: 'calendar', title: 'Kalendarz', desc: 'Zaplanuj trening', action: 'Otwórz kalendarz' },
+    { href: '/postepy/', icon: '📈', watermark: 'chart', title: 'Postępy', desc: 'Sprawdź swoje wyniki', action: 'Zobacz postępy' },
+    { href: '/technika/', icon: '📚', watermark: 'book', title: 'Technika ćwiczeń', desc: 'Instrukcje i poprawna technika', action: 'Otwórz bibliotekę' },
+    { href: '/ustawienia/', icon: '⚙️', watermark: 'gear', title: 'Ustawienia', desc: 'Konto i preferencje', action: 'Ustawienia konta' },
   ];
 
   return (
@@ -87,7 +87,13 @@ export default function Panel() {
         <section className="dashboard-grid">
           {navItems.map((item) => (
             <a key={item.href} href={item.href} className={'dashboard-tile' + (item.featured ? ' dashboard-tile-featured' : '')}>
-              <span className="dashboard-tile-watermark" aria-hidden="true">{item.watermark}</span>
+              <svg className="dashboard-tile-watermark" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                {item.watermark === 'dumbbell' && <g><path d="M22 39v22M32 31v38M68 31v38M78 39v22M32 50h36" /></g>}
+                {item.watermark === 'calendar' && <g><rect x="17" y="23" width="66" height="62" rx="8" /><path d="M17 42h66M34 15v17M66 15v17M32 55h8M48 55h8M64 55h5M32 69h8M48 69h8M64 69h5" /></g>}
+                {item.watermark === 'chart' && <g><path d="M18 80V20M18 80h68M28 66l18-18 14 8 24-31" /><path d="M68 25h16v16" /></g>}
+                {item.watermark === 'book' && <g><path d="M50 28C38 17 24 18 13 23v58c13-5 25-4 37 7 12-11 24-12 37-7V23C76 18 62 17 50 28Z" /><path d="M50 28v60" /></g>}
+                {item.watermark === 'gear' && <g><path d="M42 13h16l3 10 9 4 9-5 11 11-5 9 4 9 10 3v16l-10 3-4 9 5 9-11 11-9-5-9 4-3 10H42l-3-10-9-4-9 5-11-11 5-9-4-9-10-3V57l10-3 4-9-5-9 11-11 9 5 9-4Z" transform="translate(0 -5) scale(.9)" /><circle cx="50" cy="50" r="13" /></g>}
+              </svg>
               <span className="dashboard-tile-icon">{item.icon}</span>
               <span className="dashboard-tile-copy"><strong>{item.title}</strong><small>{item.desc}</small></span>
               <span className="dashboard-tile-action">{item.action} <b>→</b></span>
