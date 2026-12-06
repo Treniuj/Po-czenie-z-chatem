@@ -643,14 +643,14 @@ export default function TreningPage() {
   const currentIndex = currentExercise ? orderedExercises.findIndex((item) => item.id === currentExercise.id) : -1;
 
   if (state.loading) return <AuthShell wide><p className="hint">Ładuję trening…</p></AuthShell>;
-  if (state.locked) return <AuthShell wide><div className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Trening jest zablokowany</h1><p className="hint">Udostępnię Ci treningi po wykupieniu dostępu. Po zakupie zaloguj się na ten sam adres e-mail, którego użyłeś podczas zakupu, a następnie odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></div></AuthShell>;
+  if (state.locked) return <AuthShell wide><div className="training-card"><h1>Trening jest zablokowany</h1><p className="hint">Udostępnię Ci treningi po wykupieniu dostępu. Po zakupie zaloguj się na ten sam adres e-mail, którego użyłeś podczas zakupu, a następnie odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></div></AuthShell>;
 
   return (
     <AuthShell wide>
       <div className="training-top">
         {activeWorkout && <Link className="btn ghost small" href="/panel/">← Wróć do panelu</Link>}
         <div>
-          <p className="training-eyebrow">TREN!UJ / TRENING</p>
+          
           <h1>Twój trening</h1>
           <p className="hint">Cześć, {state.nickname}. Zapisujemy Twoje serie i czasy na bieżąco.</p>
         </div>
@@ -663,7 +663,7 @@ export default function TreningPage() {
         <div className="training-pause-overlay" role="dialog" aria-modal="true" aria-labelledby="training-paused-title">
           <div className="training-pause-card">
             <div className="training-pause-icon" aria-hidden="true">Ⅱ</div>
-            <p className="training-eyebrow">TREN!UJ / TRENING</p>
+            
             <h2 id="training-paused-title">Trening został wstrzymany</h2>
             <p className="hint">Minęło 10 minut od chwili, gdy opuściłeś stronę. Twój dotychczasowy postęp został zapisany.</p>
             <div className="training-pause-actions">
@@ -684,7 +684,7 @@ export default function TreningPage() {
 
       {!activeWorkout && (
         <section className="training-card">
-          <span className="training-eyebrow">TWÓJ PLAN</span>
+          
           <h2>Wybierz plan treningowy</h2>
           {availablePlans.length > 1 && <div className="training-mode training-plan-length"><label htmlFor="plan-choice">Długość planu</label><select id="plan-choice" value={state.planId || ''} disabled={busy} onChange={(e) => changePlan(e.target.value)}>{availablePlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select></div>}
           {availablePlans.length === 0 && <p className="hint">Nie ma obecnie opublikowanego planu.</p>}
@@ -710,7 +710,7 @@ export default function TreningPage() {
             </label>)}
             </div>
           </div>
-          <span className="training-eyebrow">WYBIERZ JEDNOSTKĘ</span>
+          
           <h2>Od czego zaczynamy?</h2>
           {planWorkouts.length ? (
             <>
@@ -722,7 +722,7 @@ export default function TreningPage() {
                   </button>
                 ))}
               </div>
-              {selectedWorkoutId && <div className="training-preview"><div className="training-preview-heading"><div><span className="training-eyebrow">PODGLĄD JEDNOSTKI</span><h3>{planWorkouts.find(x=>x.id===selectedWorkoutId)?.name}</h3></div><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span></div>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong><small>{row.sets} serie · {row.exercise?.reps_min ?? 10}–{row.exercise?.reps_max ?? 10} {row.exercise?.target_unit === 'seconds' ? 'sek.' : 'powt.'} · odpoczynek {fmtTime(row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60)}{(row.rest_max_seconds ?? row.rest_min_seconds) !== (row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60) ? '–' + fmtTime(row.rest_max_seconds) : ''}</small></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</div>}
+              {selectedWorkoutId && <div className="training-preview"><div className="training-preview-heading"><div><h3>{planWorkouts.find(x=>x.id===selectedWorkoutId)?.name}</h3></div><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span></div>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong><small>{row.sets} serie · {row.exercise?.reps_min ?? 10}–{row.exercise?.reps_max ?? 10} {row.exercise?.target_unit === 'seconds' ? 'sek.' : 'powt.'} · odpoczynek {fmtTime(row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60)}{(row.rest_max_seconds ?? row.rest_min_seconds) !== (row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60) ? '–' + fmtTime(row.rest_max_seconds) : ''}</small></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</div>}
               <div className="training-mode-picker" role="group" aria-label="Wybierz tryb treningu">
                 <button type="button" className={'training-mode-option' + (mode === 'standard' ? ' is-selected' : '')} aria-pressed={mode === 'standard'} onClick={() => setMode('standard')}>
                   <span className="training-mode-icon" aria-hidden="true"><span /></span>
@@ -748,7 +748,7 @@ export default function TreningPage() {
           <section className="training-card training-main">
             <div className="training-session-head">
               <div>
-                <span className="training-eyebrow">{mode === 'circuit' ? 'TRYB OBWODOWY' : 'TRYB STANDARDOWY'}</span>
+                
                 <h2>{planWorkouts.find((item) => item.id === activeWorkout.plan_workout_id)?.name || 'Trening'}</h2>
               </div>
               <span className="training-progress">{completedExercises}/{orderedExercises.length} ćwiczeń</span>
@@ -760,7 +760,7 @@ export default function TreningPage() {
               <div className="training-exercise">
                 <div className="training-exercise-head">
                   <div>
-                    <span className="training-eyebrow">{mode === 'circuit' ? 'OBWÓD ' + (Math.floor(currentIndex / 2) + 1) + ' · RUNDA ' + circuitRound + ' · ĆWICZENIE ' + ((currentIndex % 2) + 1) : 'ĆWICZENIE ' + Math.max(1, currentIndex + 1) + ' / ' + orderedExercises.length}</span>
+                    
                     <h3>{currentExercise.exercise.name}</h3>
                     <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} {currentExercise.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'} · {currentExercise.sets} serii</p>
                   </div>
@@ -847,7 +847,7 @@ export default function TreningPage() {
           </section>
 
           <aside className="training-card training-sidebar">
-            <span className="training-eyebrow">PLAN TRENINGU</span>
+            
             <h3>Ćwiczenia</h3>
             <p className="hint">{mode === 'circuit' ? 'Ćwiczenia są łączone parami: 1+2, 3+4, 5+6 itd. Ostatnie ćwiczenie pozostaje samodzielne, jeśli liczba jest nieparzysta.' : 'Kolejność ćwiczeń jest ustalona w planie. Możesz przejść do ćwiczenia lub je pominąć.'}</p>
             <ol className={'training-exercise-list' + (mode === 'circuit' ? ' is-circuit' : '')}>
