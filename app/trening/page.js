@@ -519,7 +519,7 @@ export default function TreningPage() {
   const currentIndex = currentExercise ? orderedExercises.findIndex((item) => item.id === currentExercise.id) : -1;
 
   if (state.loading) return <AuthShell wide><p className="hint">Ładuję trening…</p></AuthShell>;
-  if (state.locked) return <AuthShell wide><div className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Trening jest zablokowany</h1><p className="hint">Twój plan jest opublikowany, ale treningi są dostępne po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, a następnie odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></div></AuthShell>;
+  if (state.locked) return <AuthShell wide><div className="training-card"><p className="training-eyebrow">TREN!UJ / DOSTĘP</p><h1>Trening jest zablokowany</h1><p className="hint">Udostępnię Ci treningi po wykupieniu dostępu. Po zakupie zaloguj się na ten sam adres e-mail, którego użyłeś podczas zakupu, a następnie odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></div></AuthShell>;
 
   return (
     <AuthShell wide>
