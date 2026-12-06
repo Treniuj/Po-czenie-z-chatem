@@ -208,6 +208,7 @@ export default function TreningPage() {
         setAvailablePlans(plans);
         setPlanWorkouts(workouts);
         setSelectedWorkoutId(inProgress?.plan_workout_id || workouts[0]?.id || '');
+        setMode(inProgress?.mode === 'circuit' ? 'circuit' : 'standard');
         setState({ loading: false, nickname: profile?.nickname || 'sportowcu', planId, error: '' });
 
         if (inProgress) {
@@ -584,7 +585,18 @@ export default function TreningPage() {
                 ))}
               </div>
               {selectedWorkoutId && <div className="training-preview"><div className="training-preview-heading"><div><span className="training-eyebrow">PODGLĄD JEDNOSTKI</span><h3>{planWorkouts.find(x=>x.id===selectedWorkoutId)?.name}</h3></div><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span></div>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong><small>{row.sets} serie · {row.exercise?.reps_min ?? 10}–{row.exercise?.reps_max ?? 10} {row.exercise?.target_unit === 'seconds' ? 'sek.' : 'powt.'} · odpoczynek {fmtTime(row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60)}{(row.rest_max_seconds ?? row.rest_min_seconds) !== (row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60) ? '–' + fmtTime(row.rest_max_seconds) : ''}</small></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</div>}
-              <p className="hint">Tryb treningu: standardowy</p>
+              <div className="training-mode-picker" role="group" aria-label="Wybierz tryb treningu">
+                <button type="button" className={'training-mode-option' + (mode === 'standard' ? ' is-selected' : '')} aria-pressed={mode === 'standard'} onClick={() => setMode('standard')}>
+                  <span className="training-mode-icon" aria-hidden="true"><span /></span>
+                  <span><strong>Standardowy</strong><small>Wykonujesz ćwiczenia po kolei</small></span>
+                  {mode === 'standard' && <span className="training-mode-check" aria-hidden="true">✓</span>}
+                </button>
+                <button type="button" className={'training-mode-option' + (mode === 'circuit' ? ' is-selected' : '')} aria-pressed={mode === 'circuit'} onClick={() => setMode('circuit')}>
+                  <span className="training-mode-icon training-mode-icon-circuit" aria-hidden="true"><span /><span /></span>
+                  <span><strong>Obwodowy</strong><small>Łączy ćwiczenia w pary: 1+2, 3+4, 5+6…</small></span>
+                  {mode === 'circuit' && <span className="training-mode-check" aria-hidden="true">✓</span>}
+                </button>
+              </div>
               <button className="btn" disabled={!selectedWorkoutId || busy} onClick={startWorkout}>{busy ? 'Uruchamiam…' : 'Rozpocznij trening'}</button>
             </>
           ) : (
@@ -610,7 +622,7 @@ export default function TreningPage() {
               <div className="training-exercise">
                 <div className="training-exercise-head">
                   <div>
-                    <span className="training-eyebrow">ĆWICZENIE {Math.max(1, currentIndex + 1)} / {orderedExercises.length}</span>
+                    <span className="training-eyebrow">{mode === 'circuit' ? 'OBWÓD ' + (Math.floor(currentIndex / 2) + 1) + ' · ĆWICZENIE ' + ((currentIndex % 2) + 1) + ' Z PARY' : 'ĆWICZENIE'} {mode === 'circuit' ? '' : Math.max(1, currentIndex + 1) + ' / ' + orderedExercises.length}</span>
                     <h3>{currentExercise.exercise.name}</h3>
                     <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} {currentExercise.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'} · {currentExercise.sets} serii</p>
                   </div>
@@ -674,8 +686,8 @@ export default function TreningPage() {
           <aside className="training-card training-sidebar">
             <span className="training-eyebrow">PLAN TRENINGU</span>
             <h3>Ćwiczenia</h3>
-            <p className="hint">Kolejność ćwiczeń jest ustalona w planie. Możesz przejść do ćwiczenia lub je pominąć.</p>
-            <ol className="training-exercise-list">
+            <p className="hint">{mode === 'circuit' ? 'Ćwiczenia są łączone parami: 1+2, 3+4, 5+6 itd. Ostatnie ćwiczenie pozostaje samodzielne, jeśli liczba jest nieparzysta.' : 'Kolejność ćwiczeń jest ustalona w planie. Możesz przejść do ćwiczenia lub je pominąć.'}</p>
+            <ol className={'training-exercise-list' + (mode === 'circuit' ? ' is-circuit' : '')}>
               {orderedExercises.map((item, index) => (
                 <li key={item.id} className={(skipped.includes(item.id) ? 'is-skipped' : '') + (currentExercise?.id === item.id ? ' is-current' : '')}>
                   <button onClick={() => { setActiveIndex(index); setRestSeconds(item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60); saveSession({ activeExerciseId: item.id, restSeconds: item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60 }); }}>
