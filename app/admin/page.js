@@ -190,7 +190,7 @@ export default function AdminPage() {
   if (loading) return <AuthShell><p className="hint">Sprawdzam uprawnienia…</p></AuthShell>;
 
   return <AuthShell>
-    <div className="admin-head"><div><p className="training-eyebrow">TREN!UJ / ADMIN</p><h1>Panel administratora</h1><p className="hint">Zarządzaj planami, ćwiczeniami i materiałami.</p></div><button className="btn ghost small" onClick={() => router.push('/panel/')}>Wróć do panelu</button></div>
+    <div className="admin-head"><div><h1>Panel administratora</h1><p className="hint">Zarządzaj planami, ćwiczeniami i materiałami.</p></div><button className="btn ghost small" onClick={() => router.push('/panel/')}>Wróć do panelu</button></div>
     {error && <div className="msg err" role="alert">{error}</div>}
     {message && <div className="msg ok" role="status">{message}</div>}
     <nav className="admin-tabs">
