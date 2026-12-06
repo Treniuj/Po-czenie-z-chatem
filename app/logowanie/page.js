@@ -62,7 +62,7 @@ export default function Logowanie() {
           </div>
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '9px' }}>
             <Link href="/zapomniane-haslo/" style={{ color: 'var(--pink-dark)', fontSize: '14px', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: '3px' }}>
-              Nie pamiętasz hasła? Odzyskaj dostęp
+              Nie pamiętasz hasła? Ustaw nowe
             </Link>
           </div>
         </div>
