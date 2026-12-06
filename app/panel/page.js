@@ -55,11 +55,11 @@ export default function Panel() {
   const active = access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date();
 
   const navItems = [
-    { href: '/trening/', icon: '💪', watermark: '💪', title: 'Trening', desc: 'Zacznij trening', action: 'Otwórz trening' },
+    { href: '/trening/', icon: '💪', watermark: '✦', title: 'Trening', desc: 'Zacznij trening', action: 'Otwórz trening' },
     { href: '/kalendarz/', icon: '📅', watermark: '📅', title: 'Kalendarz', desc: 'Zaplanuj trening', action: 'Otwórz kalendarz' },
-    { href: '/postepy/', icon: '📈', watermark: '📈', title: 'Postępy', desc: 'Sprawdź swoje wyniki', action: 'Zobacz postępy' },
-    { href: '/technika/', icon: '📚', watermark: '📚', title: 'Technika ćwiczeń', desc: 'Instrukcje i poprawna technika', action: 'Otwórz bibliotekę' },
-    { href: '/ustawienia/', icon: '⚙️', watermark: '⚙️', title: 'Ustawienia', desc: 'Konto i preferencje', action: 'Ustawienia konta' },
+    { href: '/postepy/', icon: '📈', watermark: '↗', title: 'Postępy', desc: 'Sprawdź swoje wyniki', action: 'Zobacz postępy' },
+    { href: '/technika/', icon: '📚', watermark: '◎', title: 'Technika ćwiczeń', desc: 'Instrukcje i poprawna technika', action: 'Otwórz bibliotekę' },
+    { href: '/ustawienia/', icon: '⚙️', watermark: '⚙', title: 'Ustawienia', desc: 'Konto i preferencje', action: 'Ustawienia konta' },
   ];
 
   return (
