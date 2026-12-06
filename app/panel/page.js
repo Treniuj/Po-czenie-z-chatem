@@ -55,11 +55,11 @@ export default function Panel() {
   const active = access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date();
 
   const navItems = [
-    { href: '/trening/', icon: '💪', watermark: '💪', title: 'Trening', desc: 'Poprowadzę Cię przez trening i zapiszę Twoje serie', action: 'Otwórz trening' },
-    { href: '/kalendarz/', icon: '📅', watermark: '▦', title: 'Kalendarz', desc: 'Pomogę Ci zaplanować trening na wybrany dzień', action: 'Zaplanuj trening' },
-    { href: '/postepy/', icon: '📈', watermark: '↗', title: 'Postępy i cele', desc: 'Pokażę Ci wyniki i realizację Twoich celów', action: 'Zobacz postępy' },
-    { href: '/technika/', icon: '📚', watermark: '◎', title: 'Technika ćwiczeń', desc: 'Przygotowałem dla Ciebie bibliotekę ćwiczeń', action: 'Otwórz bibliotekę' },
-    { href: '/ustawienia/', icon: '⚙️', watermark: '⚙', title: 'Ustawienia', desc: 'Tutaj ustawisz konto i powiadomienia', action: 'Ustawienia konta' },
+    { href: '/trening/', icon: '💪', watermark: '✦', title: 'Trening', desc: 'Zacznij trening', action: 'Otwórz trening' },
+    { href: '/kalendarz/', icon: '📅', watermark: '📅', title: 'Kalendarz', desc: 'Zaplanuj trening', action: 'Otwórz kalendarz' },
+    { href: '/postepy/', icon: '📈', watermark: '↗', title: 'Postępy', desc: 'Sprawdź swoje wyniki', action: 'Zobacz postępy' },
+    { href: '/technika/', icon: '📚', watermark: '◎', title: 'Technika ćwiczeń', desc: 'Instrukcje i poprawna technika', action: 'Otwórz bibliotekę' },
+    { href: '/ustawienia/', icon: '⚙️', watermark: '⚙', title: 'Ustawienia', desc: 'Konto i preferencje', action: 'Ustawienia konta' },
   ];
 
   return (
@@ -67,9 +67,9 @@ export default function Panel() {
       <main className="dashboard">
         <header className="dashboard-welcome">
           <div>
-            <span className="dashboard-kicker">TREN!UJ / TWOJA STREFA</span>
+            
             <h1>Cześć, {state.nickname || 'sportowcu'}<span>!</span></h1>
-            <p className="hint">Dobrze Cię widzieć. Co dziś razem zrobimy?</p>
+            <p className="hint">Co dziś robisz?</p>
           </div>
           <div className={'dashboard-access ' + (active ? 'is-active' : 'is-inactive')}>
             <span className="dashboard-access-dot" />
@@ -83,10 +83,11 @@ export default function Panel() {
           <div className="dashboard-account-period"><small>TWÓJ DOSTĘP</small><strong>{active ? 'Do ' + fmt(access.ends_at) : 'Brak aktywnego dostępu'}</strong></div>
         </section>
 
-        <div className="dashboard-section-title"><div><span className="dashboard-kicker">TWOJE MOŻLIWOŚCI</span><h2>Wybierz, od czego zaczynamy</h2></div></div>
+        <div className="dashboard-section-title"><div><h2>Wybierz, od czego zaczynamy</h2></div></div>
         <section className="dashboard-grid">
           {navItems.map((item) => (
             <a key={item.href} href={item.href} className={'dashboard-tile' + (item.featured ? ' dashboard-tile-featured' : '')}>
+              <span className="dashboard-tile-watermark" aria-hidden="true">{item.watermark}</span>
               <span className="dashboard-tile-icon">{item.icon}</span>
               <span className="dashboard-tile-copy"><strong>{item.title}</strong><small>{item.desc}</small></span>
               <span className="dashboard-tile-action">{item.action} <b>→</b></span>
@@ -96,7 +97,7 @@ export default function Panel() {
         </section>
 
         <section className="dashboard-access-detail">
-          <div><span className="dashboard-kicker">TWÓJ PLAN</span><h3>{active ? 'Masz pełny dostęp do Tren!uj' : 'Odblokuj wszystkie możliwości'}</h3><p>{active ? 'Możesz trenować, planować sesje, a ja zapiszę Twoje postępy.' : 'Uzyskaj dostęp na 365 dni. Jedna płatność, bez automatycznego odnawiania.'}</p></div>
+          <div><h3>{active ? 'Masz pełny dostęp do Tren!uj' : 'Odblokuj wszystkie możliwości'}</h3><p>{active ? 'Możesz trenować, planować sesje, a ja zapiszę Twoje postępy.' : 'Uzyskaj dostęp na 365 dni. Jedna płatność, bez automatycznego odnawiania.'}</p></div>
           {active ? <div className="dashboard-date"><small>DOSTĘP WAŻNY DO</small><strong>{fmt(access.ends_at)}</strong></div> : <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp · 89 zł <span>→</span></a>}
         </section>
         {access && <p className="dashboard-period-note">Okres dostępu: {fmt(access.starts_at)} – {fmt(access.ends_at)}</p>}
