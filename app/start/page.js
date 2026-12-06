@@ -92,7 +92,7 @@ export default function StartTreninguPage() {
   return (
     <AuthShell wide>
       <main className="onboarding">
-        <span className="training-eyebrow">TREN!UJ / TWÓJ START</span>
+        
         <h1>Sprawdź swój punkt startowy</h1>
         <p className="hint">Na podstawie dwóch krótkich wyników dobiorę Ci warianty ćwiczeń. Możesz też pominąć test i ustawić poziom później w zakładce Progresje.</p>
         {error && <div className="msg err" role="alert">{error}</div>}
