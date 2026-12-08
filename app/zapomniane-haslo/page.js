@@ -21,7 +21,15 @@ export default function ZapomnianeHaslo() {
       });
       setBusy(false);
       if (resetError) {
-        setError('Nie udało się wysłać wiadomości. Sprawdź adres i spróbuj ponownie później.');
+        const code = resetError.code || '';
+        const status = resetError.status || resetError.statusCode;
+        const message = (resetError.message || '').toLowerCase();
+
+        if (status === 429 || code === 'over_email_send_rate_limit' || message.includes('email rate limit exceeded')) {
+          setError('Wyczerpał się limit wysyłania wiadomości e-mail w usłudze pocztowej. Link nie został wysłany. Administrator musi skonfigurować własną wysyłkę SMTP w Supabase. Spróbuj ponownie dopiero po przywróceniu wysyłki.');
+        } else {
+          setError('Nie udało się wysłać wiadomości. Sprawdź adres i spróbuj ponownie później.');
+        }
         return;
       }
       setSent(true);
