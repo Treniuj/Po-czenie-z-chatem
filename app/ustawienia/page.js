@@ -16,6 +16,12 @@ export default function UstawieniaKonta() {
   const [password, setPassword] = useState('');
   const [confirmText, setConfirmText] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState('');
+  const [passwordError, setPasswordError] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -45,6 +51,57 @@ export default function UstawieniaKonta() {
     setSaving(false);
     if (saveError) setError('Nie udało się zapisać ustawień. Spróbuj ponownie.');
     else setMessage('Zapisano preferencje. Wysyłka e-maili zostanie aktywowana po skonfigurowaniu nadawcy wiadomości.');
+  }
+
+  async function changePassword(e) {
+    e.preventDefault();
+    setPasswordError('');
+    setPasswordMessage('');
+
+    if (!currentPassword) {
+      setPasswordError('Wpisz aktualne hasło.');
+      return;
+    }
+    if (newPassword.length < 8) {
+      setPasswordError('Nowe hasło musi mieć co najmniej 8 znaków.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError('Nowe hasła nie są takie same.');
+      return;
+    }
+    if (currentPassword === newPassword) {
+      setPasswordError('Nowe hasło musi być inne niż aktualne.');
+      return;
+    }
+
+    setChangingPassword(true);
+    try {
+      const { error: changeError } = await getSupabase().auth.updateUser({
+        password: newPassword,
+        current_password: currentPassword,
+      });
+      if (changeError) {
+        const reason = (changeError.message || '').toLowerCase();
+        if (reason.includes('current password') || reason.includes('invalid_credentials') || reason.includes('incorrect')) {
+          setPasswordError('Aktualne hasło jest nieprawidłowe.');
+        } else if (reason.includes('weak_password') || reason.includes('password should')) {
+          setPasswordError('Nowe hasło jest zbyt słabe. Użyj co najmniej 8 znaków.');
+        } else {
+          setPasswordError('Nie udało się zmienić hasła. Sprawdź aktualne hasło i spróbuj ponownie.');
+        }
+        return;
+      }
+
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setPasswordMessage('Hasło zostało zmienione. Od teraz możesz logować się nowym hasłem.');
+    } catch (_error) {
+      setPasswordError('Wystąpił problem podczas zmiany hasła. Spróbuj ponownie.');
+    } finally {
+      setChangingPassword(false);
+    }
   }
 
   async function deleteAccount(e) {
@@ -84,6 +141,27 @@ export default function UstawieniaKonta() {
       </form>
       {message && <div className="msg ok" role="status">{message}</div>}
       {error && <div className="msg err" role="alert">{error}</div>}
+      <div className="settings-section">
+        <h2>Zmiana hasła</h2>
+        <p className="hint">Wpisz aktualne hasło, a następnie ustaw i potwierdź nowe.</p>
+        {passwordMessage && <div className="msg ok" role="status">{passwordMessage}</div>}
+        {passwordError && <div className="msg err" role="alert">{passwordError}</div>}
+        <form onSubmit={changePassword}>
+          <div className="field">
+            <label htmlFor="current-password">Aktualne hasło</label>
+            <input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} required />
+          </div>
+          <div className="field">
+            <label htmlFor="new-password">Nowe hasło (min. 8 znaków)</label>
+            <input id="new-password" type="password" autoComplete="new-password" minLength={8} value={newPassword} onChange={e => setNewPassword(e.target.value)} required />
+          </div>
+          <div className="field">
+            <label htmlFor="confirm-new-password">Powtórz nowe hasło</label>
+            <input id="confirm-new-password" type="password" autoComplete="new-password" minLength={8} value={confirmNewPassword} onChange={e => setConfirmNewPassword(e.target.value)} required />
+          </div>
+          <button className="btn small" type="submit" disabled={changingPassword}>{changingPassword ? 'Zmieniam hasło…' : 'Zmień hasło'}</button>
+        </form>
+      </div>
       <div className="settings-section settings-danger">
         <h2>Usunięcie konta i danych</h2>
         <p>Możesz usunąć swoje konto oraz powiązane z nim dane profilu, treningów, celów i dostępu. Operacja jest nieodwracalna. Nie usunie danych innych użytkowników ani treści platformy.</p>
