@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { WORKOUT_AUTO_PAUSE_MS, shouldAutoPause } from '../../lib/workout-auto-pause.mjs';
+import { buildWorkoutSetMutation } from '../../lib/workout-set-persistence.mjs';
 
 function getYouTubeEmbedUrl(url) {
   try {
@@ -66,6 +67,7 @@ export default function TreningPage() {
   const [busy, setBusy] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
   const autoPauseTimerRef = useRef(null);
+  const pendingSetWritesRef = useRef(new Map());
   const [restSeconds, setRestSeconds] = useState(120);
   const [timer, setTimer] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -457,7 +459,12 @@ export default function TreningPage() {
   }, [state.loading, activeWorkout, planWorkouts.length, state.completed]);
 
   const saveSession = useCallback(async (patch = {}) => {
-    if (!activeWorkout) return;
+    if (!activeWorkout) return false;
+    while (pendingSetWritesRef.current.size) {
+      const pendingWrites = Array.from(pendingSetWritesRef.current.values());
+      const results = await Promise.all(pendingWrites);
+      if (results.some(result => result === false)) return false;
+    }
     const sessionData = {
       ...(activeWorkout.session_data || {}),
       skippedIds: skipped,
@@ -471,8 +478,12 @@ export default function TreningPage() {
       mode,
       updated_at: new Date().toISOString(),
     }).eq('id', activeWorkout.id);
-    if (error) setState((s) => ({ ...s, error: 'Nie udało się zapisać zmian. Sprawdź połączenie.' }));
-    else setActiveWorkout((current) => current ? { ...current, session_data: sessionData, note, mode } : current);
+    if (error) {
+      setState((s) => ({ ...s, error: 'Nie udało się zapisać zmian. Sprawdź połączenie.' }));
+      return false;
+    }
+    setActiveWorkout((current) => current ? { ...current, session_data: sessionData, note, mode } : current);
+    return true;
   }, [activeWorkout, sb, exercises, skipped, activeIndex, restSeconds, note, mode]);
 
   async function resumeAutoPausedWorkout() {
@@ -580,32 +591,67 @@ export default function TreningPage() {
 
   async function saveSet(exercise, setNumber, rawValue) {
     const key = exercise.id + ':' + setNumber;
-    if (rawValue === '') { setSets(current => ({ ...current, [key]: '' })); return; }
-    const value = Math.max(0, Math.min(1000, Number(rawValue) || 0));
-    setSets((current) => ({ ...current, [key]: String(value) }));
-    if (!activeWorkout) return;
-    const actualExerciseId = exercise.exercise.id;
-    const { error } = await sb.from('workout_sets').upsert({
-      workout_id: activeWorkout.id,
-      plan_workout_exercise_id: exercise.id,
-      exercise_id: actualExerciseId,
-      set_number: setNumber,
-      reps: value,
-      value_unit: exercise.exercise.target_unit || 'reps',
-    }, { onConflict: 'workout_id,plan_workout_exercise_id,set_number' });
-    if (error) setState((s) => ({ ...s, error: 'Nie udało się zapisać serii. Spróbuj ponownie.' }));
+    const previousValue = sets[key] ?? '';
+    const mutation = buildWorkoutSetMutation({
+      workoutId: activeWorkout?.id,
+      planWorkoutExerciseId: exercise.id,
+      exerciseId: exercise.exercise.id,
+      setNumber,
+      rawValue,
+      targetUnit: exercise.exercise.target_unit,
+    });
+    const nextValue = mutation.kind === 'delete' ? '' : String(mutation.row.reps);
+    setSets(current => ({ ...current, [key]: nextValue }));
+    if (!activeWorkout) return true;
+
+    const previousWrite = pendingSetWritesRef.current.get(key) || Promise.resolve(true);
+    const writePromise = previousWrite.catch(() => false).then(async () => {
+      const result = mutation.kind === 'delete'
+        ? await sb.from('workout_sets').delete()
+          .eq('workout_id', mutation.filters.workout_id)
+          .eq('plan_workout_exercise_id', mutation.filters.plan_workout_exercise_id)
+          .eq('set_number', mutation.filters.set_number)
+        : await sb.from('workout_sets').upsert(mutation.row, { onConflict: mutation.onConflict });
+
+      if (result.error) {
+        setSets(current => current[key] === nextValue ? { ...current, [key]: previousValue } : current);
+        setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Sprawdź połączenie i spróbuj ponownie.' }));
+        return false;
+      }
+      return true;
+    }).catch(() => {
+      setSets(current => current[key] === nextValue ? { ...current, [key]: previousValue } : current);
+      setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Sprawdź połączenie i spróbuj ponownie.' }));
+      return false;
+    });
+
+    pendingSetWritesRef.current.set(key, writePromise);
+    try {
+      return await writePromise;
+    } finally {
+      if (pendingSetWritesRef.current.get(key) === writePromise) pendingSetWritesRef.current.delete(key);
+    }
   }
 
   async function toggleSkip(id) {
+    const previous = skipped;
     const next = skipped.includes(id) ? skipped.filter((item) => item !== id) : [...skipped, id];
     setSkipped(next);
-    await saveSession({ skippedIds: next });
+    const saved = await saveSession({ skippedIds: next });
+    if (!saved) setSkipped(previous);
   }
 
   async function finishWorkout() {
     if (!activeWorkout || busy) return;
     setBusy(true);
     try {
+      while (pendingSetWritesRef.current.size) {
+        const pendingWrites = Array.from(pendingSetWritesRef.current.values());
+        const results = await Promise.all(pendingWrites);
+        if (results.some(result => result === false)) {
+          throw new Error('Nie udało się zapisać wszystkich serii. Sprawdź połączenie i spróbuj ponownie.');
+        }
+      }
       const duration = Math.max(0, Math.floor((Date.now() - new Date(activeWorkout.started_at).getTime()) / 1000));
       const { error } = await sb.from('workouts').update({
         status: 'completed',
@@ -633,7 +679,8 @@ export default function TreningPage() {
   async function abandonWorkout() {
     if (!activeWorkout || busy) return;
     if (!window.confirm('Przerwać trening? Zapisane serie pozostaną w historii, a trening będzie można wznowić.')) return;
-    await saveSession();
+    const saved = await saveSession();
+    if (!saved) return;
     router.push('/panel/');
   }
 
