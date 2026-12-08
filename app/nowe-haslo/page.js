@@ -19,27 +19,45 @@ export default function NoweHaslo() {
   useEffect(() => {
     const sb = getSupabase();
     let active = true;
+    const params = new URLSearchParams(window.location.search);
+    const recoveryFlow = params.get('flow') === 'recovery' ||
+      new URLSearchParams(window.location.hash.replace(/^#/, '')).get('type') === 'recovery';
 
-    // Najpierw nasłuchujemy zdarzenia odzyskiwania hasła, a potem sprawdzamy
-    // sesję. Dzięki temu nie tracimy zdarzenia PASSWORD_RECOVERY po powrocie z e-maila.
     const { data: authListener } = sb.auth.onAuthStateChange((event, session) => {
       if (!active) return;
-      if (event === 'PASSWORD_RECOVERY' || session) {
+      if (event === 'PASSWORD_RECOVERY' || (recoveryFlow && (event === 'SIGNED_IN' || session))) {
         setReady(true);
         setChecking(false);
       }
     });
 
-    sb.auth.getSession().then(({ data, error: sessionError }) => {
-      if (!active) return;
-      if (data?.session) setReady(true);
-      if (sessionError) setError('Nie udało się zweryfikować linku. Poproś o nowy link.');
-      setChecking(false);
-    }).catch(() => {
-      if (!active) return;
-      setError('Nie udało się zweryfikować linku. Poproś o nowy link.');
-      setChecking(false);
-    });
+    (async () => {
+      try {
+        const code = params.get('code');
+        if (code) {
+          const { error: exchangeError } = await sb.auth.exchangeCodeForSession(code);
+          if (exchangeError) throw exchangeError;
+          if (!active) return;
+          setReady(true);
+          setChecking(false);
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('code');
+          window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+          return;
+        }
+
+        const { data, error: sessionError } = await sb.auth.getSession();
+        if (!active) return;
+        if (sessionError) throw sessionError;
+        if (recoveryFlow && data?.session) setReady(true);
+        else if (!recoveryFlow) setError('Otwórz link do zmiany hasła bezpośrednio z wiadomości e-mail.');
+        setChecking(false);
+      } catch (_error) {
+        if (!active) return;
+        setError('Link do zmiany hasła jest nieprawidłowy lub wygasł. Poproś o nowy link.');
+        setChecking(false);
+      }
+    })();
 
     return () => {
       active = false;
@@ -68,9 +86,9 @@ export default function NoweHaslo() {
         return;
       }
       setDone(true);
-      setTimeout(() => router.push('/panel/'), 1500);
+      window.setTimeout(() => router.replace('/panel/'), 1800);
     } catch (_error) {
-      setError('Wystąpił problem. Spróbuj ponownie lub poproś o nowy link.');
+      setError('Wystąpił problem. Poproś o nowy link i spróbuj ponownie.');
     } finally {
       setBusy(false);
     }
@@ -101,8 +119,8 @@ export default function NoweHaslo() {
         </>
       ) : (
         <>
-          <p className="hint">Link do zmiany hasła jest nieprawidłowy lub wygasł. Poproś o nowy link i otwórz go z wiadomości e-mail.</p>
-          {error && <div className="msg err" role="alert">{error}</div>}
+          <p className="hint">{error || 'Link do zmiany hasła jest nieprawidłowy lub wygasł. Poproś o nowy link.'}</p>
+          <div className="msg err" role="alert">Nie znaleźliśmy aktywnej sesji odzyskiwania hasła.</div>
         </>
       )}
       <div className="auth-links">
