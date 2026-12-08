@@ -823,7 +823,7 @@ export default function TreningPage() {
                     if (next) setRestSeconds(rest);
                     saveSession({ activeExerciseId: next?.id, circuitRound: nextRound, restSeconds: rest });
                   }}>Poprzednie</button>
-                  <button className="btn small" disabled={currentIndex >= orderedExercises.length - 1 && (currentExercise?.progression_category !== 'nogi' || circuitRound >= Math.max(1, Number(currentExercise?.sets) || 1))} onClick={() => {
+                  <button className="btn small" disabled={currentIndex >= orderedExercises.length - 1 && (currentExercise?.progression_category !== 'nogi' || (getLegPairStart(orderedExercises, currentIndex) + 2 >= orderedExercises.length && circuitRound >= Math.max(1, Number(currentExercise?.sets) || 1)))} onClick={() => {
                     let nextIndex = currentIndex + 1, nextRound = circuitRound;
                     const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex + 1]?.progression_category === 'nogi';
                     if (inLegPair) {
