@@ -143,7 +143,12 @@ export default function UstawieniaKonta() {
       {error && <div className="msg err" role="alert">{error}</div>}
       <div className="settings-section">
         <h2>Zmiana hasła</h2>
-        <p className="hint">Wpisz aktualne hasło, a następnie ustaw i potwierdź nowe.</p>
+        <p className="hint">Pamiętasz aktualne hasło? Możesz zmienić je poniżej. Jeśli go nie pamiętasz, ustaw nowe przez link wysłany na e-mail.</p>
+        <p style={{ margin: '0 0 18px' }}>
+          <a href="/zapomniane-haslo/" style={{ color: 'var(--pink-dark)', fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+            Nie pamiętasz aktualnego hasła? Wyślij link do ustawienia nowego
+          </a>
+        </p>
         {passwordMessage && <div className="msg ok" role="status">{passwordMessage}</div>}
         {passwordError && <div className="msg err" role="alert">{passwordError}</div>}
         <form onSubmit={changePassword}>
