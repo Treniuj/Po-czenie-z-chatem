@@ -17,7 +17,7 @@ export default function ZapomnianeHaslo() {
     setError('');
     try {
       const { error: resetError } = await getSupabase().auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: 'https://treniuj.pl/nowe-haslo/',
+        redirectTo: `${window.location.origin}/nowe-haslo/?flow=recovery`,
       });
       setBusy(false);
       if (resetError) {
