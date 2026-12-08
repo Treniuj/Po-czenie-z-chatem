@@ -21,7 +21,11 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Run unit tests
-        run: npm test
+      - name: Run unit tests (5 passes)
+        run: |
+          for pass in 1 2 3 4 5; do
+            echo "Test pass $pass/5"
+            npm test
+          done
       - name: Build static site
         run: npm run build
