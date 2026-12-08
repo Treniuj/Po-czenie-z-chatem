@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { WORKOUT_AUTO_PAUSE_MS, shouldAutoPause } from '../../lib/workout-auto-pause.mjs';
+import { buildWorkoutSetMutation } from '../../lib/workout-set-persistence.mjs';
+import { calculateWorkoutDurationSeconds } from '../../lib/workout-duration.mjs';
 
 function getYouTubeEmbedUrl(url) {
   try {
@@ -66,6 +68,7 @@ export default function TreningPage() {
   const [busy, setBusy] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
   const autoPauseTimerRef = useRef(null);
+  const pendingSetWritesRef = useRef(new Map());
   const [restSeconds, setRestSeconds] = useState(120);
   const [timer, setTimer] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -457,7 +460,12 @@ export default function TreningPage() {
   }, [state.loading, activeWorkout, planWorkouts.length, state.completed]);
 
   const saveSession = useCallback(async (patch = {}) => {
-    if (!activeWorkout) return;
+    if (!activeWorkout) return false;
+    while (pendingSetWritesRef.current.size) {
+      const pendingWrites = Array.from(pendingSetWritesRef.current.values());
+      const results = await Promise.all(pendingWrites);
+      if (results.some(result => result === false)) return false;
+    }
     const sessionData = {
       ...(activeWorkout.session_data || {}),
       skippedIds: skipped,
@@ -471,16 +479,24 @@ export default function TreningPage() {
       mode,
       updated_at: new Date().toISOString(),
     }).eq('id', activeWorkout.id);
-    if (error) setState((s) => ({ ...s, error: 'Nie udało się zapisać zmian. Sprawdź połączenie.' }));
-    else setActiveWorkout((current) => current ? { ...current, session_data: sessionData, note, mode } : current);
+    if (error) {
+      setState((s) => ({ ...s, error: 'Nie udało się zapisać zmian. Sprawdź połączenie.' }));
+      return false;
+    }
+    setActiveWorkout((current) => current ? { ...current, session_data: sessionData, note, mode } : current);
+    return true;
   }, [activeWorkout, sb, exercises, skipped, activeIndex, restSeconds, note, mode]);
 
   async function resumeAutoPausedWorkout() {
     if (!activeWorkout || busy) return;
     setBusy(true);
     setState(current => ({ ...current, error: '' }));
+    const previousPausedMs = Math.max(0, Number(activeWorkout.session_data?.pausedDurationMs) || 0);
+    const pausedAt = Date.parse(activeWorkout.session_data?.pausedAt || '');
+    const currentPauseMs = Number.isFinite(pausedAt) ? Math.max(0, Date.now() - pausedAt) : 0;
     const sessionData = {
       ...(activeWorkout.session_data || {}),
+      pausedDurationMs: previousPausedMs + currentPauseMs,
       autoPaused: false,
       pausedAt: null,
       hiddenAt: null,
@@ -552,6 +568,7 @@ export default function TreningPage() {
   }
 
   async function changeExercise(rowId, exerciseId) {
+    if (busy) return;
     const replacement = exerciseOptions.find(item => item.id === exerciseId);
     const previousRow = exercises.find(row => row.id === rowId);
     if (!replacement || !previousRow || !activeWorkout) return;
@@ -579,34 +596,71 @@ export default function TreningPage() {
   }
 
   async function saveSet(exercise, setNumber, rawValue) {
+    if (busy) return false;
     const key = exercise.id + ':' + setNumber;
-    if (rawValue === '') { setSets(current => ({ ...current, [key]: '' })); return; }
-    const value = Math.max(0, Math.min(1000, Number(rawValue) || 0));
-    setSets((current) => ({ ...current, [key]: String(value) }));
-    if (!activeWorkout) return;
-    const actualExerciseId = exercise.exercise.id;
-    const { error } = await sb.from('workout_sets').upsert({
-      workout_id: activeWorkout.id,
-      plan_workout_exercise_id: exercise.id,
-      exercise_id: actualExerciseId,
-      set_number: setNumber,
-      reps: value,
-      value_unit: exercise.exercise.target_unit || 'reps',
-    }, { onConflict: 'workout_id,plan_workout_exercise_id,set_number' });
-    if (error) setState((s) => ({ ...s, error: 'Nie udało się zapisać serii. Spróbuj ponownie.' }));
+    const previousValue = sets[key] ?? '';
+    const mutation = buildWorkoutSetMutation({
+      workoutId: activeWorkout?.id,
+      planWorkoutExerciseId: exercise.id,
+      exerciseId: exercise.exercise.id,
+      setNumber,
+      rawValue,
+      targetUnit: exercise.exercise.target_unit,
+    });
+    const nextValue = mutation.kind === 'delete' ? '' : String(mutation.row.reps);
+    setSets(current => ({ ...current, [key]: nextValue }));
+    if (!activeWorkout) return true;
+
+    const previousWrite = pendingSetWritesRef.current.get(key) || Promise.resolve(true);
+    const writePromise = previousWrite.catch(() => false).then(async () => {
+      const result = mutation.kind === 'delete'
+        ? await sb.from('workout_sets').delete()
+          .eq('workout_id', mutation.filters.workout_id)
+          .eq('plan_workout_exercise_id', mutation.filters.plan_workout_exercise_id)
+          .eq('set_number', mutation.filters.set_number)
+        : await sb.from('workout_sets').upsert(mutation.row, { onConflict: mutation.onConflict });
+
+      if (result.error) {
+        setSets(current => current[key] === nextValue ? { ...current, [key]: previousValue } : current);
+        setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Sprawdź połączenie i spróbuj ponownie.' }));
+        return false;
+      }
+      return true;
+    }).catch(() => {
+      setSets(current => current[key] === nextValue ? { ...current, [key]: previousValue } : current);
+      setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Sprawdź połączenie i spróbuj ponownie.' }));
+      return false;
+    });
+
+    pendingSetWritesRef.current.set(key, writePromise);
+    try {
+      return await writePromise;
+    } finally {
+      if (pendingSetWritesRef.current.get(key) === writePromise) pendingSetWritesRef.current.delete(key);
+    }
   }
 
   async function toggleSkip(id) {
+    if (busy) return;
+    const previous = skipped;
     const next = skipped.includes(id) ? skipped.filter((item) => item !== id) : [...skipped, id];
     setSkipped(next);
-    await saveSession({ skippedIds: next });
+    const saved = await saveSession({ skippedIds: next });
+    if (!saved) setSkipped(previous);
   }
 
   async function finishWorkout() {
     if (!activeWorkout || busy) return;
     setBusy(true);
     try {
-      const duration = Math.max(0, Math.floor((Date.now() - new Date(activeWorkout.started_at).getTime()) / 1000));
+      while (pendingSetWritesRef.current.size) {
+        const pendingWrites = Array.from(pendingSetWritesRef.current.values());
+        const results = await Promise.all(pendingWrites);
+        if (results.some(result => result === false)) {
+          throw new Error('Nie udało się zapisać wszystkich serii. Sprawdź połączenie i spróbuj ponownie.');
+        }
+      }
+      const duration = calculateWorkoutDurationSeconds(activeWorkout.started_at, Date.now(), activeWorkout.session_data || {});
       const { error } = await sb.from('workouts').update({
         status: 'completed',
         completed_at: new Date().toISOString(),
@@ -633,7 +687,8 @@ export default function TreningPage() {
   async function abandonWorkout() {
     if (!activeWorkout || busy) return;
     if (!window.confirm('Przerwać trening? Zapisane serie pozostaną w historii, a trening będzie można wznowić.')) return;
-    await saveSession();
+    const saved = await saveSession();
+    if (!saved) return;
     router.push('/panel/');
   }
 
@@ -767,8 +822,8 @@ export default function TreningPage() {
                     <h3>{currentExercise.exercise.name}</h3>
                     <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} {currentExercise.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'} · {currentExercise.sets} serii</p>
                   </div>
-                  <button className="training-skip" onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć' : 'Pomiń ćwiczenie'}</button>
-                  <label className="training-exercise-change"><span className="training-exercise-change-title">Zmień ćwiczenie</span><small>Wybierz inny wariant z tej samej kategorii</small><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                  <button className="training-skip" disabled={busy} onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć' : 'Pomiń ćwiczenie'}</button>
+                  <label className="training-exercise-change"><span className="training-exercise-change-title">Zmień ćwiczenie</span><small>Wybierz inny wariant z tej samej kategorii</small><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
                 </div>
 
                 <div className="training-media">
@@ -785,9 +840,9 @@ export default function TreningPage() {
                     return (
                       <div className="training-set-row" key={key}>
                         <span>Seria {setNumber}</span>
-                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1))}>−</button>
-                        <input aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
-                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1)}>+</button>
+                        <button disabled={busy} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1))}>−</button>
+                        <input disabled={busy} aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
+                        <button disabled={busy} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1)}>+</button>
                         <span className="training-rep-label">{currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                       </div>
                     );
@@ -796,7 +851,7 @@ export default function TreningPage() {
 
                 <div className="training-rest">
                   <div><strong>Sugerowany odpoczynek: {fmtTime(currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60)}{(currentExercise.rest_max_seconds ?? currentExercise.rest_min_seconds) !== (currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60) ? '–' + fmtTime(currentExercise.rest_max_seconds) : ''}</strong><span>Możesz dostosować czas i uruchomić timer</span></div>
-                  <input aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { setRestSeconds(Math.max(0, Number(e.target.value) || 0)); saveSession({ restSeconds: Math.max(0, Number(e.target.value) || 0) }); }} />
+                  <input disabled={busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { setRestSeconds(Math.max(0, Number(e.target.value) || 0)); saveSession({ restSeconds: Math.max(0, Number(e.target.value) || 0) }); }} />
                   <button className="btn small" onClick={() => { const end=Date.now()+restSeconds*1000; setTimer(restSeconds); setTimerEndsAt(end); setTimerRunning(true); }}>Start przerwy</button>
                 </div>
                 <div className="training-timer">
@@ -808,7 +863,7 @@ export default function TreningPage() {
                 </div>
 
                 <div className="training-navigation">
-                  <button className="btn ghost small" disabled={currentIndex <= 0 && circuitRound <= 1} onClick={() => {
+                  <button className="btn ghost small" disabled={busy || (currentIndex <= 0 && circuitRound <= 1)} onClick={() => {
                     let nextIndex = currentIndex - 1, nextRound = circuitRound;
                     const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex - 1]?.progression_category === 'nogi';
                     if (inLegPair) {
@@ -823,7 +878,7 @@ export default function TreningPage() {
                     if (next) setRestSeconds(rest);
                     saveSession({ activeExerciseId: next?.id, circuitRound: nextRound, restSeconds: rest });
                   }}>Poprzednie</button>
-                  <button className="btn small" disabled={currentIndex >= orderedExercises.length - 1 && (currentExercise?.progression_category !== 'nogi' || (getLegPairStart(orderedExercises, currentIndex) + 2 >= orderedExercises.length && circuitRound >= Math.max(1, Number(currentExercise?.sets) || 1)))} onClick={() => {
+                  <button className="btn small" disabled={busy || (currentIndex >= orderedExercises.length - 1 && (currentExercise?.progression_category !== 'nogi' || (getLegPairStart(orderedExercises, currentIndex) + 2 >= orderedExercises.length && circuitRound >= Math.max(1, Number(currentExercise?.sets) || 1))))} onClick={() => {
                     let nextIndex = currentIndex + 1, nextRound = circuitRound;
                     const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex + 1]?.progression_category === 'nogi';
                     if (inLegPair) {
@@ -856,7 +911,7 @@ export default function TreningPage() {
 
             <div className="training-note">
               <label htmlFor="training-note">Prywatna notatka do treningu</label>
-              <textarea id="training-note" rows="3" value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => saveSession()} placeholder="Jak się dziś czułeś? Co chcesz zapamiętać?" />
+              <textarea id="training-note" disabled={busy} rows="3" value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => saveSession()} placeholder="Jak się dziś czułeś? Co chcesz zapamiętać?" />
             </div>
             <div className="training-footer-actions">
               <button className="btn ghost" onClick={abandonWorkout} disabled={busy}>Zapisz i wyjdź</button>
@@ -871,7 +926,7 @@ export default function TreningPage() {
             <ol className={'training-exercise-list' + (mode === 'circuit' ? ' is-circuit' : '')}>
               {orderedExercises.map((item, index) => (
                 <li key={item.id} className={(skipped.includes(item.id) ? 'is-skipped' : '') + (currentExercise?.id === item.id ? ' is-current' : '')}>
-                  <button onClick={() => { setActiveIndex(index); setRestSeconds(item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60); saveSession({ activeExerciseId: item.id, restSeconds: item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60 }); }}>
+                  <button disabled={busy} onClick={() => { setActiveIndex(index); setRestSeconds(item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60); saveSession({ activeExerciseId: item.id, restSeconds: item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60 }); }}>
                     <span>{index + 1}. {item.exercise.name}</span>
                     <small>{item.sets} serii</small>
                   </button>

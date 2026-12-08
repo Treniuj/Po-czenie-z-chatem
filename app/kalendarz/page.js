@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import AuthShell from '../AuthShell';
 import {getSupabase} from '../../lib/supabase';
+import {canAccessPlatform} from '../../lib/access-control.mjs';
 import {getCalendarMonthRange,toLocalDateString} from '../../lib/tracking-pagination.mjs';
 import {getCalendarSummary,getNextPlannedWorkout,getCalendarWeekDays} from '../../lib/calendar-dashboard.mjs';
 const iso=toLocalDateString;
@@ -20,9 +21,13 @@ export default function KalendarzPage(){
  const [detailWorkout,setDetailWorkout]=useState(null),[detailExercises,setDetailExercises]=useState([]),[detailLoading,setDetailLoading]=useState(false);
  const load=useCallback(async()=>{
   const {data:{session}}=await sb.auth.getSession();if(!session?.user){router.replace('/logowanie/');return;}
-  const {error:syncError}=await sb.functions.invoke('ecomfly-access',{body:{}});if(syncError)throw new Error('Nie udało się potwierdzić dostępu. Spróbuj ponownie.');
-  const {data:access,error:ae}=await sb.from('access_periods').select('starts_at,ends_at').eq('user_id',session.user.id);if(ae)throw ae;
-  const now=Date.now();if(!(access||[]).some(x=>new Date(x.starts_at).getTime()<=now&&new Date(x.ends_at).getTime()>now))throw new Error('Odblokuję kalendarz po aktywowaniu dostępu do Tren!uj.');
+  const {data:adminRow,error:adminError}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();if(adminError)throw adminError;
+  let access=[];
+  if(!adminRow){
+   const {error:syncError}=await sb.functions.invoke('ecomfly-access',{body:{}});if(syncError)throw new Error('Nie udało się potwierdzić dostępu. Spróbuj ponownie.');
+   const {data,error:accessError}=await sb.from('access_periods').select('starts_at,ends_at').eq('user_id',session.user.id);if(accessError)throw accessError;access=data||[];
+  }
+  if(!canAccessPlatform({isAdmin:Boolean(adminRow),accessRows:access,now:Date.now()}))throw new Error('Odblokuję kalendarz po aktywowaniu dostępu do Tren!uj.');
   const [{data:p,error:pe},{data:g,error:ge}]=await Promise.all([
    sb.from('plans').select('id,name').eq('published',true).order('sort_order'),
    sb.from('goals').select('id,target_reps,due_date,achieved_at,exercise:exercises(name)').eq('user_id',session.user.id).not('due_date','is',null).order('due_date')

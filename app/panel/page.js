@@ -52,7 +52,7 @@ export default function Panel() {
   if (state.loading) return <AuthShell wide><p className="hint">Ładuję…</p></AuthShell>;
 
   const { access } = state;
-  const active = access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date();
+  const active = admin || (access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date());
 
   const navItems = [
     { href: '/trening/', icon: '💪', watermark: '✦', title: 'Trening', desc: 'Zacznij trening', action: 'Otwórz trening' },
@@ -80,7 +80,7 @@ export default function Panel() {
         <section className="dashboard-account">
           <div className="dashboard-account-icon">✦</div>
           <div className="dashboard-account-copy"><small>ZALOGOWANO JAKO</small><strong>{state.email}</strong></div>
-          <div className="dashboard-account-period"><small>TWÓJ DOSTĘP</small><strong>{active ? 'Do ' + fmt(access.ends_at) : 'Brak aktywnego dostępu'}</strong></div>
+          <div className="dashboard-account-period"><small>TWÓJ DOSTĘP</small><strong>{admin ? 'Dostęp administratora' : active ? 'Do ' + fmt(access.ends_at) : 'Brak aktywnego dostępu'}</strong></div>
         </section>
 
         <div className="dashboard-section-title"><div><h2>Wybierz, od czego zaczynamy</h2></div></div>
@@ -98,7 +98,7 @@ export default function Panel() {
 
         <section className="dashboard-access-detail">
           <div><h3>{active ? 'Masz pełny dostęp do Tren!uj' : 'Odblokuj wszystkie możliwości'}</h3><p>{active ? 'Możesz trenować, planować sesje, a ja zapiszę Twoje postępy.' : 'Uzyskaj dostęp na 365 dni. Jedna płatność, bez automatycznego odnawiania.'}</p></div>
-          {active ? <div className="dashboard-date"><small>DOSTĘP WAŻNY DO</small><strong>{fmt(access.ends_at)}</strong></div> : <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp · 89 zł <span>→</span></a>}
+          {admin ? <div className="dashboard-date"><small>STATUS DOSTĘPU</small><strong>Administrator</strong></div> : active ? <div className="dashboard-date"><small>DOSTĘP WAŻNY DO</small><strong>{fmt(access.ends_at)}</strong></div> : <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp · 89 zł <span>→</span></a>}
         </section>
         {access && <p className="dashboard-period-note">Okres dostępu: {fmt(access.starts_at)} – {fmt(access.ends_at)}</p>}
         {paymentMessage && <div className="msg err" role="status">{paymentMessage}</div>}
