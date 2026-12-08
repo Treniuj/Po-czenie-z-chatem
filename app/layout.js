@@ -1,5 +1,6 @@
 import './globals.css';
 import CookieNotice from './CookieNotice';
+import AuthRecoveryRedirect from './AuthRecoveryRedirect';
 
 export const metadata = {
   title: 'Tren!uj – internetowa platforma treningowa',
@@ -25,7 +26,7 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}<CookieNotice /></body>
+      <body>{children}<AuthRecoveryRedirect /><CookieNotice /></body>
     </html>
   );
 }
