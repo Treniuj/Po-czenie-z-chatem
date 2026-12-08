@@ -38,7 +38,6 @@ jobs:
       - name: Show resolved framework dependencies
         run: npm ls next postcss react react-dom --depth=2
       - name: Run unit tests (5 passes)
-      - name: Run unit tests (5 passes)
         run: |
           for pass in 1 2 3 4 5; do
             echo "Test pass $pass/5"
