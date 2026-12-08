@@ -36,6 +36,8 @@ jobs:
           console.log('Next advisory detail:', JSON.stringify(audit.vulnerabilities?.next ?? null));
           console.log(`Total advisories: ${audit.metadata?.vulnerabilities?.total ?? 0}`);
           NODE
+      - name: Enforce dependency security audit
+        run: npm audit --audit-level=moderate
       - name: Show resolved framework dependencies
         run: npm ls next postcss react react-dom --depth=2
       - name: Run unit tests (5 passes)
