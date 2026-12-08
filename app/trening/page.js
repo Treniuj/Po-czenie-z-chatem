@@ -7,6 +7,7 @@ import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { WORKOUT_AUTO_PAUSE_MS, shouldAutoPause } from '../../lib/workout-auto-pause.mjs';
 import { buildWorkoutSetMutation } from '../../lib/workout-set-persistence.mjs';
+import { calculateWorkoutDurationSeconds } from '../../lib/workout-duration.mjs';
 
 function getYouTubeEmbedUrl(url) {
   try {
@@ -490,8 +491,12 @@ export default function TreningPage() {
     if (!activeWorkout || busy) return;
     setBusy(true);
     setState(current => ({ ...current, error: '' }));
+    const previousPausedMs = Math.max(0, Number(activeWorkout.session_data?.pausedDurationMs) || 0);
+    const pausedAt = Date.parse(activeWorkout.session_data?.pausedAt || '');
+    const currentPauseMs = Number.isFinite(pausedAt) ? Math.max(0, Date.now() - pausedAt) : 0;
     const sessionData = {
       ...(activeWorkout.session_data || {}),
+      pausedDurationMs: previousPausedMs + currentPauseMs,
       autoPaused: false,
       pausedAt: null,
       hiddenAt: null,
@@ -563,6 +568,7 @@ export default function TreningPage() {
   }
 
   async function changeExercise(rowId, exerciseId) {
+    if (busy) return;
     const replacement = exerciseOptions.find(item => item.id === exerciseId);
     const previousRow = exercises.find(row => row.id === rowId);
     if (!replacement || !previousRow || !activeWorkout) return;
@@ -590,6 +596,7 @@ export default function TreningPage() {
   }
 
   async function saveSet(exercise, setNumber, rawValue) {
+    if (busy) return false;
     const key = exercise.id + ':' + setNumber;
     const previousValue = sets[key] ?? '';
     const mutation = buildWorkoutSetMutation({
@@ -634,6 +641,7 @@ export default function TreningPage() {
   }
 
   async function toggleSkip(id) {
+    if (busy) return;
     const previous = skipped;
     const next = skipped.includes(id) ? skipped.filter((item) => item !== id) : [...skipped, id];
     setSkipped(next);
@@ -652,7 +660,7 @@ export default function TreningPage() {
           throw new Error('Nie udało się zapisać wszystkich serii. Sprawdź połączenie i spróbuj ponownie.');
         }
       }
-      const duration = Math.max(0, Math.floor((Date.now() - new Date(activeWorkout.started_at).getTime()) / 1000));
+      const duration = calculateWorkoutDurationSeconds(activeWorkout.started_at, Date.now(), activeWorkout.session_data || {});
       const { error } = await sb.from('workouts').update({
         status: 'completed',
         completed_at: new Date().toISOString(),
@@ -814,8 +822,8 @@ export default function TreningPage() {
                     <h3>{currentExercise.exercise.name}</h3>
                     <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} {currentExercise.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'} · {currentExercise.sets} serii</p>
                   </div>
-                  <button className="training-skip" onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć' : 'Pomiń ćwiczenie'}</button>
-                  <label className="training-exercise-change"><span className="training-exercise-change-title">Zmień ćwiczenie</span><small>Wybierz inny wariant z tej samej kategorii</small><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                  <button className="training-skip" disabled={busy} onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć' : 'Pomiń ćwiczenie'}</button>
+                  <label className="training-exercise-change"><span className="training-exercise-change-title">Zmień ćwiczenie</span><small>Wybierz inny wariant z tej samej kategorii</small><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
                 </div>
 
                 <div className="training-media">
@@ -832,9 +840,9 @@ export default function TreningPage() {
                     return (
                       <div className="training-set-row" key={key}>
                         <span>Seria {setNumber}</span>
-                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1))}>−</button>
-                        <input aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
-                        <button aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1)}>+</button>
+                        <button disabled={busy} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1))}>−</button>
+                        <input disabled={busy} aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
+                        <button disabled={busy} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1)}>+</button>
                         <span className="training-rep-label">{currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                       </div>
                     );
@@ -843,7 +851,7 @@ export default function TreningPage() {
 
                 <div className="training-rest">
                   <div><strong>Sugerowany odpoczynek: {fmtTime(currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60)}{(currentExercise.rest_max_seconds ?? currentExercise.rest_min_seconds) !== (currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60) ? '–' + fmtTime(currentExercise.rest_max_seconds) : ''}</strong><span>Możesz dostosować czas i uruchomić timer</span></div>
-                  <input aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { setRestSeconds(Math.max(0, Number(e.target.value) || 0)); saveSession({ restSeconds: Math.max(0, Number(e.target.value) || 0) }); }} />
+                  <input disabled={busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { setRestSeconds(Math.max(0, Number(e.target.value) || 0)); saveSession({ restSeconds: Math.max(0, Number(e.target.value) || 0) }); }} />
                   <button className="btn small" onClick={() => { const end=Date.now()+restSeconds*1000; setTimer(restSeconds); setTimerEndsAt(end); setTimerRunning(true); }}>Start przerwy</button>
                 </div>
                 <div className="training-timer">
@@ -903,7 +911,7 @@ export default function TreningPage() {
 
             <div className="training-note">
               <label htmlFor="training-note">Prywatna notatka do treningu</label>
-              <textarea id="training-note" rows="3" value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => saveSession()} placeholder="Jak się dziś czułeś? Co chcesz zapamiętać?" />
+              <textarea id="training-note" disabled={busy} rows="3" value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => saveSession()} placeholder="Jak się dziś czułeś? Co chcesz zapamiętać?" />
             </div>
             <div className="training-footer-actions">
               <button className="btn ghost" onClick={abandonWorkout} disabled={busy}>Zapisz i wyjdź</button>
@@ -918,7 +926,7 @@ export default function TreningPage() {
             <ol className={'training-exercise-list' + (mode === 'circuit' ? ' is-circuit' : '')}>
               {orderedExercises.map((item, index) => (
                 <li key={item.id} className={(skipped.includes(item.id) ? 'is-skipped' : '') + (currentExercise?.id === item.id ? ' is-current' : '')}>
-                  <button onClick={() => { setActiveIndex(index); setRestSeconds(item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60); saveSession({ activeExerciseId: item.id, restSeconds: item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60 }); }}>
+                  <button disabled={busy} onClick={() => { setActiveIndex(index); setRestSeconds(item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60); saveSession({ activeExerciseId: item.id, restSeconds: item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60 }); }}>
                     <span>{index + 1}. {item.exercise.name}</span>
                     <small>{item.sets} serii</small>
                   </button>
