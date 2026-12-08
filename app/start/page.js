@@ -15,7 +15,7 @@ export default function StartTreninguPage() {
   const [pullups, setPullups] = useState('');
   const [pushups, setPushups] = useState('');
   const [pullupVariant, setPullupVariant] = useState(ONBOARDING_PATHS.pullup[5].id);
-  const [pushupVariant, setPushupVariant] = useState(ONBOARDING_PATHS.pushup[3].id);
+  const [pushupVariant, setPushupVariant] = useState(ONBOARDING_PATHS.pushup[4].id);
   const [userId, setUserId] = useState('');
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export default function StartTreninguPage() {
         if (cancelled) return;
         setUserId(user.id);
         setPullupVariant(profile.progression_pullup_id || ONBOARDING_PATHS.pullup[5].id);
-        setPushupVariant(profile.progression_pushup_id || ONBOARDING_PATHS.pushup[3].id);
+        setPushupVariant(profile.progression_pushup_id || ONBOARDING_PATHS.pushup[4].id);
       } catch (e) {
         if (!cancelled) setError(e.message || 'Nie udało się przygotować testu początkowego.');
       } finally {

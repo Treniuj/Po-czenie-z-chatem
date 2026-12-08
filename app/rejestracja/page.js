@@ -10,6 +10,7 @@ export default function Rejestracja() {
   const [nickname, setNickname] = useState('');
   const [password, setPassword] = useState('');
   const [adult, setAdult] = useState(false);
+  const [birthDate, setBirthDate] = useState('');
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -33,7 +34,13 @@ export default function Rejestracja() {
     const nick = nickname.trim();
     if (nick.length < 2 || nick.length > 30) return setError('Pseudonim musi mieć od 2 do 30 znaków.');
     if (password.length < 8) return setError('Hasło musi mieć co najmniej 8 znaków.');
-    if (!adult) return setError('Platforma jest przeznaczona dla osób, które ukończyły 18 lat.');
+    if (!adult) return setError('Potwierdź, że masz ukończone 18 lat.');
+    if (!birthDate) return setError('Podaj datę urodzenia.');
+    const parsedBirthDate = new Date(`${birthDate}T00:00:00.000Z`);
+    if (Number.isNaN(parsedBirthDate.getTime())) return setError('Podaj poprawną datę urodzenia.');
+    const today = new Date();
+    const adultCutoff = new Date(Date.UTC(today.getUTCFullYear() - 18, today.getUTCMonth(), today.getUTCDate()));
+    if (parsedBirthDate > adultCutoff) return setError('Tren!uj jest dostępne wyłącznie dla osób pełnoletnich.');
     if (!terms) return setError('Aby założyć konto, zaakceptuj regulamin i politykę prywatności.');
 
     setBusy(true);
@@ -42,7 +49,7 @@ export default function Rejestracja() {
       password,
       options: {
         emailRedirectTo: window.location.origin + '/logowanie/' + (returnToCheckout ? '?next=checkout' : ''),
-        data: { nickname: nick, adult_confirmed: true },
+        data: { nickname: nick, adult_confirmed: true, birth_date: birthDate },
       },
     });
     setBusy(false);
@@ -50,6 +57,8 @@ export default function Rejestracja() {
     if (err) {
       const m = (err.message || '').toLowerCase();
       if (m.includes('already')) setError('Konto z tym adresem e-mail już istnieje. Spróbuj się zalogować.');
+      else if (m.includes('pełnoletnich')) setError('Tren!uj jest dostępne wyłącznie dla osób pełnoletnich.');
+      else if (m.includes('datę urodzenia')) setError('Podaj poprawną datę urodzenia.');
       else if (m.includes('database')) setError('Nie udało się utworzyć konta. Ten pseudonim może być już zajęty, wybierz inny.');
       else if (m.includes('password')) setError('Hasło jest zbyt słabe. Użyj dłuższego hasła.');
       else setError('Nie udało się założyć konta. Spróbuj ponownie za chwilę.');
@@ -92,6 +101,11 @@ export default function Rejestracja() {
         <div className="field">
           <label htmlFor="password">Hasło (min. 8 znaków)</label>
           <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+        </div>
+        <div className="field">
+          <label htmlFor="birthDate">Data urodzenia</label>
+          <input id="birthDate" type="date" value={birthDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setBirthDate(e.target.value)} autoComplete="bday" required />
+          <small>Data służy wyłącznie do potwierdzenia pełnoletności i nie jest zapisywana w profilu.</small>
         </div>
         <label className="check">
           <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
