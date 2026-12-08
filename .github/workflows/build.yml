@@ -21,6 +21,16 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Inspect dependency security advisories
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node - <<'NODE'
+          const audit = require('/tmp/npm-audit.json');
+          for (const [name, item] of Object.entries(audit.vulnerabilities || {})) {
+            console.log(`${name}: severity=${item.severity}, direct=${item.isDirect}, range=${item.range}, fix=${JSON.stringify(item.fixAvailable)}`);
+          }
+          console.log(`Total advisories: ${audit.metadata?.vulnerabilities?.total ?? 0}`);
+          NODE
       - name: Run unit tests (5 passes)
         run: |
           for pass in 1 2 3 4 5; do
