@@ -863,7 +863,7 @@ export default function TreningPage() {
                 </div>
 
                 <div className="training-navigation">
-                  <button className="btn ghost small" disabled={currentIndex <= 0 && circuitRound <= 1} onClick={() => {
+                  <button className="btn ghost small" disabled={busy || (currentIndex <= 0 && circuitRound <= 1)} onClick={() => {
                     let nextIndex = currentIndex - 1, nextRound = circuitRound;
                     const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex - 1]?.progression_category === 'nogi';
                     if (inLegPair) {
@@ -878,7 +878,7 @@ export default function TreningPage() {
                     if (next) setRestSeconds(rest);
                     saveSession({ activeExerciseId: next?.id, circuitRound: nextRound, restSeconds: rest });
                   }}>Poprzednie</button>
-                  <button className="btn small" disabled={currentIndex >= orderedExercises.length - 1 && (currentExercise?.progression_category !== 'nogi' || (getLegPairStart(orderedExercises, currentIndex) + 2 >= orderedExercises.length && circuitRound >= Math.max(1, Number(currentExercise?.sets) || 1)))} onClick={() => {
+                  <button className="btn small" disabled={busy || (currentIndex >= orderedExercises.length - 1 && (currentExercise?.progression_category !== 'nogi' || (getLegPairStart(orderedExercises, currentIndex) + 2 >= orderedExercises.length && circuitRound >= Math.max(1, Number(currentExercise?.sets) || 1))))} onClick={() => {
                     let nextIndex = currentIndex + 1, nextRound = circuitRound;
                     const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex + 1]?.progression_category === 'nogi';
                     if (inLegPair) {
