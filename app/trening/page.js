@@ -918,7 +918,7 @@ export default function TreningPage() {
           </section>
 
           <aside className="training-card training-sidebar">
-            <details className="training-extra" open><summary>Lista ćwiczeń · {completedExercises}/{orderedExercises.length} ukończonych</summary>
+            <details className="training-extra training-list-details"><summary>Lista ćwiczeń · {completedExercises}/{orderedExercises.length} ukończonych</summary>
             <h3>Ćwiczenia</h3>
             <p className="hint">{mode === 'circuit' ? 'Ćwiczenia są łączone parami: 1+2, 3+4, 5+6 itd. Ostatnie ćwiczenie pozostaje samodzielne, jeśli liczba jest nieparzysta.' : 'Kolejność ćwiczeń jest ustalona w planie. Możesz przejść do ćwiczenia lub je pominąć.'}</p>
             <ol className={'training-exercise-list' + (mode === 'circuit' ? ' is-circuit' : '')}>
