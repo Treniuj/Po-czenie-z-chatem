@@ -5,6 +5,8 @@ import Link from 'next/link';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://treniuj.pl').replace(/\\/$/, '');
+
 export default function ZapomnianeHaslo() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -17,7 +19,7 @@ export default function ZapomnianeHaslo() {
     setError('');
     try {
       const { error: resetError } = await getSupabase().auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/nowe-haslo/?flow=recovery`,
+        redirectTo: `${SITE_URL}/nowe-haslo/?flow=recovery`,
       });
       setBusy(false);
       if (resetError) {
