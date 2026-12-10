@@ -5,7 +5,7 @@ import Link from 'next/link';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://treniuj.pl').replace(/\\/$/, '');
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://treniuj.pl').replace(/\/+$/, '');
 
 export default function ZapomnianeHaslo() {
   const [email, setEmail] = useState('');
