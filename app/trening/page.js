@@ -775,12 +775,12 @@ export default function TreningPage() {
               <div className="training-choice-list">
                 {planWorkouts.map((item) => (
                   <button key={item.id} type="button" className={'training-choice' + (selectedWorkoutId === item.id ? ' selected' : '')} onClick={() => setSelectedWorkoutId(item.id)}>
-                    <span><strong>{item.name}</strong><small>{item.approx_minutes ? 'Około ' + item.approx_minutes + ' min' : 'Czas zależy od tempa'} · kliknij, aby zobaczyć zawartość</small></span>
+                    <span><strong>{item.name}</strong></span>
                     <span className="training-radio">{selectedWorkoutId === item.id ? '✓' : ''}</span>
                   </button>
                 ))}
               </div>
-              {selectedWorkoutId && <div className="training-preview"><div className="training-preview-heading"><div><h3>{planWorkouts.find(x=>x.id===selectedWorkoutId)?.name}</h3></div><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span></div>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong><small>{row.sets} serie · {row.exercise?.reps_min ?? 10}–{row.exercise?.reps_max ?? 10} {row.exercise?.target_unit === 'seconds' ? 'sek.' : 'powt.'} · odpoczynek {fmtTime(row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60)}{(row.rest_max_seconds ?? row.rest_min_seconds) !== (row.rest_min_seconds ?? row.exercise?.rest_seconds ?? 60) ? '–' + fmtTime(row.rest_max_seconds) : ''}</small></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</div>}
+              {selectedWorkoutId && <div className="training-preview"><div className="training-preview-heading"><div><h3>{planWorkouts.find(x=>x.id===selectedWorkoutId)?.name}</h3></div><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span></div>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</div>}
               <div className="training-mode-picker" role="group" aria-label="Wybierz tryb treningu">
                 <button type="button" className={'training-mode-option' + (mode === 'standard' ? ' is-selected' : '')} aria-pressed={mode === 'standard'} onClick={() => setMode('standard')}>
                   <span className="training-mode-icon" aria-hidden="true"><span /></span>
