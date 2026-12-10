@@ -21,10 +21,25 @@ export default function HomeSessionNav() {
 
       if (!alive) return;
 
-      // If access status cannot be verified, keep the purchase option visible.
+      // If access status cannot be verified, keep the landing page and purchase option available.
       const hasAccess = !adminError && !accessError && (
         Boolean(adminRow) || hasActiveAccess(accessRows || [])
       );
+
+      if (hasAccess) {
+        const currentUrl = new URL(window.location.href);
+        const isRecoveryFlow = currentUrl.pathname.startsWith('/nowe-haslo') ||
+          currentUrl.searchParams.has('code') ||
+          currentUrl.searchParams.get('flow') === 'recovery' ||
+          currentUrl.searchParams.get('type') === 'recovery' ||
+          new URLSearchParams(currentUrl.hash.replace(/^#/, '')).get('type') === 'recovery';
+
+        // Returning customers, beta testers and admins should land directly in the app.
+        if (currentUrl.pathname === '/' && !isRecoveryFlow) {
+          window.location.replace('/panel/');
+          return;
+        }
+      }
 
       const nav = document.querySelector('header nav');
       if (nav) {
