@@ -746,9 +746,9 @@ export default function TreningPage() {
           <h2>Wybierz plan treningowy</h2>
           {availablePlans.length > 1 && <div className="training-mode training-plan-length"><label htmlFor="plan-choice">Długość planu</label><select id="plan-choice" value={state.planId || ''} disabled={busy} onChange={(e) => changePlan(e.target.value)}>{availablePlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select></div>}
           {availablePlans.length === 0 && <p className="hint">Nie ma obecnie opublikowanego planu.</p>}
-          <div className="training-mode training-level-settings">
-            <div className="training-level-intro"><strong>Poziom ćwiczeń</strong>
-            <p className="hint">Wybierz aktualny najtrudniejszy wariant, który potrafisz wykonać. Plan dobierze łatwiejsze wersje tam, gdzie przewiduje to trening.</p></div>
+          <details className="training-level-settings">
+            <summary><span className="training-level-summary"><strong>Poziom ćwiczeń</strong><small>Ustaw swoje warianty dla podciągania, pompek, nóg i brzucha</small></span></summary>
+            <div className="training-level-intro"><p className="hint">Wybierz aktualny najtrudniejszy wariant, który potrafisz wykonać. Plan dobierze łatwiejsze wersje tam, gdzie przewiduje to trening.</p></div>
             <div className="training-level-grid">
             {[
               ['podciaganie','Podciąganie','progression_pullup_id'],
@@ -767,7 +767,7 @@ export default function TreningPage() {
               </select>
             </label>)}
             </div>
-          </div>
+          </details>
           
           <h2>Od czego zaczynamy?</h2>
           {planWorkouts.length ? (
