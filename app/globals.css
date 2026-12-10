@@ -1884,3 +1884,6 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
     min-width: 0;
   }
 }
+
+.auth-resend-link{display:block;width:100%;padding:4px 0;border:0;background:transparent;color:var(--pink-dark);font:600 14px/1.45 inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.auth-resend-link:disabled{opacity:.6;cursor:wait}
