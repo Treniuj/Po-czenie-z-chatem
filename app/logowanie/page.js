@@ -13,7 +13,10 @@ export default function Logowanie() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [resendMessage, setResendMessage] = useState('');
+  const [resendBusy, setResendBusy] = useState(false);
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
+  const confirmationRedirectUrl = 'https://treniuj.pl/logowanie/';
   const [returnToCheckout, setReturnToCheckout] = useState(false);
 
   useEffect(() => {
@@ -25,6 +28,30 @@ export default function Logowanie() {
       });
     }
   }, [checkoutUrl]);
+
+  async function resendConfirmation() {
+    setError('');
+    setResendMessage('');
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail) {
+      setError('Najpierw wpisz adres e-mail, na który było zakładane konto.');
+      return;
+    }
+    setResendBusy(true);
+    const { error: resendError } = await getSupabase().auth.resend({
+      type: 'signup',
+      email: normalizedEmail,
+      options: { emailRedirectTo: confirmationRedirectUrl },
+    });
+    setResendBusy(false);
+    if (resendError) {
+      const message = (resendError.message || '').toLowerCase();
+      if (message.includes('rate') || message.includes('too many')) setError('Odczekaj chwilę przed ponowną próbą wysłania linku.');
+      else setError('Nie udało się wysłać linku. Sprawdź adres e-mail i spróbuj ponownie za chwilę.');
+      return;
+    }
+    setResendMessage('Jeśli konto wymaga potwierdzenia, wysłałem nowy link na podany adres. Sprawdź też folder Spam.');
+  }
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -69,6 +96,8 @@ export default function Logowanie() {
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Loguję…' : 'Zaloguj się'}</button>
       </form>
       <div className="auth-links">
+        <button type="button" className="auth-resend-link" onClick={resendConfirmation} disabled={resendBusy}>{resendBusy ? 'Wysyłam link…' : 'Nie dostałeś linku potwierdzającego? Wyślij ponownie'}</button>
+        {resendMessage && <div className="msg ok" role="status">{resendMessage}</div>}
         <Link href={returnToCheckout ? '/rejestracja/?next=checkout' : '/rejestracja/'}>Nie masz konta? Załóż je</Link>
       </div>
     </AuthShell>
