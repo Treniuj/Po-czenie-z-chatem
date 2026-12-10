@@ -1956,3 +1956,41 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
 @media(max-width:380px){
  .training-navigation,.training-footer-actions{grid-template-columns:1fr}
 }
+
+
+/* Wybór planu — uproszczony ekran przed rozpoczęciem treningu */
+.training-card:not(.training-main){padding:clamp(20px,3vw,34px);border-radius:24px}
+.training-card:not(.training-main)>h2{font-size:clamp(27px,4.5vw,36px);line-height:1.12;letter-spacing:-1.1px;margin:0 0 24px}
+.training-plan-length{display:grid;gap:10px;align-items:stretch;margin:0 0 18px;padding:18px;border:1px solid #ececf1;border-radius:18px;background:#fff}
+.training-plan-length label{font-size:14px;font-weight:700}
+.training-plan-length select,.training-level-field select{width:100%;min-width:0;min-height:54px;padding:12px 42px 12px 14px;border:1px solid #dedee6;border-radius:14px;background-color:#fff;color:#292830;font:600 15px/1.35 Montserrat,system-ui,sans-serif;box-shadow:0 3px 12px rgba(20,18,28,.035)}
+.training-level-settings{display:block;margin:0 0 28px;padding:0 17px;border:1px solid #e8e7ee;border-radius:18px;background:#fafafd}
+.training-level-settings[open]{border-color:#f2c4d8;background:#fff}
+.training-level-settings>summary{padding:16px 0}
+.training-level-summary{display:grid;gap:4px}
+.training-level-summary strong{font-size:16px}
+.training-level-summary small{color:#85838d;font-size:12px;font-weight:500;line-height:1.4}
+.training-level-intro{margin:0 0 14px}
+.training-level-intro .hint{font-size:13px;line-height:1.55;margin:0}
+.training-level-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:0 0 18px}
+.training-level-field{display:grid;gap:7px;min-width:0}
+.training-level-field>span{font-size:13px;font-weight:700;color:#5e5c66}
+.training-level-field select{font-size:13px;min-height:50px}
+.training-card:not(.training-main)>h2:nth-of-type(2){font-size:21px;letter-spacing:-.4px;margin:28px 0 12px}
+.training-choice-list{gap:8px;margin:12px 0}
+.training-choice{padding:13px 14px;border-width:1px;border-radius:14px}
+.training-choice strong{font-size:14px}
+.training-choice small{font-size:11px;line-height:1.4}
+.training-preview{margin:14px 0;padding:16px;border:1px solid #ececf1;border-radius:16px;background:#fafafd}
+.training-mode-picker{margin:18px 0}
+.training-card:not(.training-main)>button.btn{width:100%;min-height:54px;margin-top:8px}
+@media(max-width:600px){
+ .training-card:not(.training-main){padding:21px 17px;border-radius:21px}
+ .training-card:not(.training-main)>h2{font-size:29px;margin-bottom:20px}
+ .training-plan-length{padding:15px;margin-bottom:13px}
+ .training-plan-length select{min-height:54px;font-size:14px}
+ .training-level-settings{padding:0 14px;margin-bottom:23px}
+ .training-level-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .training-level-field select{min-height:52px;font-size:14px}
+ .training-card:not(.training-main)>h2:nth-of-type(2){font-size:20px;margin-top:24px}
+}
