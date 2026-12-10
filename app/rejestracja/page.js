@@ -48,7 +48,7 @@ export default function Rejestracja() {
       email: email.trim(),
       password,
       options: {
-        emailRedirectTo: window.location.origin + '/logowanie/' + (returnToCheckout ? '?next=checkout' : ''),
+        emailRedirectTo: 'https://treniuj.pl/logowanie/' + (returnToCheckout ? '?next=checkout' : ''),
         data: { nickname: nick, adult_confirmed: true, birth_date: birthDate },
       },
     });
