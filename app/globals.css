@@ -1994,3 +1994,34 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
  .training-level-field select{min-height:52px;font-size:14px}
  .training-card:not(.training-main)>h2:nth-of-type(2){font-size:20px;margin-top:24px}
 }
+
+
+/* Aktywny trening — kompaktowe sterowanie przerwą i notatką */
+.training-rest{display:grid;grid-template-columns:minmax(0,1fr) 82px;gap:8px 14px;align-items:center;padding:12px 0 14px}
+.training-rest>div{display:grid;gap:4px;min-width:0}
+.training-rest>div strong{font-size:14px;line-height:1.35}
+.training-rest>div span{font-size:12px;line-height:1.4;color:#85838d}
+.training-rest>input{width:100%;min-width:0;height:48px;padding:8px;border:1px solid #dedee6;border-radius:12px;font-size:16px;text-align:center}
+.training-rest>.btn{grid-column:1/-1;width:100%;min-height:44px;padding:10px 14px;font-size:14px}
+.training-extra .training-timer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 12px;margin:0 0 14px;padding:14px 16px;border:1px solid #e8e7ee;border-radius:16px;background:#f7f7fa;color:#242329;box-shadow:none}
+.training-timer>strong{font-size:clamp(28px,6vw,36px);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.training-timer>small{grid-column:1/-1;color:#777681;font-size:11px;line-height:1.45}
+.training-timer>div{display:flex;gap:7px;justify-content:flex-end}
+.training-timer>div button{min-height:36px;padding:7px 12px;border:1px solid #dedee6;border-radius:10px;background:#fff;color:#292830;font-size:12px}
+.training-timer>.btn{grid-column:1/-1;width:100%;min-height:40px;padding:9px 12px;border:1px solid #dedee6;border-radius:11px;background:#fff;color:#292830;font-size:12px}
+.training-extra .training-note{margin-top:10px;margin-bottom:12px}
+.training-note label{display:block;margin:0 0 8px;font-size:13px;font-weight:700}
+.training-note textarea{width:100%;min-height:92px;height:92px;resize:vertical;padding:12px 13px;border:1px solid #dedee6;border-radius:13px;font-size:14px;line-height:1.5}
+.training-extra>summary{min-height:48px}
+@media(max-width:600px){
+ .training-rest{grid-template-columns:minmax(0,1fr) 74px;gap:8px 10px;padding:10px 0 12px}
+ .training-rest>div strong{font-size:13px}
+ .training-rest>input{height:44px;font-size:15px}
+ .training-rest>.btn{min-height:42px}
+ .training-extra .training-timer{grid-template-columns:1fr auto;gap:7px 9px;margin-bottom:12px;padding:12px;border-radius:14px}
+ .training-timer>strong{font-size:31px}
+ .training-timer>div button{min-height:34px;padding:6px 10px;font-size:12px}
+ .training-timer>.btn{min-height:38px;font-size:11px}
+ .training-timer>small{font-size:10px}
+ .training-note textarea{min-height:82px;height:82px;font-size:14px}
+}
