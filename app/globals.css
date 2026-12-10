@@ -105,7 +105,9 @@ footer a{margin-right:16px}
   .benefits,.get{grid-template-columns:1fr}
   .shots{grid-template-columns:1fr 1fr 1fr;gap:8px}
   section{padding:48px 0}
-  header nav a.link{display:none}
+  header nav{gap:10px}
+  header nav a.link{display:inline-flex;align-items:center;white-space:nowrap;font-size:13px}
+  header nav .btn.small{padding:10px 13px;font-size:13px;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
