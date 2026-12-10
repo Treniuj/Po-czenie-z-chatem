@@ -823,15 +823,13 @@ export default function TreningPage() {
                     <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} {currentExercise.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'} · {currentExercise.sets} serii</p>
                   </div>
                   <button className="training-skip" disabled={busy} onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć' : 'Pomiń ćwiczenie'}</button>
-                  <label className="training-exercise-change"><span className="training-exercise-change-title">Zmień ćwiczenie</span><small>Wybierz inny wariant z tej samej kategorii</small><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-                </div>
-
+                  <details className="training-extra"><summary>Opcje ćwiczenia i zamiana wariantu</summary><label className="training-exercise-change"><span className="training-exercise-change-title">Zmień ćwiczenie</span><small>Wybierz inny wariant z tej samej kategorii</small><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
                 <div className="training-media">
                   {currentExercise.exercise.photo1_url && <img src={currentExercise.exercise.photo1_url} alt={'Instrukcja: ' + currentExercise.exercise.name} />}
                   {currentExercise.exercise.photo2_url && <img src={currentExercise.exercise.photo2_url} alt={'Drugi etap: ' + currentExercise.exercise.name} />}
                   {currentExercise.exercise.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(currentExercise.exercise.video_url); if (src) setActiveVideo({ title: currentExercise.exercise.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
                 </div>
-                {currentExercise.exercise.technique && <div className="training-technique"><strong>Technika</strong><p>{currentExercise.exercise.technique}</p></div>}
+                {currentExercise.exercise.technique && <div className="training-technique"><strong>Technika</strong><p>{currentExercise.exercise.technique}</p></div>}</details>
 
                 <div className="training-sets">
                   {Array.from({ length: mode === 'circuit' || currentExercise.progression_category === 'nogi' ? 1 : currentExercise.sets }, (_, index) => {
@@ -849,7 +847,7 @@ export default function TreningPage() {
                   })}
                 </div>
 
-                <div className="training-rest">
+                <details className="training-extra training-rest-details"><summary>Przerwa i timer {timerRunning ? '· ' + fmtTime(timer) : ''}</summary><div className="training-rest">
                   <div><strong>Sugerowany odpoczynek: {fmtTime(currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60)}{(currentExercise.rest_max_seconds ?? currentExercise.rest_min_seconds) !== (currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60) ? '–' + fmtTime(currentExercise.rest_max_seconds) : ''}</strong><span>Możesz dostosować czas i uruchomić timer</span></div>
                   <input disabled={busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { setRestSeconds(Math.max(0, Number(e.target.value) || 0)); saveSession({ restSeconds: Math.max(0, Number(e.target.value) || 0) }); }} />
                   <button className="btn small" onClick={() => { const end=Date.now()+restSeconds*1000; setTimer(restSeconds); setTimerEndsAt(end); setTimerRunning(true); }}>Start przerwy</button>
@@ -860,7 +858,7 @@ export default function TreningPage() {
                   <div><button onClick={() => { if(timerRunning){setTimerRunning(false);setTimerEndsAt(null);} else if(timer>0){setTimerEndsAt(Date.now()+timer*1000);setTimerRunning(true);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button><button onClick={() => { setTimer(0); setTimerRunning(false); setTimerEndsAt(null); try{localStorage.removeItem('treniuj_rest_timer')}catch{} }}>Reset</button></div>
                   <button className="btn ghost small" type="button" onClick={requestTrainingNotifications}>{notificationPermission === 'granted' && soundEnabled ? 'Dźwięk i powiadomienia włączone ✓' : 'Włącz dźwięk i powiadomienia'}</button>
                   <small>{soundEnabled ? 'Dźwięk końca przerwy jest włączony.' : 'Włącz zgodę i dźwięk. Przeglądarka może też wymagać zezwolenia w ustawieniach systemu.'} Powiadomienia poza stroną zależą od przeglądarki i ustawień urządzenia.</small>
-                </div>
+                </div></details>
 
                 <div className="training-navigation">
                   <button className="btn ghost small" disabled={busy || (currentIndex <= 0 && circuitRound <= 1)} onClick={() => {
@@ -909,10 +907,10 @@ export default function TreningPage() {
               </div>
             ) : <p className="hint">Nie ma już ćwiczeń do wykonania. Możesz zakończyć trening.</p>}
 
-            <div className="training-note">
+            <details className="training-extra"><summary>Notatka do treningu</summary><div className="training-note">
               <label htmlFor="training-note">Prywatna notatka do treningu</label>
               <textarea id="training-note" disabled={busy} rows="3" value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => saveSession()} placeholder="Jak się dziś czułeś? Co chcesz zapamiętać?" />
-            </div>
+            </div></details>
             <div className="training-footer-actions">
               <button className="btn ghost" onClick={abandonWorkout} disabled={busy}>Zapisz i wyjdź</button>
               <button className="btn" onClick={finishWorkout} disabled={busy}>{busy ? 'Zapisuję…' : 'Zakończ trening'}</button>
@@ -920,7 +918,7 @@ export default function TreningPage() {
           </section>
 
           <aside className="training-card training-sidebar">
-            
+            <details className="training-extra" open><summary>Lista ćwiczeń · {completedExercises}/{orderedExercises.length} ukończonych</summary>
             <h3>Ćwiczenia</h3>
             <p className="hint">{mode === 'circuit' ? 'Ćwiczenia są łączone parami: 1+2, 3+4, 5+6 itd. Ostatnie ćwiczenie pozostaje samodzielne, jeśli liczba jest nieparzysta.' : 'Kolejność ćwiczeń jest ustalona w planie. Możesz przejść do ćwiczenia lub je pominąć.'}</p>
             <ol className={'training-exercise-list' + (mode === 'circuit' ? ' is-circuit' : '')}>
@@ -932,7 +930,7 @@ export default function TreningPage() {
                   </button>
                 </li>
               ))}
-            </ol>
+            </ol></details>
           </aside>
         </div>
       )}
