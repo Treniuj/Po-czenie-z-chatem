@@ -33,7 +33,7 @@ test('hasNextPage only offers another page when the current page is full', () =>
 test('calendar page scopes workout fetches to the selected month and loads details on demand', async () => {
   const source = await readFile(new URL('../app/kalendarz/page.js', import.meta.url), 'utf8');
   assert.ok(source.includes('getCalendarMonthRange(month.getFullYear(),month.getMonth())'));
-  assert.ok(source.includes(".eq('user_id',userId)"));
+  assert.ok(source.includes("sb.from('workouts').select(selectFields).eq('user_id',userId)"));
   assert.ok(source.includes('planned_for.gte.${start}'));
   assert.ok(source.includes('async function openWorkoutDetails(workout)'));
   assert.ok(source.includes("sb.from('workout_sets')"));
@@ -93,11 +93,12 @@ test('week view always returns all seven days across month boundaries', () => {
   ]);
 });
 
-test('calendar preserves skipped workouts and loads the next planned session beyond the month', async () => {
+test('calendar preserves skipped workouts and merges the next planned session outside the visible month', async () => {
   const source = await readFile(new URL('../app/kalendarz/page.js', import.meta.url), 'utf8');
   assert.ok(source.includes("update({status:'skipped'})"));
   assert.ok(source.includes('upcomingResult'));
-  assert.ok(source.includes('openWorkoutDetails(nextWorkout)'));
+  assert.ok(source.includes('(upcomingResult.data||[]).forEach(row=>byId.set(row.id,row))'));
+  assert.ok(source.includes('setRows([...byId.values()])'));
   assert.ok(source.includes("r.status==='skipped'?'Pominięty'"));
   assert.ok(source.includes('getCalendarSummary(monthRows,iso(new Date()))'));
 });
