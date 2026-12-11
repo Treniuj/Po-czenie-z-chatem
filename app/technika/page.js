@@ -6,6 +6,20 @@ import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 
+function getYouTubeThumbnailUrl(url) {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\\./, '').toLowerCase();
+    let id = null;
+    if (host === 'youtu.be') id = parsed.pathname.split('/').filter(Boolean)[0] || null;
+    else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      const parts = parsed.pathname.split('/').filter(Boolean);
+      id = parsed.searchParams.get('v') || (['shorts', 'embed', 'live'].includes(parts[0]) ? parts[1] : null);
+    }
+    return id && /^[a-zA-Z0-9_-]{11}$/.test(id) ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : null;
+  } catch { return null; }
+}
+
 function getYouTubeEmbedUrl(url) {
   try {
     const parsed = new URL(url);
@@ -113,11 +127,11 @@ export default function TechnikaPage() {
         {loading ? <p className="hint">Ładuję ćwiczenia…</p> : filtered.length ? <div className="exercise-grid">
           {filtered.map(x => <article className="exercise-card" key={x.id}>
             <div className="exercise-card-top"><span>{selectedGroup.label}</span></div>
-            <h3>{x.name}</h3><p className="exercise-reps">{x.reps_min}–{x.reps_max} {x.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'}</p>
+            <div className="exercise-title-row">{getYouTubeThumbnailUrl(x.video_url) && <img className="exercise-video-thumb" src={getYouTubeThumbnailUrl(x.video_url)} alt="" loading="lazy" />}<div><h3>{x.name}</h3><p className="exercise-reps">{x.reps_min}–{x.reps_max} {x.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'}</p>
             {x.photo1_url || x.photo2_url ? <div className="training-media">{x.photo1_url && <img src={x.photo1_url} alt={x.name} />}{x.photo2_url && <img src={x.photo2_url} alt={x.name + ' — drugi etap'} />}</div> : null}
             {x.technique ? <p className="exercise-technique">{x.technique}</p> : <p className="exercise-missing">Opis techniki i materiały do tego ćwiczenia są w przygotowaniu.</p>}
             {x.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(x.video_url); if (src) setActiveVideo({ title: x.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
-          </article>)}
+          </div></div></article>)}
         </div> : <div className="exercise-empty"><strong>Brak ćwiczeń w tej kategorii</strong><p>Ta część biblioteki będzie uzupełniana.</p></div>}
         </>}
         {view === 'progressions' && <section className="pull-progression">
