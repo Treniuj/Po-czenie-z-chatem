@@ -2373,3 +2373,26 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
   .dashboard-detail-card{padding:12px}
   .dashboard-account{gap:10px;padding:13px}
 }
+
+/* Dashboard mobile: prevent grid rows from stretching and creating large blank gaps */
+.dashboard-home{
+  align-content:start;
+  align-items:start;
+  grid-auto-rows:max-content;
+  row-gap:14px;
+}
+.dashboard-home>*{align-self:start;min-height:0}
+@media(max-width:620px){
+  .dashboard-home{
+    align-content:start;
+    grid-auto-rows:max-content;
+    row-gap:12px;
+  }
+  .dashboard-home>.dashboard-workout-card,
+  .dashboard-home>.dashboard-stat-grid,
+  .dashboard-home>.dashboard-activity-card,
+  .dashboard-home>.dashboard-detail-grid,
+  .dashboard-home>.dashboard-quick-section{
+    margin:0;
+  }
+}
