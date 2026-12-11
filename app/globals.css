@@ -2344,91 +2344,58 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
  .dashboard-quick-link:last-child{border-bottom:0}
 }
 
-/* Panel: ciaśniejszy układ i status obok powitania na telefonie */
-.dashboard-home{gap:14px}
-.dashboard-home>.dashboard-workout-card,
-.dashboard-home>.dashboard-stat-grid,
-.dashboard-home>.dashboard-activity-card,
-.dashboard-home>.dashboard-detail-grid,
-.dashboard-home>.dashboard-quick-section,
-.dashboard-home>.dashboard-account,
-.dashboard-home>.dashboard-access-detail{margin-block:0}
-.dashboard-workout-card{gap:16px}
-.dashboard-card-heading{margin-bottom:12px}
-.dashboard-activity-card,.dashboard-quick-section{padding-block:17px}
-.dashboard-detail-card{padding:16px}
-.dashboard-quick-link{padding-block:10px}
-.dashboard-account{margin-top:2px}
-@media(max-width:620px){
-  .dashboard-home{gap:12px}
-  .dashboard-home .dashboard-welcome{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:10px}
-  .dashboard-home .dashboard-welcome>div:first-child{min-width:0;flex:1}
-  .dashboard-home .dashboard-welcome h1{font-size:clamp(25px,7vw,34px);letter-spacing:-1.2px}
-  .dashboard-home .dashboard-access{flex:0 0 auto;min-width:0;padding:9px 10px;gap:7px;border-radius:14px}
-  .dashboard-home .dashboard-access small{font-size:7px;letter-spacing:.8px;white-space:nowrap}
-  .dashboard-home .dashboard-access strong{font-size:12px}
-  .dashboard-home .dashboard-access-dot{width:8px;height:8px;flex:0 0 8px}
-  .dashboard-workout-card{gap:14px}
-  .dashboard-activity-card,.dashboard-quick-section{padding:15px}
-  .dashboard-detail-card{padding:12px}
-  .dashboard-account{gap:10px;padding:13px}
-}
 
-/* Dashboard mobile: prevent grid rows from stretching and creating large blank gaps */
-.dashboard-home{
-  align-content:start;
-  align-items:start;
-  grid-auto-rows:max-content;
-  row-gap:14px;
-}
-.dashboard-home>*{align-self:start;min-height:0}
-@media(max-width:620px){
-  .dashboard-home{
-    align-content:start;
-    grid-auto-rows:max-content;
-    row-gap:12px;
-  }
-  .dashboard-home>.dashboard-workout-card,
-  .dashboard-home>.dashboard-stat-grid,
-  .dashboard-home>.dashboard-activity-card,
-  .dashboard-home>.dashboard-detail-grid,
-  .dashboard-home>.dashboard-quick-section{
-    margin:0;
-  }
-}
-
-/* Dashboard: consistent compact vertical rhythm across every section */
+/* Panel Tren!uj — wyłącznie rytm odstępów i układ na telefonie.
+   Zachowujemy istniejące karty, kolory, obramowania, cienie i typografię. */
 .dashboard.dashboard-home{
   display:flex !important;
   flex-direction:column !important;
-  align-items:stretch !important;
   justify-content:flex-start !important;
-  gap:14px !important;
+  align-content:flex-start !important;
+  align-items:stretch !important;
+  gap:10px !important;
   height:auto !important;
   min-height:0 !important;
-  align-content:initial !important;
 }
 .dashboard.dashboard-home>*{
   flex:0 0 auto !important;
   width:100%;
-  margin-block:0 !important;
+  height:auto !important;
+  min-height:0 !important;
+  margin:0 !important;
   align-self:stretch !important;
 }
-.dashboard.dashboard-home .dashboard-welcome{padding-block:0 2px}
-.dashboard.dashboard-home .dashboard-workout-card{gap:14px}
-.dashboard.dashboard-home .dashboard-stat-grid,
-.dashboard.dashboard-home .dashboard-detail-grid{margin:0 !important}
-.dashboard.dashboard-home .dashboard-activity-card,
-.dashboard.dashboard-home .dashboard-quick-section{margin:0 !important}
-.dashboard.dashboard-home .dashboard-access-detail{margin:0 !important}
-.dashboard.dashboard-home .dashboard-period-note{margin:0 2px !important}
-.dashboard.dashboard-home .dashboard-account{margin:0 !important}
-.dashboard.dashboard-home .dashboard-footer{margin:0 !important}
 @media(max-width:620px){
-  .dashboard.dashboard-home{gap:12px !important}
-  .dashboard.dashboard-home .dashboard-welcome{padding:0 2px 2px}
+  .dashboard.dashboard-home{gap:10px !important}
+  .dashboard.dashboard-home .dashboard-welcome{
+    flex-direction:row;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+    padding:0 2px 2px;
+  }
+  .dashboard.dashboard-home .dashboard-welcome>div:first-child{min-width:0;flex:1}
+  .dashboard.dashboard-home .dashboard-welcome h1{
+    font-size:clamp(25px,7vw,34px);
+    letter-spacing:-1.2px;
+  }
+  .dashboard.dashboard-home .dashboard-access{
+    flex:0 0 auto;
+    min-width:0;
+    padding:9px 10px;
+    gap:7px;
+    border-radius:14px;
+  }
+  .dashboard.dashboard-home .dashboard-access small{
+    font-size:7px;
+    letter-spacing:.8px;
+    white-space:nowrap;
+  }
+  .dashboard.dashboard-home .dashboard-access strong{font-size:12px}
+  .dashboard.dashboard-home .dashboard-access-dot{width:8px;height:8px;flex:0 0 8px}
   .dashboard.dashboard-home .dashboard-workout-card{gap:13px}
   .dashboard.dashboard-home .dashboard-activity-card,
   .dashboard.dashboard-home .dashboard-quick-section{padding-block:15px}
+  .dashboard.dashboard-home .dashboard-detail-card{padding:12px}
   .dashboard.dashboard-home .dashboard-access-detail{padding:16px}
 }
