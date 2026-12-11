@@ -881,7 +881,7 @@ export default function TreningPage() {
                     setRestSeconds(rest);
                     saveSession({ activeExerciseId: next.id, circuitRound: nextRound, restSeconds: rest });
                   }}>Poprzednie</button>
-                  <button className="btn small" disabled={busy || (mode === 'circuit' ? currentIndex >= orderedExercises.length - 1 && circuitRound >= circuitRounds : currentIndex >= orderedExercises.length - 1 && currentExercise?.progression_category !== 'nogi' && currentIndex >= orderedExercises.length - 1)} onClick={() => {
+                  <button className="btn small" disabled={busy || (mode === 'circuit' ? currentIndex >= orderedExercises.length - 1 && circuitRound >= circuitRounds : (currentIndex >= orderedExercises.length - 1 && (currentExercise?.progression_category !== 'nogi' || (getLegPairStart(orderedExercises, currentIndex) + 2 >= orderedExercises.length && circuitRound >= Math.max(1, Number(currentExercise?.sets) || 1)))))} onClick={() => {
                     let nextIndex = currentIndex + 1, nextRound = circuitRound;
                     if (mode === 'circuit') {
                       if (currentIndex >= orderedExercises.length - 1) { nextIndex = 0; nextRound = circuitRound + 1; }
