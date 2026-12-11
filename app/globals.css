@@ -2411,3 +2411,50 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
 .calendar-duplicate-actions .btn{min-height:43px;padding:10px 15px;font-size:12px}
 @media(max-width:520px){.calendar-duplicate-backdrop{align-items:flex-end;padding:0}.calendar-duplicate-modal{width:100%;padding:24px 18px calc(20px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;border-bottom:0}.calendar-duplicate-actions{display:grid;grid-template-columns:1fr 1.4fr}.calendar-duplicate-actions .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){.calendar-duplicate-backdrop,.calendar-duplicate-modal{animation:none}}
+
+
+/* Drobne porządki w widokach szczegółowych Tren!uj */
+.progress-collapsible,.settings-collapsible{
+  margin:12px 0;
+  border:1px solid #e8e8ed;
+  border-radius:16px;
+  background:#fff;
+  box-shadow:0 5px 18px rgba(20,20,30,.025);
+}
+.progress-collapsible>summary,.settings-collapsible>summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:52px;
+  padding:14px 17px;
+  color:var(--ink);
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  list-style:none;
+}
+.progress-collapsible>summary::-webkit-details-marker,.settings-collapsible>summary::-webkit-details-marker{display:none}
+.progress-collapsible>summary:after,.settings-collapsible>summary:after{
+  content:"+";
+  color:var(--pink-dark);
+  font-size:21px;
+  font-weight:500;
+  line-height:1;
+}
+.progress-collapsible[open]>summary:after,.settings-collapsible[open]>summary:after{content:"−"}
+.progress-collapsible[open],.settings-collapsible[open]{border-color:#f0c4d7}
+.progress-collapsible-content{display:grid;gap:12px;padding:0 13px 13px}
+.progress-collapsible-content>.training-card{margin:0}
+.settings-collapsible-content{padding:0 17px 8px}
+.settings-collapsible-content .settings-section{margin:0;border:0;box-shadow:none;padding:8px 0 14px}
+.exercise-title-row{display:flex;align-items:center;gap:12px;min-width:0;margin:0 0 12px}
+.exercise-title-row>div{min-width:0}
+.exercise-title-row h3{margin:0 0 5px}
+.exercise-title-row .exercise-reps{margin:0}
+.exercise-video-thumb{width:76px;height:76px;flex:0 0 76px;object-fit:cover;border:1px solid #eee;border-radius:13px;background:#f5f5f7}
+@media(max-width:600px){
+  .progress-collapsible>summary,.settings-collapsible>summary{min-height:48px;padding:12px 14px;font-size:13px}
+  .progress-collapsible-content{padding:0 9px 9px;gap:9px}
+  .exercise-video-thumb{width:64px;height:64px;flex-basis:64px;border-radius:11px}
+}
