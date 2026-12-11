@@ -696,6 +696,7 @@ export default function TreningPage() {
   const completedSets = Object.values(sets).filter((value) => Number(value) > 0).length;
   const completedExercises = exercises.filter(item => Array.from({length:item.sets},(_,i)=>Number(sets[item.id+':'+(i+1)]||0)>0).every(Boolean) && item.sets>0).length;
   const totalSets = exercises.reduce((sum, item) => sum + item.sets, 0);
+  const circuitRounds = Math.max(1, ...orderedExercises.map(item => Number(item.sets) || 1));
   const activeCandidate = orderedExercises[activeIndex];
   const currentExercise = activeCandidate && !skipped.includes(activeCandidate.id) ? activeCandidate : orderedExercises.find((item) => !skipped.includes(item.id));
   const currentIndex = currentExercise ? orderedExercises.findIndex((item) => item.id === currentExercise.id) : -1;
@@ -812,7 +813,7 @@ export default function TreningPage() {
               <span className="training-progress">{completedExercises}/{orderedExercises.length} ćwiczeń</span>
             </div>
 
-            <div className="training-progress-track"><span style={{ width: (orderedExercises.length ? Math.min(100, completedExercises / orderedExercises.length * 100) : 0) + '%' }} /></div><p className="training-progress-caption">Tren!uj · {completedExercises}/{orderedExercises.length} ćwiczeń ukończonych · {completedSets}/{totalSets} serii</p>
+            <div className="training-progress-track"><span style={{ width: (orderedExercises.length ? Math.min(100, completedExercises / orderedExercises.length * 100) : 0) + '%' }} /></div><p className="training-progress-caption">Tren!uj · {completedExercises}/{orderedExercises.length} ćwiczeń ukończonych · {completedSets}/{totalSets} serii{mode === 'circuit' ? ` · Runda ${circuitRound}/${circuitRounds}` : ''}</p>
 
             {currentExercise ? (
               <div className="training-exercise">
@@ -862,47 +863,45 @@ export default function TreningPage() {
                 </div></details>
 
                 <div className="training-navigation">
-                  <button className="btn ghost small" disabled={busy || (currentIndex <= 0 && circuitRound <= 1)} onClick={() => {
+                  <button className="btn ghost small" disabled={busy || (mode === 'circuit' ? currentIndex === 0 && circuitRound <= 1 : currentIndex <= 0)} onClick={() => {
                     let nextIndex = currentIndex - 1, nextRound = circuitRound;
-                    const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex - 1]?.progression_category === 'nogi';
-                    if (inLegPair) {
-                      const pairStart = getLegPairStart(orderedExercises, currentIndex);
-                      if (currentIndex === pairStart + 1) nextIndex = pairStart;
-                      else if (circuitRound > 1) { nextIndex = pairStart + 1; nextRound = circuitRound - 1; }
-                    } else
-                    if (mode === 'circuit' && currentIndex % 2 === 0 && circuitRound > 1) { nextIndex = Math.min(currentIndex + 1, orderedExercises.length - 1); nextRound = circuitRound - 1; }
-                    const next = orderedExercises[nextIndex];
-                    setActiveIndex(nextIndex); setCircuitRound(nextRound);
-                    const rest = next?.rest_min_seconds ?? next?.exercise?.rest_seconds ?? 60;
-                    if (next) setRestSeconds(rest);
-                    saveSession({ activeExerciseId: next?.id, circuitRound: nextRound, restSeconds: rest });
-                  }}>Poprzednie</button>
-                  <button className="btn small" disabled={busy || (currentIndex >= orderedExercises.length - 1 && (currentExercise?.progression_category !== 'nogi' || (getLegPairStart(orderedExercises, currentIndex) + 2 >= orderedExercises.length && circuitRound >= Math.max(1, Number(currentExercise?.sets) || 1))))} onClick={() => {
-                    let nextIndex = currentIndex + 1, nextRound = circuitRound;
-                    const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex + 1]?.progression_category === 'nogi';
-                    if (inLegPair) {
-                      const pairStart = getLegPairStart(orderedExercises, currentIndex);
-                      const pair = orderedExercises.slice(pairStart, pairStart + 2);
-                      const roundsInPair = Math.max(1, ...pair.map(item => Number(item.sets) || 1));
-                      if (currentIndex === pairStart) nextIndex = pairStart + 1;
-                      else if (circuitRound < roundsInPair) { nextIndex = pairStart; nextRound = circuitRound + 1; }
-                      else { nextIndex = pairStart + 2; nextRound = 1; }
-                    } else
                     if (mode === 'circuit') {
-                      const pairStart = Math.floor(currentIndex / 2) * 2;
-                      const pair = orderedExercises.slice(pairStart, pairStart + 2);
-                      const roundsInPair = Math.max(1, ...pair.map(item => Number(item.sets) || 1));
-                      if (currentIndex % 2 === 1 || pair.length === 1) {
-                        if (circuitRound < roundsInPair) { nextIndex = pairStart; nextRound = circuitRound + 1; }
+                      if (currentIndex === 0 && circuitRound > 1) { nextIndex = orderedExercises.length - 1; nextRound = circuitRound - 1; }
+                    } else {
+                      const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex - 1]?.progression_category === 'nogi';
+                      if (inLegPair) {
+                        const pairStart = getLegPairStart(orderedExercises, currentIndex);
+                        if (currentIndex === pairStart + 1) nextIndex = pairStart;
+                      }
+                    }
+                    const next = orderedExercises[nextIndex];
+                    if (!next) return;
+                    setActiveIndex(nextIndex); setCircuitRound(nextRound);
+                    const rest = next.rest_min_seconds ?? next.exercise?.rest_seconds ?? 60;
+                    setRestSeconds(rest);
+                    saveSession({ activeExerciseId: next.id, circuitRound: nextRound, restSeconds: rest });
+                  }}>Poprzednie</button>
+                  <button className="btn small" disabled={busy || (mode === 'circuit' ? currentIndex >= orderedExercises.length - 1 && circuitRound >= circuitRounds : currentIndex >= orderedExercises.length - 1 && currentExercise?.progression_category !== 'nogi' && currentIndex >= orderedExercises.length - 1)} onClick={() => {
+                    let nextIndex = currentIndex + 1, nextRound = circuitRound;
+                    if (mode === 'circuit') {
+                      if (currentIndex >= orderedExercises.length - 1) { nextIndex = 0; nextRound = circuitRound + 1; }
+                    } else {
+                      const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex + 1]?.progression_category === 'nogi';
+                      if (inLegPair) {
+                        const pairStart = getLegPairStart(orderedExercises, currentIndex);
+                        const pair = orderedExercises.slice(pairStart, pairStart + 2);
+                        const roundsInPair = Math.max(1, ...pair.map(item => Number(item.sets) || 1));
+                        if (currentIndex === pairStart) nextIndex = pairStart + 1;
+                        else if (circuitRound < roundsInPair) { nextIndex = pairStart; nextRound = circuitRound + 1; }
                         else { nextIndex = pairStart + 2; nextRound = 1; }
                       }
                     }
-                    if (nextIndex >= orderedExercises.length) return;
+                    if (nextIndex >= orderedExercises.length || !orderedExercises[nextIndex]) return;
                     const next = orderedExercises[nextIndex];
                     setActiveIndex(nextIndex); setCircuitRound(nextRound);
-                    const rest = next?.rest_min_seconds ?? next?.exercise?.rest_seconds ?? 60;
-                    if (next) setRestSeconds(rest);
-                    saveSession({ activeExerciseId: next?.id, circuitRound: nextRound, restSeconds: rest });
+                    const rest = next.rest_min_seconds ?? next.exercise?.rest_seconds ?? 60;
+                    setRestSeconds(rest);
+                    saveSession({ activeExerciseId: next.id, circuitRound: nextRound, restSeconds: rest });
                   }}>{mode === 'circuit' ? 'Następne ćwiczenie / runda' : 'Następne ćwiczenie'}</button>
                 </div>
               </div>
