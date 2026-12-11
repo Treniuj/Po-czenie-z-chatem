@@ -9,7 +9,7 @@ import { getSupabase } from '../../lib/supabase';
 export default function JedzeniePage(){
  const router=useRouter();const sb=useMemo(()=>getSupabase(),[]);
  const [items,setItems]=useState([]);const [kind,setKind]=useState('all');const [loading,setLoading]=useState(true);const [error,setError]=useState('');const [locked,setLocked]=useState(false);
- const checkoutUrl='https://ecomfly.shop/c/h7ktucjt';
+ const checkoutUrl=process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL||'https://ecomfly.shop/c/h7ktucjt';
  useEffect(()=>{(async()=>{const {data:{session}}=await sb.auth.getSession();if(!session?.user)return router.replace('/logowanie/');
  const {data:adminRow,error:adminError}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();if(adminError)throw adminError;
  if(!adminRow){const {error:syncError}=await sb.functions.invoke('ecomfly-access',{body:{}});if(syncError)throw new Error('Nie udało się potwierdzić płatności. Odśwież stronę za chwilę.');
