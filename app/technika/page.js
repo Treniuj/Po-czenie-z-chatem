@@ -9,7 +9,7 @@ import { getSupabase } from '../../lib/supabase';
 function getYouTubeThumbnailUrl(url) {
   try {
     const parsed = new URL(url);
-    const host = parsed.hostname.replace(/^www\\./, '').toLowerCase();
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
     let id = null;
     if (host === 'youtu.be') id = parsed.pathname.split('/').filter(Boolean)[0] || null;
     else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
