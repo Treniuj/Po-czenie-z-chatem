@@ -146,6 +146,7 @@ export default function Panel() {
     { href: '/technika/', icon: '◎', title: 'Biblioteka ćwiczeń', desc: 'Poznaj ćwiczenia i progresje' },
     { href: '/trening/', icon: '✦', title: 'Trening', desc: 'Rozpocznij lub wybierz plan' },
     { href: '/postepy/', icon: '↗', title: 'Postępy i cele', desc: 'Śledź wyniki i realizuj cele' },
+    { href: '/ustawienia/', icon: '⚙', title: 'Ustawienia', desc: 'Zarządzaj kontem i preferencjami' },
   ];
 
   return (
