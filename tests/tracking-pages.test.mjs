@@ -102,3 +102,12 @@ test('calendar preserves skipped workouts and merges the next planned session ou
   assert.ok(source.includes("r.status==='skipped'?'Pominięty'"));
   assert.ok(source.includes('getCalendarSummary(monthRows,iso(new Date()))'));
 });
+
+test('calendar warns before adding a second planned workout on the same day and refreshes the list after save', async () => {
+  const source = await readFile(new URL('../app/kalendarz/page.js', import.meta.url), 'utf8');
+  assert.ok(source.includes("rows.some(r=>r.planned_for===selected&&r.status==='planned')"));
+  assert.ok(source.includes('setDuplicateWarning(true)'));
+  assert.ok(source.includes('onClick={()=>add(null,true)}'));
+  assert.ok(source.includes(".select('id,status,planned_for,completed_at,started_at,duration_seconds,note,mode,session_data,plan_workout_id,plan_workout:plan_workouts(name,approx_minutes,plan:plans(name))').single()"));
+  assert.ok(source.includes('setRows(current=>[...current,created])'));
+});
