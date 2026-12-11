@@ -211,12 +211,6 @@ export default function Panel() {
           </>
         )}
 
-        <section className="dashboard-account">
-          <div className="dashboard-account-icon">✦</div>
-          <div className="dashboard-account-copy"><small>ZALOGOWANO JAKO</small><strong>{state.email}</strong></div>
-          <div className="dashboard-account-period"><small>TWÓJ DOSTĘP</small><strong>{admin ? 'Dostęp administratora' : active ? 'Do ' + fmt(access.ends_at) : 'Brak aktywnego dostępu'}</strong></div>
-        </section>
-
         <section className="dashboard-quick-section">
           <div className="dashboard-card-heading"><h2>Szybki dostęp</h2></div>
           <div className="dashboard-quick-grid">
@@ -230,6 +224,12 @@ export default function Panel() {
         </section>
         {access && <p className="dashboard-period-note">Okres dostępu: {fmt(access.starts_at)} – {fmt(access.ends_at)}</p>}
         {paymentMessage && <div className="msg err" role="status">{paymentMessage}</div>}
+        <section className="dashboard-account">
+          <div className="dashboard-account-icon">✦</div>
+          <div className="dashboard-account-copy"><small>ZALOGOWANO JAKO</small><strong>{state.email}</strong></div>
+          <div className="dashboard-account-period"><small>TWÓJ DOSTĘP</small><strong>{admin ? 'Dostęp administratora' : active ? 'Do ' + fmt(access.ends_at) : 'Brak aktywnego dostępu'}</strong></div>
+        </section>
+
         <footer className="dashboard-footer"><span>Tren!uj · Twój trening, Twoje tempo.</span><button className="btn ghost small" onClick={logout}>Wyloguj się</button></footer>
       </main>
     </AuthShell>
