@@ -142,10 +142,10 @@ export default function Panel() {
   const next = dashboard?.nextWorkout;
   const last = dashboard?.lastWorkout;
   const quickLinks = [
-    { href: '/kalendarz/', icon: '▦', title: 'Kalendarz', desc: 'Zaplanuj trening' },
+    { href: '/kalendarz/', icon: '▦', title: 'Kalendarz', desc: 'Planuj i sprawdzaj treningi' },
     { href: '/technika/', icon: '◎', title: 'Biblioteka ćwiczeń', desc: 'Poznaj ćwiczenia i progresje' },
-    { href: '/trening/', icon: '✦', title: 'Plany treningowe', desc: 'Wybierz lub zmień plan' },
-    { href: '/kalendarz/', icon: '↺', title: 'Historia treningów', desc: 'Sprawdź poprzednie sesje' },
+    { href: '/trening/', icon: '✦', title: 'Trening', desc: 'Rozpocznij lub wybierz plan' },
+    { href: '/postepy/', icon: '↗', title: 'Postępy i cele', desc: 'Śledź wyniki i realizuj cele' },
   ];
 
   return (
