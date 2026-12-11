@@ -22,12 +22,13 @@ const weekRange = () => {
   return { start: dateKey(start), end: dateKey(end) };
 };
 const weekKey = (date) => dateKey(mondayOf(new Date(date)));
-const greetingFor = (lastWorkout) => {
-  if (!lastWorkout) return { title: 'Witaj w Tren!uj!', subtitle: 'Zacznij od pierwszego treningu.' };
+const greetingFor = (lastWorkout, nickname) => {
+  const name = nickname || 'sportowcu';
+  if (!lastWorkout) return { title: 'Witaj w Tren!uj, ' + name + '!', subtitle: 'Zacznij od pierwszego treningu.' };
   const days = Math.floor((Date.now() - new Date(lastWorkout).getTime()) / 86400000);
-  if (days >= 21) return { title: 'Dobrze Cię widzieć!', subtitle: 'Wróć spokojnie do treningów. Powodzenia!' };
-  if (days >= 7) return { title: 'Witamy z powrotem!', subtitle: 'Dobrze, że wracasz. Powodzenia na treningu!' };
-  return { title: 'Cześć!', subtitle: 'Co dziś trenujemy?' };
+  if (days >= 21) return { title: 'Dobrze Cię widzieć, ' + name + '!', subtitle: 'Wróć spokojnie do treningów. Powodzenia!' };
+  if (days >= 7) return { title: 'Witamy z powrotem, ' + name + '!', subtitle: 'Dobrze, że wracasz. Powodzenia na treningu!' };
+  return { title: 'Cześć, ' + name + '!', subtitle: 'Co dziś trenujemy?' };
 };
 const streakFrom = (completed, target) => {
   const counts = new Map();
@@ -114,11 +115,11 @@ export default function Panel() {
         });
         const lastWorkout = recentRows?.[0] || null;
         const nextWorkout = upcomingRows?.[0] || null;
-        const target = Math.max(1, planWorkouts.length || 3);
+        const target = activePlan ? Math.max(1, planWorkouts.length || 3) : null;
         if (!cancelled) setDashboard({
           activePlan, planWorkouts, completedThisWeek: completedThisWeek.length,
           weeklyTarget: target, activity, streak: streakFrom(completedRows || [], target),
-          nextWorkout, lastWorkout, greeting: greetingFor(lastWorkout?.completed_at),
+          nextWorkout, lastWorkout, greeting: greetingFor(lastWorkout?.completed_at, profile?.nickname),
         });
       } catch (error) {
         if (!cancelled) setPaymentMessage(error.message || 'Nie udało się załadować podsumowania treningów.');
@@ -152,7 +153,7 @@ export default function Panel() {
       <main className="dashboard dashboard-home">
         <header className="dashboard-welcome">
           <div>
-            <h1>{dashboard?.greeting?.title || 'Cześć'}, {state.nickname || 'sportowcu'}<span>!</span></h1>
+            <h1>{dashboard?.greeting?.title || ('Cześć, ' + (state.nickname || 'sportowcu') + '!')}</h1>
             <p className="hint">{dashboard?.greeting?.subtitle || 'Co dziś trenujemy?'}</p>
           </div>
           <div className={'dashboard-access ' + (active ? 'is-active' : 'is-inactive')}>
@@ -178,7 +179,7 @@ export default function Panel() {
             <section className="dashboard-stat-grid">
               <article className="dashboard-stat-card">
                 <div className="dashboard-stat-icon">💪</div>
-                <div><strong>{dashboard.completedThisWeek}<small>/{target}</small></strong><span>Treningi w tym tygodniu</span></div>
+                <div><strong>{dashboard.completedThisWeek}{dashboard.weeklyTarget ? <small>/{target}</small> : null}</strong><span>Treningi w tym tygodniu</span></div>
                 <div className="dashboard-progress-track"><i style={{ width: progress + '%' }} /></div>
               </article>
               <article className="dashboard-stat-card">
@@ -188,7 +189,7 @@ export default function Panel() {
             </section>
 
             <section className="dashboard-activity-card">
-              <div className="dashboard-card-heading"><h2>Aktywność w tym tygodniu</h2><span>{dashboard.completedThisWeek}/{target}</span></div>
+              <div className="dashboard-card-heading"><h2>Aktywność w tym tygodniu</h2><span>{dashboard.weeklyTarget ? dashboard.completedThisWeek + '/' + target : 'Ten tydzień'}</span></div>
               <div className="dashboard-week">
                 {dashboard.activity.map(day => <div className="dashboard-week-day" key={day.key}>
                   <span className={'dashboard-week-mark' + (day.completed ? ' is-done' : '') + (day.today ? ' is-today' : '')}>{day.completed ? '✓' : ''}</span>
@@ -200,7 +201,7 @@ export default function Panel() {
             <section className="dashboard-detail-grid">
               <article className="dashboard-detail-card">
                 <div className="dashboard-detail-icon">◎</div>
-                <div><small>CEL TYGODNIOWY</small><strong>{dashboard.completedThisWeek}/{target} treningi</strong><div className="dashboard-progress-track"><i style={{ width: progress + '%' }} /></div><p>Cel na podstawie wybranego planu.</p></div>
+                <div><small>CEL TYGODNIOWY</small><strong>{dashboard.weeklyTarget ? dashboard.completedThisWeek + '/' + target + ' treningi' : 'Brak wybranego planu'}</strong>{dashboard.weeklyTarget ? <div className="dashboard-progress-track"><i style={{ width: progress + '%' }} /></div> : null}<p>{dashboard.weeklyTarget ? 'Cel na podstawie wybranego planu.' : 'Wybierz plan, aby ustalić cel tygodniowy.'}</p></div>
               </article>
               <article className="dashboard-detail-card">
                 <div className="dashboard-detail-icon">◷</div>
