@@ -2399,3 +2399,15 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
   .dashboard.dashboard-home .dashboard-detail-card{padding:12px}
   .dashboard.dashboard-home .dashboard-access-detail{padding:16px}
 }
+
+
+/* Potwierdzenie drugiego treningu w tym samym dniu */
+.calendar-duplicate-backdrop{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,18,24,.42);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:calendar-history-fade .18s ease both}
+.calendar-duplicate-modal{width:min(420px,100%);padding:26px 22px 20px;border:1px solid #f0e9ed;border-radius:24px;background:#fff;box-shadow:0 24px 70px rgba(15,12,22,.2);text-align:center;animation:calendar-history-rise .2s ease both}
+.calendar-duplicate-icon{width:54px;height:54px;margin:0 auto 13px;display:grid;place-items:center;border-radius:17px;background:#fff0f6;font-size:25px}
+.calendar-duplicate-modal h3{margin:0 0 9px;color:var(--ink);font-size:19px;letter-spacing:-.4px}
+.calendar-duplicate-modal p{margin:0 auto;color:var(--muted);font-size:13px;line-height:1.6;max-width:330px}
+.calendar-duplicate-actions{display:flex;justify-content:center;gap:9px;margin-top:22px}
+.calendar-duplicate-actions .btn{min-height:43px;padding:10px 15px;font-size:12px}
+@media(max-width:520px){.calendar-duplicate-backdrop{align-items:flex-end;padding:0}.calendar-duplicate-modal{width:100%;padding:24px 18px calc(20px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;border-bottom:0}.calendar-duplicate-actions{display:grid;grid-template-columns:1fr 1.4fr}.calendar-duplicate-actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.calendar-duplicate-backdrop,.calendar-duplicate-modal{animation:none}}
