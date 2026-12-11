@@ -872,6 +872,7 @@ export default function TreningPage() {
                       if (inLegPair) {
                         const pairStart = getLegPairStart(orderedExercises, currentIndex);
                         if (currentIndex === pairStart + 1) nextIndex = pairStart;
+                        else if (circuitRound > 1) { nextIndex = pairStart + 1; nextRound = circuitRound - 1; }
                       }
                     }
                     const next = orderedExercises[nextIndex];
