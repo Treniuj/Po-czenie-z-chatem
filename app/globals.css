@@ -2396,3 +2396,39 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
     margin:0;
   }
 }
+
+/* Dashboard: consistent compact vertical rhythm across every section */
+.dashboard.dashboard-home{
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  justify-content:flex-start !important;
+  gap:14px !important;
+  height:auto !important;
+  min-height:0 !important;
+  align-content:initial !important;
+}
+.dashboard.dashboard-home>*{
+  flex:0 0 auto !important;
+  width:100%;
+  margin-block:0 !important;
+  align-self:stretch !important;
+}
+.dashboard.dashboard-home .dashboard-welcome{padding-block:0 2px}
+.dashboard.dashboard-home .dashboard-workout-card{gap:14px}
+.dashboard.dashboard-home .dashboard-stat-grid,
+.dashboard.dashboard-home .dashboard-detail-grid{margin:0 !important}
+.dashboard.dashboard-home .dashboard-activity-card,
+.dashboard.dashboard-home .dashboard-quick-section{margin:0 !important}
+.dashboard.dashboard-home .dashboard-access-detail{margin:0 !important}
+.dashboard.dashboard-home .dashboard-period-note{margin:0 2px !important}
+.dashboard.dashboard-home .dashboard-account{margin:0 !important}
+.dashboard.dashboard-home .dashboard-footer{margin:0 !important}
+@media(max-width:620px){
+  .dashboard.dashboard-home{gap:12px !important}
+  .dashboard.dashboard-home .dashboard-welcome{padding:0 2px 2px}
+  .dashboard.dashboard-home .dashboard-workout-card{gap:13px}
+  .dashboard.dashboard-home .dashboard-activity-card,
+  .dashboard.dashboard-home .dashboard-quick-section{padding-block:15px}
+  .dashboard.dashboard-home .dashboard-access-detail{padding:16px}
+}
