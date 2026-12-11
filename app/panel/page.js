@@ -211,17 +211,17 @@ export default function Panel() {
           </>
         )}
 
-        <section className="dashboard-account">
-          <div className="dashboard-account-icon">✦</div>
-          <div className="dashboard-account-copy"><small>ZALOGOWANO JAKO</small><strong>{state.email}</strong></div>
-          <div className="dashboard-account-period"><small>TWÓJ DOSTĘP</small><strong>{admin ? 'Dostęp administratora' : active ? 'Do ' + fmt(access.ends_at) : 'Brak aktywnego dostępu'}</strong></div>
-        </section>
-
         <section className="dashboard-quick-section">
           <div className="dashboard-card-heading"><h2>Szybki dostęp</h2></div>
           <div className="dashboard-quick-grid">
             {quickLinks.map(item => <a key={item.title} href={item.href} className="dashboard-quick-link"><span>{item.icon}</span><div><strong>{item.title}</strong><small>{item.desc}</small></div><b>→</b></a>)}
           </div>
+        </section>
+
+        <section className="dashboard-account">
+          <div className="dashboard-account-icon">✦</div>
+          <div className="dashboard-account-copy"><small>ZALOGOWANO JAKO</small><strong>{state.email}</strong></div>
+          <div className="dashboard-account-period"><small>TWÓJ DOSTĘP</small><strong>{admin ? 'Dostęp administratora' : active ? 'Do ' + fmt(access.ends_at) : 'Brak aktywnego dostępu'}</strong></div>
         </section>
 
         <section className="dashboard-access-detail">
