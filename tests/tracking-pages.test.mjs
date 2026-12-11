@@ -97,7 +97,7 @@ test('calendar preserves skipped workouts and loads the next planned session bey
   const source = await readFile(new URL('../app/kalendarz/page.js', import.meta.url), 'utf8');
   assert.ok(source.includes("update({status:'skipped'})"));
   assert.ok(source.includes('upcomingResult'));
-  assert.ok(source.includes('openWorkoutDetails(nextWorkout)'));
+  assert.ok(source.includes('onClick={()=>openWorkoutDetails(r)}'));
   assert.ok(source.includes("r.status==='skipped'?'Pominięty'"));
   assert.ok(source.includes('getCalendarSummary(monthRows,iso(new Date()))'));
 });
