@@ -2567,3 +2567,67 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
   }
   .dashboard.dashboard-home .dashboard-detail-grid{gap:10px}
 }
+
+
+/* Ostateczna korekta panelu: jawne paddingi na konkretnych kartach.
+   Poprzedni selektor ogólny dla sekcji zerował wewnętrzne odstępy kart. */
+.dashboard.dashboard-home > .dashboard-workout-card{
+  box-sizing:border-box !important;
+  padding:24px !important;
+  gap:18px !important;
+}
+.dashboard.dashboard-home > .dashboard-stat-grid{
+  gap:14px !important;
+}
+.dashboard.dashboard-home > .dashboard-activity-card{
+  display:block !important;
+  box-sizing:border-box !important;
+  padding:22px 20px !important;
+  overflow:visible !important;
+}
+.dashboard.dashboard-home > .dashboard-activity-card .dashboard-card-heading{
+  position:static !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  width:100% !important;
+  margin:0 0 18px !important;
+  padding:0 !important;
+}
+.dashboard.dashboard-home > .dashboard-activity-card .dashboard-card-heading h2{
+  position:static !important;
+  display:block !important;
+  margin:0 !important;
+  line-height:1.2 !important;
+}
+.dashboard.dashboard-home > .dashboard-detail-grid{gap:14px !important}
+.dashboard.dashboard-home > .dashboard-detail-grid .dashboard-detail-card{
+  box-sizing:border-box !important;
+  padding:18px !important;
+}
+.dashboard.dashboard-home > .dashboard-quick-section{
+  box-sizing:border-box !important;
+  padding:20px 22px !important;
+}
+@media(max-width:620px){
+  .dashboard.dashboard-home{gap:20px !important}
+  .dashboard.dashboard-home > .dashboard-workout-card{
+    padding:20px !important;
+    gap:16px !important;
+  }
+  .dashboard.dashboard-home > .dashboard-stat-grid{gap:10px !important}
+  .dashboard.dashboard-home > .dashboard-activity-card{
+    padding:18px 16px !important;
+    margin-top:2px !important;
+  }
+  .dashboard.dashboard-home > .dashboard-activity-card .dashboard-card-heading{
+    margin:0 0 16px !important;
+  }
+  .dashboard.dashboard-home > .dashboard-detail-grid{gap:10px !important}
+  .dashboard.dashboard-home > .dashboard-detail-grid .dashboard-detail-card{
+    padding:15px !important;
+  }
+  .dashboard.dashboard-home > .dashboard-quick-section{
+    padding:18px 16px !important;
+  }
+}
