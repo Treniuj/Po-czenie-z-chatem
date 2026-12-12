@@ -2447,6 +2447,9 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
 .progress-collapsible-content{display:grid;gap:12px;padding:0 13px 13px}
 .progress-collapsible-content>.training-card{margin:0}
 .settings-collapsible-content{padding:0 17px 8px}
+.settings-quick-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.settings-quick-links .btn{font-size:13px;padding:10px 14px}
+@media(max-width:520px){.settings-quick-links{display:grid;grid-template-columns:1fr}.settings-quick-links .btn{text-align:center}}
 .settings-collapsible-content .settings-section{margin:0;border:0;box-shadow:none;padding:8px 0 14px}
 .exercise-title-row{display:flex;align-items:center;gap:12px;min-width:0;margin:0 0 12px}
 .exercise-title-row>div{min-width:0}
