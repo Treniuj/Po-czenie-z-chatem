@@ -1,5 +1,7 @@
 'use client';
 
+import { createPortal } from 'react';
+
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -40,6 +42,19 @@ export default function TechnikaPage() {
   const sb = useMemo(() => getSupabase(), []);
   const [items, setItems] = useState([]);
   const [activeVideo, setActiveVideo] = useState(null);
+  const [videoPortalReady, setVideoPortalReady] = useState(false);
+  useEffect(() => { setVideoPortalReady(true); }, []);
+  useEffect(() => {
+    if (!activeVideo || !videoPortalReady) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousTouchAction = document.body.style.touchAction;
+    document.body.style.overflow = 'hidden';
+    document.body.style.touchAction = 'none';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.touchAction = previousTouchAction;
+    };
+  }, [activeVideo, videoPortalReady]);
   const [categories, setCategories] = useState([]);
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('push');
@@ -218,17 +233,20 @@ export default function TechnikaPage() {
         </section>}
       </section>
 
-      {activeVideo && <div className="exercise-video-overlay" role="dialog" aria-modal="true" aria-label="Film instruktażowy" onClick={() => setActiveVideo(null)}>
-        <div className="exercise-video-viewer" onClick={event => event.stopPropagation()}>
-          <div className="exercise-video-topbar">
-            <strong>{activeVideo.title}</strong>
-            <button type="button" onClick={() => setActiveVideo(null)} aria-label="Zamknij film">×</button>
+      {activeVideo && videoPortalReady && createPortal(
+        <div className="exercise-video-overlay" role="dialog" aria-modal="true" aria-label="Film instruktażowy" onClick={() => setActiveVideo(null)}>
+          <div className="exercise-video-viewer" onClick={event => event.stopPropagation()}>
+            <div className="exercise-video-topbar">
+              <strong>{activeVideo.title}</strong>
+              <button type="button" onClick={() => setActiveVideo(null)} aria-label="Zamknij film">×</button>
+            </div>
+            <div className="exercise-video-frame">
+              <iframe src={activeVideo.src} title={activeVideo.title} loading="eager" referrerPolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+            </div>
           </div>
-          <div className="exercise-video-frame">
-            <iframe src={activeVideo.src} title={activeVideo.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
-          </div>
-        </div>
-      </div>}
+        </div>,
+        document.body
+      )}
     </AuthShell>
   );
 }
