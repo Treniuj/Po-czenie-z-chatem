@@ -125,9 +125,31 @@ export default function UstawieniaKonta() {
     <AuthShell wide>
       <div className="training-top"><h1>Ustawienia konta</h1><a className="btn ghost small" href="/panel/">Wróć do panelu →</a></div>
       <p className="hint">Tutaj ustawisz powiadomienia i zarządzisz swoimi danymi.</p>
-      <details className="settings-collapsible" open><summary>Dane konta</summary><div className="settings-collapsible-content"><div className="panel-row"><span>Adres e-mail</span><strong>{user?.email}</strong></div></div></details>
+      <details className="settings-collapsible" open>
+        <summary>Konto</summary>
+        <div className="settings-collapsible-content">
+          <div className="panel-row"><span>Adres e-mail</span><strong>{user?.email}</strong></div>
+          <p className="hint">To konto jest używane do logowania i obsługi dostępu do Tren!uj.</p>
+        </div>
+      </details>
+
+      <details className="settings-collapsible">
+        <summary>Trening</summary>
+        <div className="settings-collapsible-content">
+          <p className="hint">Zarządzaj swoim treningiem w odpowiednich miejscach platformy. Twoje zapisane wyniki i cele pozostają bez zmian.</p>
+          <div className="settings-quick-links">
+            <a className="btn ghost small" href="/postepy/">Twoje cele i postępy</a>
+            <a className="btn ghost small" href="/technika/">Biblioteka ćwiczeń i progresje</a>
+            <a className="btn ghost small" href="/kalendarz/">Kalendarz treningów</a>
+          </div>
+        </div>
+      </details>
+
+      <details className="settings-collapsible">
+        <summary>Powiadomienia</summary>
+        <div className="settings-collapsible-content">
       <form onSubmit={savePrefs} className="settings-section">
-        <h2>Powiadomienia</h2>
+        <h2>Preferencje powiadomień</h2>
         <p className="hint">Wybierz, o czym chcesz otrzymywać ode mnie wiadomości e-mail, gdy uruchomię ich wysyłkę.</p>
         {[
           ['notif_workout', 'Przypomnienia o treningu'],
@@ -140,8 +162,12 @@ export default function UstawieniaKonta() {
         <button className="btn small" disabled={saving}>{saving ? 'Zapisuję…' : 'Zapisz ustawienia'}</button>
       </form>
       {message && <div className="msg ok" role="status">{message}</div>}
-      {error && <div className="msg err" role="alert">{error}</div>}
-      <details className="settings-collapsible"><summary>Zmiana hasła</summary><div className="settings-collapsible-content"><div className="settings-section">
+        </div>
+      </details>
+      <details className="settings-collapsible">
+        <summary>Bezpieczeństwo</summary>
+        <div className="settings-collapsible-content">
+          <details className="settings-collapsible"><summary>Zmiana hasła</summary><div className="settings-collapsible-content"><div className="settings-section">
         <h2>Zmiana hasła</h2>
         <p className="hint">Pamiętasz aktualne hasło? Możesz zmienić je poniżej. Jeśli go nie pamiętasz, ustaw nowe przez link wysłany na e-mail.</p>
         <p style={{ margin: '0 0 18px' }}>
@@ -183,6 +209,8 @@ export default function UstawieniaKonta() {
           <button className="btn danger" disabled={deleting}>{deleting ? 'Usuwam konto…' : 'Usuń moje konto i dane'}</button>
         </form>
       </div>
+        </div>
+      </details>
     </AuthShell>
   );
 }
