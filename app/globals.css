@@ -2906,3 +2906,38 @@ body.video-modal-open{
     width:min(100vw,56.25svh) !important;
   }
 }
+
+
+/* Postępy: ciaśniejszy rytm między sekcjami bez zmiany ich wyglądu. */
+.progress-page{
+  gap:12px !important;
+}
+.progress-page > .progress-collapsible{
+  margin:0 !important;
+  align-self:stretch;
+}
+.progress-page > .progress-collapsible > summary{
+  box-sizing:border-box;
+  min-height:58px !important;
+  padding:13px 17px !important;
+  line-height:1.35;
+}
+.progress-page > .progress-collapsible > .progress-collapsible-content{
+  gap:10px;
+  padding:0 12px 12px;
+}
+.progress-page > .progress-collapsible[open]{
+  margin:0 !important;
+}
+@media(max-width:760px){
+  .progress-page{gap:11px !important}
+  .progress-page > .progress-collapsible > summary{
+    min-height:54px !important;
+    padding:12px 15px !important;
+    font-size:13px;
+  }
+  .progress-page > .progress-collapsible > .progress-collapsible-content{
+    gap:9px;
+    padding:0 9px 9px;
+  }
+}
