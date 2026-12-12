@@ -158,7 +158,7 @@ export default function Panel() {
             <p className="hint">{dashboard?.greeting?.subtitle || 'Co dziś trenujemy?'}</p>
           </div>
           <div className={'dashboard-access ' + (active ? 'is-active' : 'is-inactive')}>
-            <span className="dashboard-access-dot" />
+            <span className="dashboard-access-indicator" aria-hidden="true">✓</span>
             <div><small>STATUS DOSTĘPU</small><strong>{active ? 'Aktywny' : 'Nieaktywny'}</strong></div>
           </div>
         </header>
