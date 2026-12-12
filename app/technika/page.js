@@ -1,6 +1,6 @@
 'use client';
 
-import { createPortal } from 'react';
+import { createPortal } from 'react-dom';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
