@@ -218,14 +218,14 @@ export default function TechnikaPage() {
         </section>}
       </section>
 
-      {activeVideo && <div role="dialog" aria-modal="true" aria-label="Film instruktażowy" onClick={() => setActiveVideo(null)} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,.82)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-        <div onClick={event => event.stopPropagation()} style={{ width: 'min(900px, 100%)', background: '#111', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 20px 70px rgba(0,0,0,.45)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '14px 18px', color: '#fff' }}>
+      {activeVideo && <div className="exercise-video-overlay" role="dialog" aria-modal="true" aria-label="Film instruktażowy" onClick={() => setActiveVideo(null)}>
+        <div className="exercise-video-viewer" onClick={event => event.stopPropagation()}>
+          <div className="exercise-video-topbar">
             <strong>{activeVideo.title}</strong>
-            <button type="button" onClick={() => setActiveVideo(null)} aria-label="Zamknij film" style={{ background: 'transparent', border: 0, color: '#fff', fontSize: '28px', cursor: 'pointer', lineHeight: 1 }}>×</button>
+            <button type="button" onClick={() => setActiveVideo(null)} aria-label="Zamknij film">×</button>
           </div>
-          <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', background: '#000' }}>
-            <iframe src={activeVideo.src} title={activeVideo.title} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
+          <div className="exercise-video-frame">
+            <iframe src={activeVideo.src} title={activeVideo.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
           </div>
         </div>
       </div>}
