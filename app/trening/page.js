@@ -840,9 +840,9 @@ export default function TreningPage() {
                     return (
                       <div className="training-set-row" key={key}>
                         <span>Seria {setNumber}</span>
-                        <button disabled={busy} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1))}>−</button>
-                        <input disabled={busy} aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" min="0" max="1000" value={sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
-                        <button disabled={busy} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, (sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1)}>+</button>
+                        <button disabled={busy || Number(sets[key] ?? currentExercise.exercise.reps_min ?? 10) <= 0} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, Number(sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1))}>−</button>
+                        <input disabled={busy} aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" inputMode="numeric" step="1" min="0" max="1000" value={sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
+                        <button disabled={busy || Number(sets[key] ?? currentExercise.exercise.reps_min ?? 10) >= 1000} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.min(1000, Number(sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1))}>+</button>
                         <span className="training-rep-label">{currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                       </div>
                     );
