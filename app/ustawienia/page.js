@@ -125,7 +125,7 @@ export default function UstawieniaKonta() {
     <AuthShell wide>
       <div className="training-top"><h1>Ustawienia konta</h1><a className="btn ghost small" href="/panel/">Wróć do panelu →</a></div>
       <p className="hint">Tutaj ustawisz powiadomienia i zarządzisz swoimi danymi.</p>
-      <div className="panel-row"><span>Adres e-mail</span><strong>{user?.email}</strong></div>
+      <details className="settings-collapsible" open><summary>Dane konta</summary><div className="settings-collapsible-content"><div className="panel-row"><span>Adres e-mail</span><strong>{user?.email}</strong></div></div></details>
       <form onSubmit={savePrefs} className="settings-section">
         <h2>Powiadomienia</h2>
         <p className="hint">Wybierz, o czym chcesz otrzymywać ode mnie wiadomości e-mail, gdy uruchomię ich wysyłkę.</p>
@@ -141,7 +141,7 @@ export default function UstawieniaKonta() {
       </form>
       {message && <div className="msg ok" role="status">{message}</div>}
       {error && <div className="msg err" role="alert">{error}</div>}
-      <div className="settings-section">
+      <details className="settings-collapsible"><summary>Zmiana hasła</summary><div className="settings-collapsible-content"><div className="settings-section">
         <h2>Zmiana hasła</h2>
         <p className="hint">Pamiętasz aktualne hasło? Możesz zmienić je poniżej. Jeśli go nie pamiętasz, ustaw nowe przez link wysłany na e-mail.</p>
         <p style={{ margin: '0 0 18px' }}>
@@ -166,7 +166,7 @@ export default function UstawieniaKonta() {
           </div>
           <button className="btn small" type="submit" disabled={changingPassword}>{changingPassword ? 'Zmieniam hasło…' : 'Zmień hasło'}</button>
         </form>
-      </div>
+      </div></div></details>
       <div className="settings-section settings-danger">
         <h2>Usunięcie konta i danych</h2>
         <p>Możesz usunąć swoje konto oraz powiązane z nim dane profilu, treningów, celów i dostępu. Operacja jest nieodwracalna. Nie usunie danych innych użytkowników ani treści platformy.</p>
