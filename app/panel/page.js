@@ -14,7 +14,7 @@ const mondayOf = (date) => {
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   return d;
 };
-const fmt = (d) => new Date(d).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
+const fmt = (d) => new Date(d).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' });
 const weekRange = () => {
   const start = mondayOf(new Date());
   const end = new Date(start);
