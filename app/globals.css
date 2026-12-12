@@ -2516,3 +2516,42 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
   .calendar-summary-grid.calendar-summary-compact{margin-bottom:10px}
   .calendar-add-details{margin-top:10px}
 }
+
+
+/* Naprawa panelu głównego: globalne section{padding:64px 0}
+   nadawało każdej sekcji dashboardu dodatkowe 128px wysokości.
+   Panel ma własny rytm odstępów — bez naruszania innych podstron. */
+.dashboard.dashboard-home > section{
+  padding:0 !important;
+}
+.dashboard.dashboard-home{
+  gap:18px !important;
+}
+.dashboard.dashboard-home .dashboard-workout-card{
+  padding:22px;
+  gap:16px;
+}
+.dashboard.dashboard-home .dashboard-stat-card{
+  min-height:112px;
+}
+@media(max-width:620px){
+  .dashboard.dashboard-home{gap:14px !important}
+  .dashboard.dashboard-home > section{padding:0 !important}
+  .dashboard.dashboard-home .dashboard-workout-card{
+    padding:17px;
+    gap:14px;
+  }
+  .dashboard.dashboard-home .dashboard-start-button{
+    min-height:54px;
+    padding:14px 18px;
+  }
+  .dashboard.dashboard-home .dashboard-stat-card{
+    min-height:108px;
+    padding:14px;
+  }
+  .dashboard.dashboard-home .dashboard-activity-card,
+  .dashboard.dashboard-home .dashboard-quick-section{
+    padding:16px;
+  }
+  .dashboard.dashboard-home .dashboard-detail-grid{gap:9px}
+}
