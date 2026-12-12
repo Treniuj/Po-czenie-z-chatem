@@ -600,8 +600,10 @@ summary{font-size:15px}
 .dashboard-access>div,.dashboard-account-copy,.dashboard-account-period{display:grid;gap:4px}
 .dashboard-access small,.dashboard-account small,.dashboard-date small{font-size:9px;letter-spacing:1.3px;font-weight:900;color:#85858f}
 .dashboard-access strong{font-size:13px}
-.dashboard-access-dot{width:9px;height:9px;border-radius:50%;background:#20b879;box-shadow:0 0 0 4px #e6f8ef}
-.dashboard-access.is-inactive .dashboard-access-dot{background:#e39a32;box-shadow:0 0 0 4px #fff3df}
+.dashboard-access-indicator{width:22px;height:22px;display:grid;place-items:center;flex:0 0 22px;border-radius:50%;background:#e7f8ef;color:#16a36a;font-size:14px;font-weight:900;line-height:1}
+.dashboard-access.is-inactive .dashboard-access-indicator{background:#fff3df;color:#c47a16}
+.dashboard-access.is-inactive .dashboard-access-indicator{font-size:0}
+.dashboard-access.is-inactive .dashboard-access-indicator::before{content:"!";font-size:13px;font-weight:900}
 .dashboard-account{display:flex;align-items:center;gap:13px;padding:17px 18px;border:1px solid #e9e9ef;border-radius:18px;background:linear-gradient(110deg,#fff,#fbf8fb)}
 .dashboard-account-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:#fff0f6;color:#e72d82;font-size:19px}
 .dashboard-account-copy{min-width:0;flex:1}
