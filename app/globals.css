@@ -2496,3 +2496,20 @@ footer{border-top:1px solid rgba(0,0,0,.07)}
   .calendar-agenda{min-height:0 !important;height:auto !important}
   .calendar-agenda .calendar-empty{min-height:0;padding:20px 12px}
 }
+
+
+/* Kalendarz — ograniczenie pionowych przerw między sekcjami. */
+.calendar-head{margin-bottom:12px}
+.calendar-summary-grid.calendar-summary-compact{margin-bottom:12px}
+.calendar-layout{margin-top:0}
+.calendar-add-details{margin-top:12px}
+.calendar-add-details .calendar-form input[type="date"]{
+  appearance:auto;
+  -webkit-appearance:auto;
+  font:600 14px Montserrat,system-ui,sans-serif;
+}
+@media(max-width:760px){
+  .calendar-head{margin-bottom:10px}
+  .calendar-summary-grid.calendar-summary-compact{margin-bottom:10px}
+  .calendar-add-details{margin-top:10px}
+}
