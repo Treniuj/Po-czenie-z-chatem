@@ -858,8 +858,6 @@ export default function TreningPage() {
                   <strong>{fmtTime(timer)}</strong>
                   <small>{timerRunning ? (wakeLockActive ? 'Ekran pozostaje aktywny, jeśli urządzenie wspiera tę funkcję' : 'Odliczanie zostanie przeliczone po powrocie do strony') : 'Timer odpoczynku'}</small>
                   <div><button onClick={() => { if(timerRunning){setTimerRunning(false);setTimerEndsAt(null);} else if(timer>0){setTimerEndsAt(Date.now()+timer*1000);setTimerRunning(true);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button><button onClick={() => { setTimer(0); setTimerRunning(false); setTimerEndsAt(null); try{localStorage.removeItem('treniuj_rest_timer')}catch{} }}>Reset</button></div>
-                  <button className="btn ghost small" type="button" onClick={requestTrainingNotifications}>{notificationPermission === 'granted' && soundEnabled ? 'Dźwięk i powiadomienia włączone ✓' : 'Włącz dźwięk i powiadomienia'}</button>
-                  <small>{soundEnabled ? 'Dźwięk końca przerwy jest włączony.' : 'Włącz zgodę i dźwięk. Przeglądarka może też wymagać zezwolenia w ustawieniach systemu.'} Powiadomienia poza stroną zależą od przeglądarki i ustawień urządzenia.</small>
                 </div></details>
 
                 <div className="training-navigation">
