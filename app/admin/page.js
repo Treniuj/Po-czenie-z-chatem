@@ -16,6 +16,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState('plans');
   const [plans, setPlans] = useState([]);
   const [exercises, setExercises] = useState([]);
+  const [mediaDrafts, setMediaDrafts] = useState({});
   const [categories, setCategories] = useState([]);
   const [units, setUnits] = useState([]);
   const [selectedPlan, setSelectedPlan] = useState('');
@@ -37,15 +38,17 @@ export default function AdminPage() {
 
   async function load() {
     setError('');
-    const [{ data: p, error: pe }, { data: ex, error: ee }, { data: cat, error: ce }] = await Promise.all([
+    const [{ data: p, error: pe }, { data: ex, error: ee }, { data: cat, error: ce }, { data: drafts, error: de }] = await Promise.all([
       sb.from('plans').select('*').order('sort_order'),
       sb.from('exercises').select('*').order('name'),
       sb.from('categories').select('*').order('name'),
+      sb.from('exercise_media_drafts').select('*'),
     ]);
-    if (pe || ee || ce) throw pe || ee || ce;
+    if (pe || ee || ce || de) throw pe || ee || ce || de;
     setPlans(p || []);
     setExercises(ex || []);
     setCategories(cat || []);
+    setMediaDrafts(Object.fromEntries((drafts || []).map(d => [d.exercise_id, { photo1_url: d.photo1_url || '', photo2_url: d.photo2_url || '' }])));
     if (!selectedPlan && p?.length) setSelectedPlan(p[0].id);
   }
 
@@ -144,6 +147,19 @@ export default function AdminPage() {
     }, 'Dodano relację między ćwiczeniami.');
   }
 
+  function updateMediaDraft(exerciseId, field, value) {
+    setMediaDrafts(current => ({ ...current, [exerciseId]: { photo1_url: '', photo2_url: '', ...(current[exerciseId] || {}), [field]: value } }));
+  }
+
+  async function saveMediaDraft(item) {
+    const draft = mediaDrafts[item.id] || { photo1_url: '', photo2_url: '' };
+    await runSave(async () => {
+      const { data: { user } } = await sb.auth.getUser();
+      const { error: e } = await sb.from('exercise_media_drafts').upsert({ exercise_id: item.id, photo1_url: draft.photo1_url.trim(), photo2_url: draft.photo2_url.trim(), updated_at: new Date().toISOString(), updated_by: user?.id || null }, { onConflict: 'exercise_id' });
+      if (e) throw e;
+    }, 'Zapisano materiały robocze. Nie są jeszcze widoczne w bibliotece.');
+  }
+
   async function toggleExercise(item) {
     await runSave(async () => {
       const { error: e } = await sb.from('exercises').update({ published: !item.published }).eq('id', item.id);
@@ -196,6 +212,7 @@ export default function AdminPage() {
     <nav className="admin-tabs">
       <button className={tab === 'plans' ? 'active' : ''} onClick={() => setTab('plans')}>Plany i treningi</button>
       <button className={tab === 'exercises' ? 'active' : ''} onClick={() => setTab('exercises')}>Ćwiczenia</button>
+      <button className={tab === 'media' ? 'active' : ''} onClick={() => setTab('media')}>Materiały ćwiczeń</button>
       <button className={tab === 'content' ? 'active' : ''} onClick={() => setTab('content')}>Jedzenie i regeneracja</button>
       <button className={tab === 'users' ? 'active' : ''} onClick={() => setTab('users')}>Użytkownicy i dostępy</button>
     </nav>
@@ -245,6 +262,32 @@ export default function AdminPage() {
         </form>
       </section>
     </div>}
+
+    {tab === 'media' && <section className="training-card">
+      <div className="admin-users-head"><div><h2>Materiały ćwiczeń</h2><p className="hint">Dodawaj dwa obrazki do każdego ćwiczenia. To wersje robocze — nie zmieniają biblioteki widocznej dla użytkowników.</p></div><span className="badge">Robocze</span></div>
+      {categories.map(category => {
+        const items = exercises.filter(item => item.category_id === category.id && item.published);
+        if (!items.length) return null;
+        return <div key={category.id} className="exercise-media-category"><h3>{category.name}</h3>
+          <div className="exercise-media-grid">{items.map(item => {
+            const draft = mediaDrafts[item.id] || { photo1_url: '', photo2_url: '' };
+            return <article className="exercise-media-card" key={item.id}>
+              <h4>{item.name}</h4>
+              <div className="admin-two">
+                <label>Obrazek 1<input type="url" placeholder="https://…" value={draft.photo1_url} onChange={e => updateMediaDraft(item.id, 'photo1_url', e.target.value)}/></label>
+                <label>Obrazek 2<input type="url" placeholder="https://…" value={draft.photo2_url} onChange={e => updateMediaDraft(item.id, 'photo2_url', e.target.value)}/></label>
+              </div>
+              <div className="exercise-media-preview">
+                {draft.photo1_url ? <img src={draft.photo1_url} alt={`${item.name} — obrazek 1`} /> : <div>Obrazek 1 — brak</div>}
+                {draft.photo2_url ? <img src={draft.photo2_url} alt={`${item.name} — obrazek 2`} /> : <div>Obrazek 2 — brak</div>}
+              </div>
+              <button className="btn small" onClick={() => saveMediaDraft(item)} disabled={saving}>Zapisz wersję roboczą</button>
+            </article>;
+          })}</div>
+        </div>;
+      })}
+      <p className="hint">Publikację całego zestawu dodamy dopiero po zakończeniu i sprawdzeniu wszystkich kategorii.</p>
+    </section>}
 
     {tab === 'users' && <section className="training-card">
       <div className="admin-users-head"><div><h2>Użytkownicy ({users.length})</h2><p className="hint">Lista kont, okresy dostępu i zapisane zakupy.</p></div><button className="btn small ghost" onClick={() => runSave(refreshUsers, 'Odświeżono listę użytkowników.')} disabled={saving}>Odśwież</button></div>
