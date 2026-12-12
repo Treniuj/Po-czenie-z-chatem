@@ -35,6 +35,7 @@ export default function AdminPage() {
   const [users, setUsers] = useState([]);
   const [selectedUser, setSelectedUser] = useState('');
   const [saving, setSaving] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState('');
 
   async function load() {
     setError('');
@@ -160,6 +161,45 @@ export default function AdminPage() {
     }, 'Zapisano materiały robocze. Nie są jeszcze widoczne w bibliotece.');
   }
 
+
+  async function uploadMediaFile(item, field, file) {
+    if (!file) return;
+    if (!['image/webp', 'image/png', 'image/jpeg'].includes(file.type)) {
+      setError('Wybierz plik WebP, PNG lub JPG.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Obrazek może mieć maksymalnie 5 MB.');
+      return;
+    }
+    setError(''); setMessage('');
+    setUploadingMedia(item.id + ':' + field);
+    try {
+      const ext = file.type === 'image/webp' ? 'webp' : file.type === 'image/png' ? 'png' : 'jpg';
+      const path = item.id + '/' + field + '-' + Date.now() + '.' + ext;
+      const { error: uploadError } = await sb.storage.from('exercise-media').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '31536000' });
+      if (uploadError) throw uploadError;
+      const { data: publicData } = sb.storage.from('exercise-media').getPublicUrl(path);
+      const current = mediaDrafts[item.id] || { photo1_url: '', photo2_url: '' };
+      const next = { ...current, [field]: publicData.publicUrl };
+      const { data: { user } } = await sb.auth.getUser();
+      const { error: saveError } = await sb.from('exercise_media_drafts').upsert({
+        exercise_id: item.id,
+        photo1_url: next.photo1_url || '',
+        photo2_url: next.photo2_url || '',
+        updated_at: new Date().toISOString(),
+        updated_by: user?.id || null
+      }, { onConflict: 'exercise_id' });
+      if (saveError) throw saveError;
+      setMediaDrafts(currentDrafts => ({ ...currentDrafts, [item.id]: next }));
+      setMessage('Przesłano obrazek i zapisano go jako wersję roboczą.');
+    } catch (e) {
+      setError(e.message || 'Nie udało się przesłać obrazka.');
+    } finally {
+      setUploadingMedia('');
+    }
+  }
+
   async function toggleExercise(item) {
     await runSave(async () => {
       const { error: e } = await sb.from('exercises').update({ published: !item.published }).eq('id', item.id);
@@ -274,14 +314,14 @@ export default function AdminPage() {
             return <article className="exercise-media-card" key={item.id}>
               <h4>{item.name}</h4>
               <div className="admin-two">
-                <label>Obrazek 1<input type="url" placeholder="https://…" value={draft.photo1_url} onChange={e => updateMediaDraft(item.id, 'photo1_url', e.target.value)}/></label>
-                <label>Obrazek 2<input type="url" placeholder="https://…" value={draft.photo2_url} onChange={e => updateMediaDraft(item.id, 'photo2_url', e.target.value)}/></label>
+                <label>Obrazek 1 — wybierz plik<input type="file" accept="image/webp,image/png,image/jpeg" onChange={e => uploadMediaFile(item, 'photo1_url', e.target.files?.[0])}/></label>
+                <label>Obrazek 2 — wybierz plik<input type="file" accept="image/webp,image/png,image/jpeg" onChange={e => uploadMediaFile(item, 'photo2_url', e.target.files?.[0])}/></label>
               </div>
               <div className="exercise-media-preview">
                 {draft.photo1_url ? <img src={draft.photo1_url} alt={`${item.name} — obrazek 1`} /> : <div>Obrazek 1 — brak</div>}
                 {draft.photo2_url ? <img src={draft.photo2_url} alt={`${item.name} — obrazek 2`} /> : <div>Obrazek 2 — brak</div>}
               </div>
-              <button className="btn small" onClick={() => saveMediaDraft(item)} disabled={saving}>Zapisz wersję roboczą</button>
+              <button className="btn small" onClick={() => saveMediaDraft(item)} disabled={saving || Boolean(uploadingMedia)}>Zapisz wersję roboczą</button>
             </article>;
           })}</div>
         </div>;
