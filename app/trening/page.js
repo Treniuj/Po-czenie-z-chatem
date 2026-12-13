@@ -18,6 +18,12 @@ function getYouTubeEmbedUrl(url) {
   } catch { return null; }
 }
 
+function getNextWorkoutId(workouts, lastCompletedWorkoutId) {
+  if (!Array.isArray(workouts) || workouts.length === 0) return '';
+  const lastIndex = workouts.findIndex((workout) => workout.id === lastCompletedWorkoutId);
+  return workouts[(lastIndex + 1) % workouts.length]?.id || workouts[0].id;
+}
+
 const fmtTime = (seconds) => {
   const safe = Math.max(0, Number(seconds) || 0);
   return String(Math.floor(safe / 60)).padStart(2, '0') + ':' + String(safe % 60).padStart(2, '0');
@@ -273,6 +279,20 @@ export default function TreningPage() {
           workouts = data || [];
         }
 
+        let lastCompletedWorkoutId = null;
+        if (workouts.length) {
+          const { data: lastCompleted, error: historyError } = await sb.from('workouts')
+            .select('plan_workout_id')
+            .eq('user_id', user.id)
+            .eq('status', 'completed')
+            .in('plan_workout_id', workouts.map((item) => item.id))
+            .order('completed_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+          if (historyError) throw historyError;
+          lastCompletedWorkoutId = lastCompleted?.plan_workout_id || null;
+        }
+
         if (cancelled) return;
         const savedProgressions = { ...DEFAULT_PROGRESSION, ...Object.fromEntries(Object.keys(DEFAULT_PROGRESSION).map(key => [key, profile?.[key] || DEFAULT_PROGRESSION[key]])) };
         setProgressionPrefs(savedProgressions);
@@ -283,7 +303,7 @@ export default function TreningPage() {
         setExerciseOptions(libraryRows || []);
         setAvailablePlans(plans);
         setPlanWorkouts(workouts);
-        setSelectedWorkoutId(inProgress?.plan_workout_id || workouts[0]?.id || '');
+        setSelectedWorkoutId(inProgress?.plan_workout_id || getNextWorkoutId(workouts, lastCompletedWorkoutId));
         setMode(inProgress?.mode === 'circuit' ? 'circuit' : 'standard');
         setState({ loading: false, nickname: profile?.nickname || 'sportowcu', planId, error: '' });
 
@@ -598,8 +618,22 @@ export default function TreningPage() {
       const { data: workouts, error: workoutsError } = await sb.from('plan_workouts')
         .select('id, name, position, approx_minutes').eq('plan_id', planId).order('position');
       if (workoutsError) throw workoutsError;
-      setPlanWorkouts(workouts || []);
-      setSelectedWorkoutId(workouts?.[0]?.id || '');
+      const availableWorkouts = workouts || [];
+      let lastCompletedWorkoutId = null;
+      if (availableWorkouts.length) {
+        const { data: lastCompleted, error: historyError } = await sb.from('workouts')
+          .select('plan_workout_id')
+          .eq('user_id', user.id)
+          .eq('status', 'completed')
+          .in('plan_workout_id', availableWorkouts.map((item) => item.id))
+          .order('completed_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (historyError) throw historyError;
+        lastCompletedWorkoutId = lastCompleted?.plan_workout_id || null;
+      }
+      setPlanWorkouts(availableWorkouts);
+      setSelectedWorkoutId(getNextWorkoutId(availableWorkouts, lastCompletedWorkoutId));
       setState((s) => ({ ...s, planId }));
     } catch (error) {
       setState((s) => ({ ...s, error: error.message || 'Nie udało się zmienić planu.' }));
@@ -737,6 +771,9 @@ export default function TreningPage() {
       }).eq('id', activeWorkout.id);
       if (error) throw error;
       const finishedSetCount = Object.values(sets).filter((value) => Number(value) > 0).length;
+      if (activeWorkout.plan_workout_id) {
+        setSelectedWorkoutId(getNextWorkoutId(planWorkouts, activeWorkout.plan_workout_id));
+      }
       setCompletionSummary({ workoutId: activeWorkout.id, duration, finishedSetCount });
       setActiveWorkout(null);
       setExercises([]);
