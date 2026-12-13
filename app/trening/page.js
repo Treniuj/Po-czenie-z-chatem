@@ -76,6 +76,8 @@ export default function TreningPage() {
   const [timerReset, setTimerReset] = useState(false);
   const setSubmitInFlightRef = useRef(false);
   const restTransitionInFlightRef = useRef(false);
+  const hydratedWorkoutIdRef = useRef(null);
+  const timerRestoredRef = useRef(false);
   const [skipped, setSkipped] = useState([]);
   const [mode, setMode] = useState('standard');
   const [note, setNote] = useState('');
@@ -234,7 +236,10 @@ export default function TreningPage() {
     const savedActiveIndex = ids.indexOf(workout.session_data?.activeExerciseId);
     setActiveIndex(savedActiveIndex >= 0 ? savedActiveIndex : 0);
     setCircuitRound(Math.max(1, Number(workout.session_data?.circuitRound) || 1));
-    const savedTransition = workout.session_data?.pendingTransition || (() => { try { return JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null')?.pendingTransition || null; } catch { return null; } })();
+    const storedRestState = (() => { try { return JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null'); } catch { return null; } })();
+    const savedTransition = storedRestState?.workoutId === workout.id
+      ? storedRestState.pendingTransition || workout.session_data?.pendingTransition || null
+      : workout.session_data?.pendingTransition || null;
     setPendingTransition(savedTransition);
     const selected = withOverrides[savedActiveIndex >= 0 ? savedActiveIndex : 0];
     setRestSeconds(getExerciseRestSeconds(selected));
@@ -255,13 +260,14 @@ export default function TreningPage() {
     if (savedTransition) {
       try {
         const storedTimer = JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null');
-        if (!storedTimer) setTimer(Math.max(0, Number(savedTransition.remainingSeconds) || 0));
+        if (!storedTimer || storedTimer.workoutId !== workout.id) setTimer(Math.max(0, Number(savedTransition.remainingSeconds) || 0));
       } catch { setTimer(Math.max(0, Number(savedTransition.remainingSeconds) || 0)); }
     } else {
       setTimer(0);
       setTimerRunning(false);
       setTimerEndsAt(null);
     }
+    hydratedWorkoutIdRef.current = workout.id;
   }, [sb, progressionPrefs]);
 
   useEffect(() => {
@@ -348,7 +354,7 @@ export default function TreningPage() {
   }, [sb, router]);
 
   useEffect(() => {
-    if (!activeWorkout) return;
+    if (!activeWorkout || hydratedWorkoutIdRef.current !== activeWorkout.id) return;
     try { localStorage.setItem('treniuj_workout_drafts_' + activeWorkout.id, JSON.stringify(setDrafts)); } catch {}
   }, [activeWorkout?.id, setDrafts]);
 
@@ -431,6 +437,7 @@ export default function TreningPage() {
   }, [timerRunning, timerEndsAt, playTimerSound]);
 
   useEffect(() => {
+    if (!timerRestoredRef.current || !activeWorkout || hydratedWorkoutIdRef.current !== activeWorkout.id) return;
     try {
       if (pendingTransition) {
         localStorage.setItem('treniuj_rest_timer', JSON.stringify({ endsAt: timerRunning ? timerEndsAt : null, remainingSeconds: timer, running: timerRunning, reset: timerReset, workoutId: activeWorkout?.id || null, pendingTransition }));
@@ -450,7 +457,7 @@ export default function TreningPage() {
       } else if (saved?.pendingTransition) {
         setTimer(0); setTimerRunning(false); setTimerReset(false);
       } else localStorage.removeItem('treniuj_rest_timer');
-    } catch {}
+    } catch {} finally { timerRestoredRef.current = true; }
   }, []);
 
   useEffect(() => {
