@@ -237,9 +237,15 @@ export default function TreningPage() {
     const savedActiveIndex = ids.indexOf(workout.session_data?.activeExerciseId);
     setActiveIndex(savedActiveIndex >= 0 ? savedActiveIndex : 0);
     setCircuitRound(Math.max(1, Number(workout.session_data?.circuitRound) || 1));
-    // Baza jest źródłem prawdy o tym, czy przerwa nadal trwa.
-    // localStorage przechowuje wyłącznie dokładny stan odliczania.
-    const savedTransition = workout.session_data?.pendingTransition || null;
+    // Baza jest źródłem prawdy. Lokalny zapis jest awaryjnym odzyskiem
+    // wyłącznie wtedy, gdy zapis przejścia do bazy wcześniej się nie udał.
+    const storedRestState = (() => { try { return JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null'); } catch { return null; } })();
+    const databaseTransition = workout.session_data?.pendingTransition || null;
+    const savedTransition = databaseTransition || (
+      storedRestState?.workoutId === workout.id && storedRestState.pendingTransition?.saveFailed
+        ? storedRestState.pendingTransition
+        : null
+    );
     setPendingTransition(savedTransition);
     const selected = withOverrides[savedActiveIndex >= 0 ? savedActiveIndex : 0];
     setRestSeconds(savedTransition?.durationSeconds != null ? Math.max(0, Number(savedTransition.durationSeconds) || 0) : getExerciseRestSeconds(selected));
@@ -666,6 +672,34 @@ export default function TreningPage() {
     } finally { setBusy(false); }
   }
 
+  async function retryPendingTransition() {
+    if (!activeWorkout || !pendingTransition || busy) return;
+    if (!pendingTransition.saveFailed) {
+      setPendingTransition(current => current ? { ...current, blocked: false } : current);
+      return;
+    }
+    setBusy(true);
+    setState(current => ({ ...current, error: '' }));
+    try {
+      const transition = { ...pendingTransition, blocked: false, saveFailed: false };
+      const saved = await saveSession({
+        activeExerciseId: currentExercise?.id || activeWorkout.session_data?.activeExerciseId,
+        circuitRound,
+        pendingTransition: transition,
+        restSeconds: transition.durationSeconds,
+      });
+      if (!saved) return;
+      setPendingTransition(transition);
+      const startedTimer = resumeRestTimer(transition.remainingSeconds || transition.durationSeconds);
+      setTimer(startedTimer.remainingSeconds);
+      setTimerEndsAt(startedTimer.endsAt);
+      setTimerRunning(startedTimer.running);
+      setTimerReset(startedTimer.reset);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function confirmCurrentSet() {
     if (!activeWorkout || !currentExercise || busy || setSubmitInFlightRef.current || pendingTransition) return;
     setSubmitInFlightRef.current = true;
@@ -701,7 +735,14 @@ export default function TreningPage() {
       }
       const transition = { nextIndex: nextStep.index, nextRound: nextStep.round, durationSeconds: duration, remainingSeconds: duration };
       const transitionSaved = await saveSession({ activeExerciseId: currentExercise.id, circuitRound, pendingTransition: transition, restSeconds: duration });
-      if (!transitionSaved) return;
+      if (!transitionSaved) {
+        const blockedTransition = { ...transition, blocked: true, saveFailed: true };
+        setPendingTransition(blockedTransition);
+        setRestSeconds(duration);
+        setTimer(duration); setTimerRunning(false); setTimerEndsAt(null); setTimerReset(true);
+        setState(current => ({ ...current, error: 'Wynik serii zapisany. Nie udało się zapisać przerwy — ponów próbę.' }));
+        return;
+      }
       setPendingTransition(transition);
       const startedTimer = resumeRestTimer(duration);
       setRestSeconds(duration); setTimer(startedTimer.remainingSeconds); setTimerEndsAt(startedTimer.endsAt); setTimerRunning(startedTimer.running); setTimerReset(startedTimer.reset);
@@ -1204,7 +1245,7 @@ export default function TreningPage() {
                         <div>
                           <button type="button" className="training-timer-toggle" disabled={!pendingTransition || busy} aria-label={timerRunning ? 'Wstrzymaj odliczanie' : 'Wznów odliczanie'} onClick={() => { if(timerRunning){const pausedTimer = pauseRestTimer(timerEndsAt); setTimer(pausedTimer.remainingSeconds); setTimerRunning(pausedTimer.running); setTimerEndsAt(pausedTimer.endsAt); setTimerReset(pausedTimer.reset); const paused = { ...pendingTransition, remainingSeconds: pausedTimer.remainingSeconds }; setPendingTransition(paused); saveSession({ pendingTransition: paused, restSeconds });} else if(timer>0){const resumedTimer = resumeRestTimer(timer); setTimer(resumedTimer.remainingSeconds); setTimerEndsAt(resumedTimer.endsAt); setTimerRunning(resumedTimer.running); setTimerReset(resumedTimer.reset);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button>
                           <button type="button" className="training-timer-reset" disabled={!pendingTransition || busy} onClick={() => { const resetTimer = resetRestTimer(restSeconds); const resetTransition = { ...pendingTransition, durationSeconds: resetTimer.remainingSeconds, remainingSeconds: resetTimer.remainingSeconds }; setPendingTransition(resetTransition); setTimer(resetTimer.remainingSeconds); setTimerRunning(resetTimer.running); setTimerEndsAt(resetTimer.endsAt); setTimerReset(resetTimer.reset); saveSession({ pendingTransition: resetTransition, restSeconds }); }}>Reset</button>
-                          {pendingTransition?.blocked && <button type="button" className="btn small" onClick={() => setPendingTransition(current => current ? { ...current, blocked: false } : current)}>Ponów przejście</button>}
+                          {pendingTransition?.blocked && <button type="button" className="btn small" disabled={busy} onClick={retryPendingTransition}>{pendingTransition.saveFailed ? 'Ponów zapis przerwy' : 'Ponów przejście'}</button>}
                         </div>
                       </div>
                     </div>
