@@ -1009,7 +1009,7 @@ export default function TreningPage() {
                 const isCurrent = currentExercise?.id === item.id;
                 const isExpanded = expandedExerciseId === item.id;
                 return <li key={item.id}>
-                  <div className="training-exercise-modal-row">
+                  <div className={"training-exercise-modal-row" + (isCurrent ? " is-current" : "")}>
                     <button type="button" disabled={busy} className={'training-exercise-modal-select ' + (isCurrent ? 'is-current ' : '') + (skipped.includes(item.id) ? 'is-skipped ' : '')} onClick={() => {
                       if (isCurrent) { setShowExerciseList(false); return; }
                       setPendingExerciseChange({ item, index });
