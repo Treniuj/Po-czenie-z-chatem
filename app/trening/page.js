@@ -510,11 +510,14 @@ export default function TreningPage() {
     const pauseWorkout = async () => {
       if (pauseInFlight || autoPaused) return;
       pauseInFlight = true;
+      const pausedRest = pendingTransition && timerRunning && timerEndsAt ? pauseRestTimer(timerEndsAt) : null;
+      const persistedTransition = pausedRest ? { ...pendingTransition, remainingSeconds: pausedRest.remainingSeconds } : pendingTransition;
       const sessionData = {
         ...(activeWorkout.session_data || {}),
         hiddenAt: null,
         autoPaused: true,
         pausedAt: new Date().toISOString(),
+        ...(persistedTransition ? { pendingTransition: persistedTransition } : {}),
       };
       const { error } = await sb.from('workouts')
         .update({ session_data: sessionData, updated_at: new Date().toISOString() })
@@ -526,6 +529,10 @@ export default function TreningPage() {
       }
       try { localStorage.removeItem(storageKey); } catch {}
       setActiveWorkout(current => current ? { ...current, session_data: sessionData } : current);
+      if (pausedRest) {
+        setTimer(pausedRest.remainingSeconds); setTimerRunning(false); setTimerEndsAt(null); setTimerReset(false);
+        setPendingTransition(persistedTransition);
+      }
       setAutoPaused(true);
     };
 
@@ -581,7 +588,7 @@ export default function TreningPage() {
       if (autoPauseTimerRef.current) window.clearTimeout(autoPauseTimerRef.current);
       autoPauseTimerRef.current = null;
     };
-  }, [activeWorkout?.id, activeWorkout?.session_data?.autoPaused, sb]);
+  }, [activeWorkout?.id, activeWorkout?.session_data?.autoPaused, sb, autoPaused, timerRunning, timerEndsAt, pendingTransition]);
 
   useEffect(() => {
     const nodes = document.querySelectorAll('.training-success,.training-top');
@@ -622,11 +629,11 @@ export default function TreningPage() {
   }, [activeWorkout, sb, exercises, skipped, activeIndex, restSeconds, note, mode]);
 
   useEffect(() => {
-    if (!activeWorkout || !pendingTransition || pendingTransition.blocked || timerRunning || timer > 0 || busy) return;
+    if (!activeWorkout || activeWorkout.session_data?.autoPaused || autoPaused || !pendingTransition || pendingTransition.blocked || timerRunning || timer > 0 || busy) return;
     if (restTransitionInFlightRef.current) return;
     restTransitionInFlightRef.current = true;
     advanceAfterRest(pendingTransition).finally(() => { restTransitionInFlightRef.current = false; });
-  }, [activeWorkout?.id, pendingTransition, timerRunning, timer, busy]);
+  }, [activeWorkout?.id, activeWorkout?.session_data?.autoPaused, autoPaused, pendingTransition, timerRunning, timer, busy]);
 
   async function advanceAfterRest(transition) {
     if (!activeWorkout || !transition) return false;
