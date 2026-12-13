@@ -3661,3 +3661,18 @@ body.video-modal-open{
 .training-exercise-confirm p strong{color:var(--ink)!important}
 .training-exercise-confirm-actions{display:flex!important;justify-content:flex-end!important;gap:10px!important;margin-top:22px!important}
 .training-exercise-confirm-actions button{min-width:94px!important}
+
+
+/* Wyśrodkowanie trzech akcji w aktywnym treningu. */
+.training-main .training-action-row{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  justify-content:center;
+  justify-items:stretch;
+  align-items:center;
+  width:100%;
+  margin-left:auto;
+  margin-right:auto;
+}
+.training-main .training-action-item{width:100%;box-sizing:border-box;}
+.training-main .training-action-button{width:100%;justify-content:center;text-align:center;}
