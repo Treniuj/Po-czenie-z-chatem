@@ -4260,3 +4260,43 @@ body.training-modal-scroll-locked{
     width:100%!important;box-sizing:border-box!important;margin-top:13px!important;
   }
 }
+
+
+/* Ostatni szlif: podpisy akcji nie mogą łamać się w połowie wyrazów
+   ani optycznie opadać pod ikonę na wąskich ekranach. */
+.training-main details.training-action-item > summary.training-action-button{
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  gap:5px!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  hyphens:none!important;
+}
+.training-main details.training-action-item > summary.training-action-button > span{
+  display:block!important;
+  flex:0 1 auto!important;
+  align-self:center!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:center!important;
+  line-height:1.12!important;
+  white-space:normal!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  hyphens:none!important;
+}
+@media(max-width:600px){
+  .training-main details.training-action-item > summary.training-action-button{
+    min-height:82px!important;
+    height:82px!important;
+    padding:8px 4px!important;
+    gap:4px!important;
+  }
+  .training-main details.training-action-item > summary.training-action-button > span{
+    font-size:12px!important;
+    line-height:1.12!important;
+  }
+}
