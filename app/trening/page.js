@@ -86,6 +86,8 @@ export default function TreningPage() {
   const previewRequestRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [showExerciseList, setShowExerciseList] = useState(false);
+  const [pendingExerciseChange, setPendingExerciseChange] = useState(null);
+  const [expandedExerciseId, setExpandedExerciseId] = useState(null);
   const [circuitRound, setCircuitRound] = useState(1);
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
 
@@ -1005,20 +1007,55 @@ export default function TreningPage() {
               {orderedExercises.map((item, index) => {
                 const isDone = Array.from({length:item.sets},(_,i)=>Number(sets[item.id+':'+(i+1)]||0)>0).every(Boolean) && item.sets>0;
                 const isCurrent = currentExercise?.id === item.id;
+                const isExpanded = expandedExerciseId === item.id;
                 return <li key={item.id}>
-                  <button type="button" disabled={busy} className={(isCurrent ? 'is-current ' : '') + (skipped.includes(item.id) ? 'is-skipped ' : '')} onClick={() => {
-                    setActiveIndex(index);
-                    setRestSeconds(item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60);
-                    saveSession({activeExerciseId:item.id,restSeconds:item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60});
-                    setShowExerciseList(false);
-                  }}>
-                    <span className="training-exercise-modal-number">{isDone ? '✓' : index+1}</span>
-                    <span className="training-exercise-modal-name"><strong>{item.exercise.name}</strong><small>{item.sets} serii · {item.exercise.reps_min}–{item.exercise.reps_max} {item.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</small></span>
-                    {isCurrent ? <span className="training-exercise-modal-status">Teraz</span> : isDone ? <span className="training-exercise-modal-done">Gotowe</span> : <span className="training-exercise-modal-arrow">›</span>}
-                  </button>
+                  <div className="training-exercise-modal-row">
+                    <button type="button" disabled={busy} className={'training-exercise-modal-select ' + (isCurrent ? 'is-current ' : '') + (skipped.includes(item.id) ? 'is-skipped ' : '')} onClick={() => {
+                      if (isCurrent) { setShowExerciseList(false); return; }
+                      setPendingExerciseChange({ item, index });
+                    }}>
+                      <span className="training-exercise-modal-number">{isDone ? '✓' : index+1}</span>
+                      <span className="training-exercise-modal-name"><strong>{item.exercise.name}</strong></span>
+                      {isCurrent ? <span className="training-exercise-modal-status">Teraz</span> : isDone ? <span className="training-exercise-modal-done">Gotowe</span> : null}
+                    </button>
+                    <button type="button" className="training-exercise-modal-expand" aria-label={(isExpanded ? 'Zwiń' : 'Rozwiń') + ' szczegóły: ' + item.exercise.name} aria-expanded={isExpanded} onClick={() => setExpandedExerciseId(isExpanded ? null : item.id)}>
+                      <span aria-hidden="true">{isExpanded ? '⌄' : '›'}</span>
+                    </button>
+                  </div>
+                  {isExpanded && <div className="training-exercise-modal-details">
+                    <span><strong>{item.sets}</strong> {item.sets === 1 ? 'seria' : 'serie'}</span>
+                    <span><strong>{item.exercise.reps_min}–{item.exercise.reps_max}</strong> {item.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'}</span>
+                  </div>}
                 </li>;
               })}
             </ol>
+          </section>
+        </div>
+      ), document.body)}
+
+      {pendingExerciseChange && activeWorkout && typeof document !== 'undefined' && createPortal((
+        <div className="training-exercise-confirm-backdrop" role="presentation" onClick={() => setPendingExerciseChange(null)}>
+          <section className="training-exercise-confirm" role="dialog" aria-modal="true" aria-labelledby="training-exercise-confirm-title" onClick={event => event.stopPropagation()}>
+            <h2 id="training-exercise-confirm-title">Zmienić ćwiczenie?</h2>
+            <p>Czy na pewno chcesz przejść do ćwiczenia <strong>{pendingExerciseChange.item.exercise.name}</strong>?</p>
+            <div className="training-exercise-confirm-actions">
+              <button type="button" className="btn ghost small" disabled={busy} onClick={() => setPendingExerciseChange(null)}>Anuluj</button>
+              <button type="button" className="btn small" disabled={busy} onClick={async () => {
+                if (!pendingExerciseChange || busy) return;
+                const { item, index } = pendingExerciseChange;
+                const rest = item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60;
+                setBusy(true);
+                setState(current => ({ ...current, error: '' }));
+                setActiveIndex(index);
+                setRestSeconds(rest);
+                const saved = await saveSession({ activeExerciseId: item.id, restSeconds: rest });
+                setBusy(false);
+                if (saved) {
+                  setPendingExerciseChange(null);
+                  setShowExerciseList(false);
+                }
+              }}>Tak</button>
+            </div>
           </section>
         </div>
       ), document.body)}
