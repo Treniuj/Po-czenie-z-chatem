@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
@@ -981,7 +982,8 @@ export default function TreningPage() {
         </div>
       )}
 
-      {showExerciseList && activeWorkout && (
+      {showExerciseList && activeWorkout && typeof document !== 'undefined' && createPortal((
+
         <div className="training-exercise-modal" role="presentation" onClick={() => setShowExerciseList(false)}>
           <section className="training-exercise-modal-card" role="dialog" aria-modal="true" aria-labelledby="training-exercise-modal-title" onClick={(event) => event.stopPropagation()}>
             <div className="training-exercise-modal-head">
@@ -1008,7 +1010,7 @@ export default function TreningPage() {
             </ol>
           </section>
         </div>
-      )}
+      ), document.body)}
 
       {activeVideo && <div role="dialog" aria-modal="true" aria-label="Film instruktażowy" onClick={() => setActiveVideo(null)} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,.82)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
         <div onClick={event => event.stopPropagation()} style={{ width: 'min(900px, 100%)', background: '#111', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 20px 70px rgba(0,0,0,.45)' }}>
