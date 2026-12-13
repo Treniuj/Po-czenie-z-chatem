@@ -799,15 +799,7 @@ export default function TreningPage() {
           <h1>Twój trening</h1>
           <p className="hint">Cześć, {state.nickname}. Zapisujemy Twoje serie i czasy na bieżąco.</p>
         </div>}
-        {activeWorkout ? (
-          <>
-          <Link className="training-back-link" href="/panel/"><span aria-hidden="true">←</span> Wróć do panelu</Link>
-          <button type="button" className="training-exercise-menu" onClick={() => setShowExerciseList(true)} aria-label="Pokaż wszystkie ćwiczenia" title="Lista ćwiczeń">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>
-            <span className="training-exercise-menu-count">{orderedExercises.length}</span>
-          </button>
-          </>
-        ) : <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>}
+        {!activeWorkout && <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>}
       </div>
 
       {state.error && <div className="msg err" role="alert">{state.error}</div>}
@@ -910,6 +902,13 @@ export default function TreningPage() {
       {activeWorkout && (
         <div className="training-layout">
           <section className="training-card training-main">
+            <div className="training-card-controls">
+              <Link className="training-back-link" href="/panel/"><span aria-hidden="true">←</span> Wróć do panelu</Link>
+              <button type="button" className="training-exercise-menu" onClick={() => setShowExerciseList(true)} aria-label="Pokaż wszystkie ćwiczenia" title="Lista ćwiczeń">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>
+                <span className="training-exercise-menu-count">{orderedExercises.length}</span>
+              </button>
+            </div>
             <div className="training-session-head training-session-head-compact">
               <span className="training-progress">{completedExercises}/{orderedExercises.length} ćwiczeń</span>
             </div>
