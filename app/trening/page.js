@@ -1152,7 +1152,7 @@ export default function TreningPage() {
                   </div>
                   <div className="training-exercise-title-row">
                     <h3 className="training-exercise-title">{currentExercise.exercise.name}</h3>
-                    <button type="button" className="training-exercise-menu" onClick={() => setShowExerciseList(true)} aria-label="Pokaż wszystkie ćwiczenia" title="Lista ćwiczeń">
+                    <button type="button" className="training-exercise-menu" disabled={Boolean(pendingTransition)} onClick={() => setShowExerciseList(true)} aria-label="Pokaż wszystkie ćwiczenia" title="Lista ćwiczeń">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>
                       <span className="training-exercise-menu-count">{orderedExercises.length}</span>
                     </button>
@@ -1203,7 +1203,7 @@ export default function TreningPage() {
                       <span>Zmień ćwiczenie</span>
                     </summary>
                     <div className="training-action-content">
-                      <label className="training-exercise-change"><span className="training-exercise-change-title">Wybierz inny wariant</span><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                      <label className="training-exercise-change"><span className="training-exercise-change-title">Wybierz inny wariant</span><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy || Boolean(pendingTransition)} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
                       
                     </div>
                   </details>
