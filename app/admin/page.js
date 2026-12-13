@@ -162,6 +162,25 @@ export default function AdminPage() {
   }
 
 
+  async function publishMedia(item) {
+    const draft = mediaDrafts[item.id] || { photo1_url: '', photo2_url: '' };
+    const photo1 = draft.photo1_url.trim();
+    const photo2 = draft.photo2_url.trim();
+    if (!photo1 || !photo2) {
+      setError('Dodaj oba obrazki przed publikacją.');
+      return;
+    }
+    await runSave(async () => {
+      const { data, error: e } = await sb.from('exercises')
+        .update({ photo1_url: photo1, photo2_url: photo2 })
+        .eq('id', item.id)
+        .select('id')
+        .single();
+      if (e) throw e;
+      if (!data?.id) throw new Error('Nie udało się potwierdzić publikacji grafik.');
+    }, 'Opublikowano grafiki ćwiczenia: ' + item.name + '. Są już dostępne w bibliotece.');
+  }
+
   async function uploadMediaFile(item, field, file) {
     if (!file) return;
     if (!['image/webp', 'image/png', 'image/jpeg'].includes(file.type)) {
@@ -304,7 +323,7 @@ export default function AdminPage() {
     </div>}
 
     {tab === 'media' && <section className="training-card">
-      <div className="admin-users-head"><div><h2>Materiały ćwiczeń</h2><p className="hint">Dodawaj dwa obrazki do każdego ćwiczenia. To wersje robocze — nie zmieniają biblioteki widocznej dla użytkowników.</p></div><span className="badge">Robocze</span></div>
+      <div className="admin-users-head"><div><h2>Materiały ćwiczeń</h2><p className="hint">Dodaj dwa obrazki, zapisz wersję roboczą, a następnie opublikuj je, aby pojawiły się w bibliotece i podczas treningu.</p></div><span className="badge">Grafiki</span></div>
       {categories.map(category => {
         const items = exercises.filter(item => item.category_id === category.id && item.published);
         if (!items.length) return null;
@@ -321,12 +340,16 @@ export default function AdminPage() {
                 {draft.photo1_url ? <img src={draft.photo1_url} alt={`${item.name} — obrazek 1`} /> : <div>Obrazek 1 — brak</div>}
                 {draft.photo2_url ? <img src={draft.photo2_url} alt={`${item.name} — obrazek 2`} /> : <div>Obrazek 2 — brak</div>}
               </div>
-              <button className="btn small" onClick={() => saveMediaDraft(item)} disabled={saving || Boolean(uploadingMedia)}>Zapisz wersję roboczą</button>
+              <div className="admin-two">
+                <button className="btn small ghost" onClick={() => saveMediaDraft(item)} disabled={saving || Boolean(uploadingMedia)}>Zapisz wersję roboczą</button>
+                <button className="btn small" onClick={() => publishMedia(item)} disabled={saving || Boolean(uploadingMedia) || !draft.photo1_url || !draft.photo2_url}>Opublikuj grafiki</button>
+              </div>
+              <p className="hint">{item.photo1_url && item.photo2_url ? 'Grafiki są opublikowane.' : 'Grafiki nie są jeszcze opublikowane.'}</p>
             </article>;
           })}</div>
         </div>;
       })}
-      <p className="hint">Publikację całego zestawu dodamy dopiero po zakończeniu i sprawdzeniu wszystkich kategorii.</p>
+      <p className="hint">Publikuj grafiki osobno dla każdego ćwiczenia. Po publikacji pojawią się w bibliotece oraz na ekranie treningu.</p>
     </section>}
 
     {tab === 'users' && <section className="training-card">
