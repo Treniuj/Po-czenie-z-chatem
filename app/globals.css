@@ -3426,3 +3426,109 @@ body.video-modal-open{
   .training-main .training-action-button>svg{flex-basis:19px;width:19px;height:19px}
   .training-main .training-action-content{padding:0 9px 10px}
 }
+
+
+/* Akcje treningowe: otwierane w osobnym, przewijanym oknie 9:16. */
+.training-main .training-action-button::after{
+  content:none!important;
+  display:none!important;
+}
+.training-main .training-action-item[open]{
+  position:static!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.training-main .training-action-item[open]::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:9998;
+  background:rgba(18,18,24,.48);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+}
+.training-main .training-action-item[open] > .training-action-button{
+  position:fixed!important;
+  z-index:10001!important;
+  top:calc(50% - min(45dvh, 80vw))!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  width:min(90vw, 430px, 50.625dvh)!important;
+  height:64px!important;
+  box-sizing:border-box!important;
+  padding:16px 54px 16px 20px!important;
+  display:flex!important;
+  justify-content:flex-start!important;
+  gap:12px!important;
+  border:1px solid #e5e5eb!important;
+  border-bottom:0!important;
+  border-radius:24px 24px 0 0!important;
+  background:#fff!important;
+  color:#24232a!important;
+  font-size:17px!important;
+  text-align:left!important;
+}
+.training-main .training-action-item[open] > .training-action-button::after{
+  content:"×"!important;
+  display:flex!important;
+  position:absolute!important;
+  right:16px!important;
+  top:14px!important;
+  width:34px!important;
+  height:34px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:50%!important;
+  background:#f3f3f6!important;
+  color:#24232a!important;
+  font-size:26px!important;
+  font-weight:400!important;
+  line-height:1!important;
+}
+.training-main .training-action-item[open] > .training-action-content{
+  position:fixed!important;
+  z-index:10000!important;
+  top:50%!important;
+  left:50%!important;
+  transform:translate(-50%,-50%)!important;
+  box-sizing:border-box!important;
+  width:min(90vw, 430px, 50.625dvh)!important;
+  height:min(90dvh, 160vw)!important;
+  aspect-ratio:9 / 16!important;
+  max-height:90dvh!important;
+  margin:0!important;
+  padding:78px 20px 24px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  border:1px solid #e5e5eb!important;
+  border-radius:24px!important;
+  background:#fff!important;
+  box-shadow:0 24px 80px rgba(0,0,0,.2)!important;
+}
+.training-main .training-action-item[open] > .training-action-button{
+  top:calc(50% - min(45dvh, 80vw))!important;
+}
+.training-main .training-action-item[open] > .training-action-content{
+  border-top:0!important;
+}
+.training-main .training-action-item[open] .training-action-content .training-technique{
+  margin-top:0!important;
+}
+@media(max-width:600px){
+  .training-main .training-action-item[open] > .training-action-button{
+    width:min(90vw, 50.625dvh)!important;
+    top:calc(50% - min(45dvh, 80vw))!important;
+    height:60px!important;
+    padding:14px 52px 14px 18px!important;
+    font-size:16px!important;
+  }
+  .training-main .training-action-item[open] > .training-action-content{
+    width:min(90vw, 50.625dvh)!important;
+    height:min(90dvh, 160vw)!important;
+    padding:72px 16px 20px!important;
+    border-radius:24px!important;
+  }
+}
