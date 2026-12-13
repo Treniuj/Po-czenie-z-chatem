@@ -690,7 +690,7 @@ export default function TreningPage() {
       });
       if (!saved) return;
       setPendingTransition(transition);
-      const startedTimer = resumeRestTimer(transition.remainingSeconds || transition.durationSeconds);
+      const startedTimer = resumeRestTimer(transition.remainingSeconds ?? transition.durationSeconds);
       setTimer(startedTimer.remainingSeconds);
       setTimerEndsAt(startedTimer.endsAt);
       setTimerRunning(startedTimer.running);
