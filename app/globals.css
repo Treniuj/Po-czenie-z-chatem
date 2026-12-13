@@ -4300,3 +4300,23 @@ body.training-modal-scroll-locked{
     line-height:1.12!important;
   }
 }
+
+
+/* Wyrównanie podpisów trzech kafelków akcji treningowych do środka. */
+.training-main .training-action-row > details.training-action-item > summary.training-action-button{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
+.training-main .training-action-row > details.training-action-item > summary.training-action-button > span{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:stretch!important;
+  width:100%!important;
+  text-align:center!important;
+  text-indent:0!important;
+  margin-inline:auto!important;
+}
