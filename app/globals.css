@@ -3632,3 +3632,32 @@ body.video-modal-open{
 .training-main .training-navigation>.btn,.training-main .training-navigation>.training-skip-nav{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:49px!important;margin:0!important;padding:9px 7px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:clamp(10px,2.8vw,13px)!important;line-height:1.2!important;border-radius:14px!important}
 .training-main .training-navigation>.training-skip-nav{border:1px solid #e5e5eb!important;background:#fff!important;color:#777681!important;font-weight:700!important}
 @media(max-width:380px){.training-main .training-navigation{grid-template-columns:minmax(0,.72fr) minmax(0,.88fr) minmax(0,1.4fr)!important;gap:6px!important}.training-main .training-navigation>.btn,.training-main .training-navigation>.training-skip-nav{padding:8px 4px!important;font-size:10px!important}}
+
+
+/* Lista ćwiczeń: osobny przycisk wyboru i rozwijania szczegółów. */
+.training-exercise-modal-row{display:flex!important;align-items:center!important;gap:4px!important}
+.training-exercise-modal-row>.training-exercise-modal-select{flex:1 1 auto!important;min-width:0!important}
+.training-exercise-modal-row>.training-exercise-modal-expand{
+  display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;min-height:44px!important;
+  padding:0!important;border:0!important;border-radius:12px!important;background:transparent!important;
+  color:var(--muted)!important;font-size:27px!important;line-height:1!important;cursor:pointer!important;
+}
+.training-exercise-modal-row>.training-exercise-modal-expand:active{background:#f5f5f7!important}
+.training-exercise-modal-details{
+  display:flex!important;gap:18px!important;flex-wrap:wrap!important;margin:0 8px 10px 54px!important;padding:10px 12px!important;
+  border-radius:12px!important;background:#f7f7f9!important;color:var(--muted)!important;font-size:12px!important;
+}
+.training-exercise-modal-details strong{color:var(--ink)!important}
+.training-exercise-confirm-backdrop{
+  position:fixed!important;inset:0!important;z-index:10002!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:20px!important;background:rgba(20,20,24,.48)!important;backdrop-filter:blur(4px)!important;
+}
+.training-exercise-confirm{
+  width:min(390px,100%)!important;padding:24px!important;border:1px solid var(--line)!important;border-radius:22px!important;
+  background:var(--surface)!important;box-shadow:0 24px 80px rgba(0,0,0,.22)!important;
+}
+.training-exercise-confirm h2{margin:0 0 10px!important;color:var(--ink)!important;font-size:20px!important}
+.training-exercise-confirm p{margin:0!important;color:var(--muted)!important;font-size:14px!important;line-height:1.5!important}
+.training-exercise-confirm p strong{color:var(--ink)!important}
+.training-exercise-confirm-actions{display:flex!important;justify-content:flex-end!important;gap:10px!important;margin-top:22px!important}
+.training-exercise-confirm-actions button{min-width:94px!important}
