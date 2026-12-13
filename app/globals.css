@@ -3901,3 +3901,38 @@ body.training-modal-scroll-locked{
   .exercise-accordion .exercise-list-summary h3{font-size:14px}
   .exercise-details-content{padding:0 14px 14px}
 }
+
+
+/* Kontrolki przeniesione do górnych narożników karty treningowej. */
+.training-top-active{display:none!important}
+.training-main{position:relative!important}
+.training-main .training-card-controls{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  min-height:46px!important;
+  margin:0 0 8px!important;
+}
+.training-main .training-card-controls .training-back-link{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:38px!important;
+  margin:0!important;
+  padding:7px 12px!important;
+}
+.training-main .training-card-controls .training-exercise-menu{
+  position:relative!important;
+  flex:0 0 46px!important;
+  width:46px!important;
+  height:46px!important;
+  margin:0!important;
+}
+.training-main .training-session-head-compact{margin:0 0 6px!important}
+.training-main .training-progress-track{margin:0 0 14px!important}
+@media(max-width:600px){
+  .training-main .training-card-controls{min-height:42px!important;margin-bottom:6px!important}
+  .training-main .training-card-controls .training-back-link{min-height:36px!important;font-size:12px!important;padding:6px 10px!important}
+  .training-main .training-card-controls .training-exercise-menu{flex-basis:44px!important;width:44px!important;height:44px!important}
+}
