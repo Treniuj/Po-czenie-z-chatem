@@ -874,6 +874,11 @@ export default function TreningPage() {
 
   async function finishWorkout(setsOverride = null, force = false) {
     if (!activeWorkout || (busy && !force)) return;
+    const hasUnconfirmedDrafts = Object.entries(setDrafts).some(([key, value]) => String(value) !== String(sets[key] ?? ''));
+    if (hasUnconfirmedDrafts) {
+      setState(current => ({ ...current, error: 'Masz niezapisany wynik serii. Zatwierdź go przed zakończeniem treningu.' }));
+      return;
+    }
     const alreadyCompleting = completionTriggeredRef.current === activeWorkout.id;
     if (alreadyCompleting) return;
     completionTriggeredRef.current = activeWorkout.id;
