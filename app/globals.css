@@ -3676,3 +3676,34 @@ body.video-modal-open{
 }
 .training-main .training-action-item{width:100%;box-sizing:border-box;}
 .training-main .training-action-button{width:100%;justify-content:center;text-align:center;}
+
+
+/* Korekta wyrównania wierszy listy ćwiczeń na telefonach. */
+.training-exercise-modal-list li{width:100%!important;box-sizing:border-box!important}
+.training-exercise-modal-row{
+  display:flex!important;align-items:center!important;gap:4px!important;
+  width:100%!important;box-sizing:border-box!important;border-radius:20px!important;
+  background:transparent!important;overflow:hidden!important;
+}
+.training-exercise-modal-row.is-current{background:#fff1f7!important}
+.training-exercise-modal-row>.training-exercise-modal-select{
+  display:flex!important;flex:1 1 0!important;width:auto!important;min-width:0!important;
+  box-sizing:border-box!important;background:transparent!important;border-radius:20px 0 0 20px!important;
+}
+.training-exercise-modal-row>.training-exercise-modal-select.is-current{background:transparent!important}
+.training-exercise-modal-row>.training-exercise-modal-expand{
+  display:grid!important;place-items:center!important;flex:0 0 48px!important;
+  width:48px!important;min-width:48px!important;min-height:66px!important;height:100%!important;
+  box-sizing:border-box!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0 20px 20px 0!important;background:transparent!important;
+  color:var(--muted)!important;font-size:27px!important;line-height:1!important;cursor:pointer!important;
+}
+.training-exercise-modal-details{
+  width:calc(100% - 108px)!important;max-width:none!important;box-sizing:border-box!important;
+  margin:0 0 10px 108px!important;
+}
+@media(max-width:600px){
+  .training-exercise-modal-row>.training-exercise-modal-select{padding-left:8px!important;padding-right:4px!important}
+  .training-exercise-modal-row>.training-exercise-modal-expand{flex-basis:44px!important;width:44px!important;min-width:44px!important}
+  .training-exercise-modal-details{width:calc(100% - 100px)!important;margin-left:100px!important}
+}
