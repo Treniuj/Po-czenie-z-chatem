@@ -409,10 +409,11 @@ export default function AdminPage() {
     {cropEditor && <div className="admin-crop-backdrop" role="dialog" aria-modal="true" aria-label="Kadrowanie obrazka">
       <section className="admin-crop-modal">
         <div className="admin-users-head"><div><h2>Kadruj obrazek</h2><p className="hint">Ustaw przybliżenie i przesuń kadr tak, aby całe ćwiczenie było dobrze widoczne.</p></div><button type="button" className="btn small ghost" onClick={() => setCropEditor(null)} disabled={savingCrop}>Zamknij</button></div>
-        <div className="admin-crop-frame"><img src={cropEditor.url} alt="Podgląd kadrowania" style={{transform:`scale(${cropEditor.zoom})`,objectPosition:`${cropEditor.x}% ${cropEditor.y}%`}} /></div>
-        <label>Przybliżenie <strong>{cropEditor.zoom.toFixed(1)}×</strong><input type="range" min="1" max="3" step="0.1" value={cropEditor.zoom} onChange={e => setCropEditor(v => ({...v,zoom:Number(e.target.value)}))}/></label>
-        <label>Przesunięcie poziome <input type="range" min="0" max="100" value={cropEditor.x} onChange={e => setCropEditor(v => ({...v,x:Number(e.target.value)}))}/></label>
-        <label>Przesunięcie pionowe <input type="range" min="0" max="100" value={cropEditor.y} onChange={e => setCropEditor(v => ({...v,y:Number(e.target.value)}))}/></label>
+        <div className="admin-crop-format"><span>Podgląd kadru</span><strong>4:3 · format domyślny</strong></div>
+        <div className="admin-crop-frame"><img src={cropEditor.url} alt="Podgląd kadrowania 4:3" style={{objectPosition:`${cropEditor.x}% ${cropEditor.y}%`,transform:`scale(${cropEditor.zoom})`}} /></div>
+        <label>Przytnij / przybliż <strong>{cropEditor.zoom.toFixed(1)}×</strong><input aria-label="Przytnij lub przybliż obraz" type="range" min="1" max="3" step="0.1" value={cropEditor.zoom} onChange={e => setCropEditor(v => ({...v,zoom:Number(e.target.value)}))}/></label>
+        <label>Przesuń kadr w poziomie <input aria-label="Przesunięcie kadru w poziomie" type="range" min="0" max="100" value={cropEditor.x} onChange={e => setCropEditor(v => ({...v,x:Number(e.target.value)}))}/></label>
+        <label>Przesuń kadr w pionie <input aria-label="Przesunięcie kadru w pionie" type="range" min="0" max="100" value={cropEditor.y} onChange={e => setCropEditor(v => ({...v,y:Number(e.target.value)}))}/></label>
         <div className="admin-two"><button type="button" className="btn ghost" onClick={() => setCropEditor(v => ({...v,zoom:1,x:50,y:50}))} disabled={savingCrop}>Resetuj kadr</button><button type="button" className="btn" onClick={saveCroppedMedia} disabled={savingCrop}>{savingCrop ? 'Zapisuję…' : 'Zapisz wykadrowany obrazek'}</button></div>
         <p className="hint">Kadr zapisze się jako wersja robocza. Aby pokazać go w bibliotece, opublikuj grafiki ćwiczenia.</p>
       </section>
