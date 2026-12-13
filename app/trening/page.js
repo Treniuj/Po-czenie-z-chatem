@@ -242,7 +242,7 @@ export default function TreningPage() {
       : workout.session_data?.pendingTransition || null;
     setPendingTransition(savedTransition);
     const selected = withOverrides[savedActiveIndex >= 0 ? savedActiveIndex : 0];
-    setRestSeconds(getExerciseRestSeconds(selected));
+    setRestSeconds(savedTransition?.durationSeconds != null ? Math.max(0, Number(savedTransition.durationSeconds) || 0) : getExerciseRestSeconds(selected));
     const { data: savedSets, error: setsError } = await sb
       .from('workout_sets')
       .select('id, plan_workout_exercise_id, set_number, reps, value_unit')
@@ -260,7 +260,10 @@ export default function TreningPage() {
     if (savedTransition) {
       try {
         const storedTimer = JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null');
-        if (!storedTimer || storedTimer.workoutId !== workout.id) setTimer(Math.max(0, Number(savedTransition.remainingSeconds) || 0));
+        if (!storedTimer || storedTimer.workoutId !== workout.id) {
+          setTimer(Math.max(0, Number(savedTransition.remainingSeconds) || 0));
+          setTimerRunning(false); setTimerEndsAt(null); setTimerReset(false);
+        }
       } catch { setTimer(Math.max(0, Number(savedTransition.remainingSeconds) || 0)); }
     } else {
       setTimer(0);
@@ -683,8 +686,8 @@ export default function TreningPage() {
         await advanceAfterRest({ nextIndex: nextStep.index, nextRound: nextStep.round });
         return;
       }
-      const transition = { nextIndex: nextStep.index, nextRound: nextStep.round, remainingSeconds: duration };
-      await saveSession({ pendingTransition: transition, restSeconds: duration });
+      const transition = { nextIndex: nextStep.index, nextRound: nextStep.round, durationSeconds: duration, remainingSeconds: duration };
+      await saveSession({ activeExerciseId: currentExercise.id, circuitRound, pendingTransition: transition, restSeconds: duration });
       setPendingTransition(transition);
       setRestSeconds(duration); setTimer(duration); setTimerEndsAt(Date.now() + duration * 1000); setTimerRunning(true); setTimerReset(false);
     } finally {
@@ -962,7 +965,7 @@ export default function TreningPage() {
   const currentSetNumber = currentExercise
     ? (mode === 'circuit' || currentExercise.progression_category === 'nogi'
       ? circuitRound
-      : Array.from({ length: currentExercise.sets }, (_, index) => index + 1).find(number => sets[currentExercise.id + ':' + number] === undefined) || Math.max(1, currentExercise.sets))
+      : Array.from({ length: currentExercise.sets }, (_, index) => index + 1).find(number => !(Number(sets[currentExercise.id + ':' + number]) > 0)) || Math.max(1, currentExercise.sets))
     : 1;
   const displayedRestMin = currentExercise?.rest_min_seconds ?? currentExercise?.exercise?.rest_seconds;
   const displayedRestMax = currentExercise?.rest_max_seconds ?? displayedRestMin;
@@ -1172,7 +1175,7 @@ export default function TreningPage() {
                     <div className="training-action-content">
                       <div className="training-rest">
                         <div><strong>{displayedRestMin == null ? 'Brak ustawionego odpoczynku' : 'Sugerowany odpoczynek: ' + fmtTime(displayedRestMin) + (displayedRestMax != null && displayedRestMax !== displayedRestMin ? '–' + fmtTime(displayedRestMax) : '')}</strong><span>Przerwa uruchamia się automatycznie po zatwierdzeniu serii</span></div>
-                        <input disabled={timerRunning || (Boolean(pendingTransition) && !timerReset) || busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { const value = Math.max(0, Number(e.target.value) || 0); setRestSeconds(value); if (timerReset) setTimer(value); saveSession({ restSeconds: value, ...(pendingTransition ? { pendingTransition: { ...pendingTransition, remainingSeconds: value } } : {}) }); }} />
+                        <input disabled={timerRunning || (Boolean(pendingTransition) && !timerReset) || busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { const value = Math.max(0, Number(e.target.value) || 0); setRestSeconds(value); if (timerReset) setTimer(value); saveSession({ restSeconds: value, ...(pendingTransition ? { pendingTransition: { ...pendingTransition, durationSeconds: value, remainingSeconds: value } } : {}) }); }} />
                         <span className="hint">Przerwa uruchamia się automatycznie po zatwierdzeniu serii.</span>
                       </div>
                       <div className="training-timer" aria-label="Licznik przerwy">
