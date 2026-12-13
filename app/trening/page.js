@@ -837,15 +837,52 @@ export default function TreningPage() {
                     <div><span className="training-stat-icon">▱</span><span><small>Serie</small><strong>{currentExercise.sets}</strong></span></div>
                     <div><span className="training-stat-icon">↻</span><span><small>{currentExercise.exercise.target_unit === 'seconds' ? 'Czas' : 'Powtórzenia'}</small><strong>{currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max}</strong></span></div>
                   </div>
-                  <details className="training-extra"><summary className="training-action-summary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12 7 4.8Z" /></svg><span>Technika</span></summary>
-                    {currentExercise.exercise.technique && <div className="training-technique"><strong>Technika</strong><p>{currentExercise.exercise.technique}</p></div>}
-                    {currentExercise.exercise.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(currentExercise.exercise.video_url); if (src) setActiveVideo({ title: currentExercise.exercise.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
-                    <label className="training-exercise-change"><span className="training-exercise-change-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15l-3.5-3.5M20 17H5l3.5 3.5" /><path d="M16 3.5 19.5 7 16 10.5M8 13.5 4.5 17 8 20.5" /></svg>Zamień wariant</span><small>Wybierz inną wersję z tej samej kategorii</small><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-                    <button className="training-skip" disabled={busy} onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć ćwiczenie' : 'Pomiń ćwiczenie'}</button>
+                  
+                </div>
+
+<div className="training-action-row" aria-label="Opcje ćwiczenia">
+                  <details className="training-action-item">
+                    <summary className="training-action-button">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12 7 4.8Z" /></svg>
+                      <span>Technika</span>
+                    </summary>
+                    <div className="training-action-content">
+                      {currentExercise.exercise.technique ? <div className="training-technique"><strong>Technika</strong><p>{currentExercise.exercise.technique}</p></div> : <p className="hint">Brak opisu techniki dla tego ćwiczenia.</p>}
+                      {currentExercise.exercise.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(currentExercise.exercise.video_url); if (src) setActiveVideo({ title: currentExercise.exercise.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
+                    </div>
+                  </details>
+                  <details className="training-action-item">
+                    <summary className="training-action-button">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.8 1.8M9 2h6M12 2v3" /></svg>
+                      <span>Przerwa</span>
+                      {timerRunning && <small>{fmtTime(timer)}</small>}
+                    </summary>
+                    <div className="training-action-content">
+                      <div className="training-rest">
+                        <div><strong>Sugerowany odpoczynek: {fmtTime(currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60)}{(currentExercise.rest_max_seconds ?? currentExercise.rest_min_seconds) !== (currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60) ? '–' + fmtTime(currentExercise.rest_max_seconds) : ''}</strong><span>Możesz dostosować czas i uruchomić timer</span></div>
+                        <input disabled={busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { setRestSeconds(Math.max(0, Number(e.target.value) || 0)); saveSession({ restSeconds: Math.max(0, Number(e.target.value) || 0) }); }} />
+                        <button className="btn small" onClick={() => { const end=Date.now()+restSeconds*1000; setTimer(restSeconds); setTimerEndsAt(end); setTimerRunning(true); }}>Start przerwy</button>
+                      </div>
+                      <div className="training-timer">
+                        <strong>{fmtTime(timer)}</strong>
+                        <small>{timerRunning ? (wakeLockActive ? 'Ekran pozostaje aktywny, jeśli urządzenie wspiera tę funkcję' : 'Odliczanie zostanie przeliczone po powrocie do strony') : 'Timer odpoczynku'}</small>
+                        <div><button onClick={() => { if(timerRunning){setTimerRunning(false);setTimerEndsAt(null);} else if(timer>0){setTimerEndsAt(Date.now()+timer*1000);setTimerRunning(true);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button><button onClick={() => { setTimer(0); setTimerRunning(false); setTimerEndsAt(null); try{localStorage.removeItem('treniuj_rest_timer')}catch{} }}>Reset</button></div>
+                      </div>
+                    </div>
+                  </details>
+                  <details className="training-action-item">
+                    <summary className="training-action-button">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15l-3.5-3.5M20 17H5l3.5 3.5" /><path d="M16 3.5 19.5 7 16 10.5M8 13.5 4.5 17 8 20.5" /></svg>
+                      <span>Zmień ćwiczenie</span>
+                    </summary>
+                    <div className="training-action-content">
+                      <label className="training-exercise-change"><span className="training-exercise-change-title">Wybierz inny wariant</span><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                      <button className="training-skip" disabled={busy} onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć ćwiczenie' : 'Pomiń ćwiczenie'}</button>
+                    </div>
                   </details>
                 </div>
 
-                <div className="training-sets">
+                                <div className="training-sets">
                   <h4 className="training-sets-title">Twoje {currentExercise.exercise.target_unit === 'seconds' ? 'czasy' : 'powtórzenia'}</h4>
                   {Array.from({ length: mode === 'circuit' || currentExercise.progression_category === 'nogi' ? 1 : currentExercise.sets }, (_, index) => {
                     const setNumber = mode === 'circuit' || currentExercise.progression_category === 'nogi' ? circuitRound : index + 1;
@@ -862,16 +899,7 @@ export default function TreningPage() {
                   })}
                 </div>
 
-                <details className="training-extra training-rest-details"><summary className="training-action-summary"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.8 1.8M9 2h6M12 2v3" /></svg><span>Przerwa {timerRunning ? '· ' + fmtTime(timer) : ''}</span></summary><div className="training-rest">
-                  <div><strong>Sugerowany odpoczynek: {fmtTime(currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60)}{(currentExercise.rest_max_seconds ?? currentExercise.rest_min_seconds) !== (currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60) ? '–' + fmtTime(currentExercise.rest_max_seconds) : ''}</strong><span>Możesz dostosować czas i uruchomić timer</span></div>
-                  <input disabled={busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { setRestSeconds(Math.max(0, Number(e.target.value) || 0)); saveSession({ restSeconds: Math.max(0, Number(e.target.value) || 0) }); }} />
-                  <button className="btn small" onClick={() => { const end=Date.now()+restSeconds*1000; setTimer(restSeconds); setTimerEndsAt(end); setTimerRunning(true); }}>Start przerwy</button>
-                </div>
-                <div className="training-timer">
-                  <strong>{fmtTime(timer)}</strong>
-                  <small>{timerRunning ? (wakeLockActive ? 'Ekran pozostaje aktywny, jeśli urządzenie wspiera tę funkcję' : 'Odliczanie zostanie przeliczone po powrocie do strony') : 'Timer odpoczynku'}</small>
-                  <div><button onClick={() => { if(timerRunning){setTimerRunning(false);setTimerEndsAt(null);} else if(timer>0){setTimerEndsAt(Date.now()+timer*1000);setTimerRunning(true);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button><button onClick={() => { setTimer(0); setTimerRunning(false); setTimerEndsAt(null); try{localStorage.removeItem('treniuj_rest_timer')}catch{} }}>Reset</button></div>
-                </div></details>
+                
 
                 <div className="training-navigation">
                   <button className="btn ghost small" disabled={busy || (mode === 'circuit' ? currentIndex === 0 && circuitRound <= 1 : currentIndex <= 0)} onClick={() => {
