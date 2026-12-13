@@ -3878,3 +3878,26 @@ body.training-modal-scroll-locked{
   font-size:11px!important;
   white-space:nowrap!important;
 }
+
+
+/* Biblioteka ćwiczeń — kompaktowa lista, szczegóły dopiero po rozwinięciu. */
+.exercise-accordion{padding:0;overflow:hidden;animation:none}
+.exercise-accordion:hover{transform:none}
+.exercise-list-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:14px 17px;cursor:pointer;list-style:none}
+.exercise-list-summary::-webkit-details-marker{display:none}
+.exercise-list-summary::marker{content:""}
+.exercise-list-summary>div{min-width:0}
+.exercise-accordion .exercise-list-summary h3{margin:0 0 4px;font-size:15px;line-height:1.35;letter-spacing:-.2px}
+.exercise-accordion .exercise-list-summary .exercise-reps{margin:0;font-size:12px}
+.exercise-expand-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#fff0f6;color:var(--pink-dark);font-size:21px;line-height:1;transition:transform .2s}
+.exercise-accordion[open] .exercise-expand-icon{transform:rotate(180deg)}
+.exercise-details-content{padding:0 17px 17px;border-top:1px solid #f0edf1}
+.exercise-details-content .training-media{margin:14px 0}
+.exercise-details-content .exercise-technique{font-size:14px;line-height:1.65}
+@media(max-width:720px){
+  .exercise-grid{gap:8px}
+  .exercise-accordion{border-radius:14px}
+  .exercise-list-summary{min-height:58px;padding:12px 14px}
+  .exercise-accordion .exercise-list-summary h3{font-size:14px}
+  .exercise-details-content{padding:0 14px 14px}
+}
