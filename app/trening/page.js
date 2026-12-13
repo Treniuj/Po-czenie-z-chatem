@@ -860,10 +860,6 @@ export default function TreningPage() {
   return (
     <AuthShell wide hideBrand={Boolean(activeWorkout)}>
       <div className={`training-top${activeWorkout ? " training-top-active" : ""}`}>
-        {!activeWorkout && <div className="training-top-copy">
-          <h1>Twój trening</h1>
-          <p className="hint">Cześć, {state.nickname}. Zapisujemy Twoje serie i czasy na bieżąco.</p>
-        </div>}
         {!activeWorkout && <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>}
       </div>
 
@@ -905,7 +901,7 @@ export default function TreningPage() {
 
       {!activeWorkout && (
         <section className="training-card training-setup-card">
-          <div className="training-setup-heading"><span className="training-setup-eyebrow">PRZYGOTUJ SIĘ</span><h2>Twój trening</h2><p>Wybierz jednostkę i ruszaj do działania.</p></div>
+          <div className="training-setup-heading"><h2>Wybierz trening</h2></div>
           {availablePlans.length > 0 && <div className="training-mode training-plan-length"><label htmlFor={availablePlans.length > 1 ? 'plan-choice' : undefined}>Wybrany plan</label>{availablePlans.length > 1 ? <select id="plan-choice" value={state.planId || ''} disabled={busy} onChange={(e) => changePlan(e.target.value)}>{availablePlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select> : <strong className="training-single-plan">{availablePlans[0].name}</strong>}</div>}
           {availablePlans.length === 0 && <p className="hint">Nie ma obecnie opublikowanego planu.</p>}
           <details className="training-level-settings">
