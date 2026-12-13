@@ -3620,3 +3620,15 @@ body.video-modal-open{
     font-size:13px!important;
   }
 }
+
+
+/* Tren!uj — kompaktowe akcje ćwiczenia i widoczny przycisk pomijania. */
+.training-main .training-action-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:12px 0 14px!important}
+.training-main .training-action-item{height:50px!important;min-height:50px!important;border-radius:14px!important;overflow:visible!important}
+.training-main .training-action-button{box-sizing:border-box!important;width:100%!important;min-height:48px!important;height:48px!important;padding:7px 5px!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:6px!important;font-size:clamp(10px,2.7vw,13px)!important;line-height:1.15!important;white-space:normal!important}
+.training-main .training-action-button>svg{flex:0 0 17px!important;width:17px!important;height:17px!important}
+.training-main .training-action-button>span{min-width:0!important}
+.training-main .training-navigation{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,.95fr) minmax(0,1.55fr)!important;gap:8px!important;align-items:stretch!important;margin:18px 0 20px!important}
+.training-main .training-navigation>.btn,.training-main .training-navigation>.training-skip-nav{box-sizing:border-box!important;width:100%!important;min-width:0!important;min-height:49px!important;margin:0!important;padding:9px 7px!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-size:clamp(10px,2.8vw,13px)!important;line-height:1.2!important;border-radius:14px!important}
+.training-main .training-navigation>.training-skip-nav{border:1px solid #e5e5eb!important;background:#fff!important;color:#777681!important;font-weight:700!important}
+@media(max-width:380px){.training-main .training-navigation{grid-template-columns:minmax(0,.72fr) minmax(0,.88fr) minmax(0,1.4fr)!important;gap:6px!important}.training-main .training-navigation>.btn,.training-main .training-navigation>.training-skip-nav{padding:8px 4px!important;font-size:10px!important}}
