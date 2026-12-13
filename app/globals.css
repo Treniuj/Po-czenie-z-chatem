@@ -4080,3 +4080,36 @@ body.training-modal-scroll-locked{
   }
   .training-main .training-exercise-stats-compact{margin-bottom:10px!important}
 }
+
+
+/* Compact fix: remove the two oversized vertical gaps in the active exercise header. */
+.training-main .training-exercise-head-compact{
+  display:flex!important;flex-direction:column!important;
+  justify-content:flex-start!important;align-items:stretch!important;
+  align-content:flex-start!important;gap:0!important;
+  height:auto!important;min-height:0!important;
+}
+.training-main .training-exercise-head-compact>.training-media,
+.training-main .training-exercise-head-compact>.training-exercise-title-row,
+.training-main .training-exercise-head-compact>.training-exercise-stats-compact{
+  position:relative!important;inset:auto!important;flex:0 0 auto!important;
+  align-self:stretch!important;height:auto!important;min-height:0!important;
+  max-height:none!important;transform:none!important;
+}
+.training-main .training-exercise-head-compact>.training-media{margin:0 0 7px!important}
+.training-main .training-exercise-head-compact>.training-exercise-title-row{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  min-height:42px!important;margin:0 0 5px!important;padding:0!important;
+}
+.training-main .training-exercise-head-compact>.training-exercise-title-row .training-exercise-title{
+  margin:0!important;line-height:1.08!important;
+}
+.training-main .training-exercise-head-compact>.training-exercise-stats-compact{
+  margin:0 0 6px!important;padding:0!important;
+}
+@media(max-width:600px){
+  .training-main .training-exercise-head-compact>.training-media{margin-bottom:5px!important}
+  .training-main .training-exercise-head-compact>.training-exercise-title-row{min-height:40px!important;margin-bottom:4px!important}
+  .training-main .training-exercise-head-compact>.training-exercise-stats-compact{margin-bottom:5px!important}
+  .training-main .training-exercise-head-compact{margin-bottom:2px!important}
+}
