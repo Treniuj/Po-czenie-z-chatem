@@ -3781,3 +3781,57 @@ body.training-modal-scroll-locked{
 }
 .training-main .training-action-button>svg{flex:0 0 21px!important;width:21px!important;height:21px!important;margin:0 auto!important}
 .training-main .training-action-button>span{display:block!important;width:100%!important;text-align:center!important;white-space:normal!important;margin:0!important}
+
+
+/* FIX: akcje ćwiczenia — wysokość całego kafelka obejmuje ikonę i podpis.
+   Poprzednia reguła zostawiała wysokość 50px, przez co podpis wypadał poza obrys. */
+.training-main .training-action-row{
+  align-items:stretch!important;
+}
+.training-main details.training-action-item{
+  display:block!important;
+  height:auto!important;
+  min-height:82px!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+}
+.training-main details.training-action-item > summary.training-action-button{
+  box-sizing:border-box!important;
+  display:flex!important;
+  width:100%!important;
+  height:82px!important;
+  min-height:82px!important;
+  max-height:none!important;
+  padding:10px 5px!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:5px!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+.training-main details.training-action-item > summary.training-action-button > svg{
+  display:block!important;
+  flex:0 0 22px!important;
+  width:22px!important;
+  height:22px!important;
+  margin:0 auto!important;
+}
+.training-main details.training-action-item > summary.training-action-button > span{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  text-align:center!important;
+  line-height:1.15!important;
+  white-space:normal!important;
+}
+@media(max-width:600px){
+  .training-main details.training-action-item{height:auto!important;min-height:82px!important}
+  .training-main details.training-action-item > summary.training-action-button{
+    height:82px!important;min-height:82px!important;padding:9px 3px!important;font-size:12px!important
+  }
+}
