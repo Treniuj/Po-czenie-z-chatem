@@ -3532,3 +3532,19 @@ body.video-modal-open{
     border-radius:24px!important;
   }
 }
+
+/* Zachowanie proporcji 9:16 również na szerokich ekranach. */
+.training-main .training-action-item[open] > .training-action-content{
+  height:min(90dvh, 160vw, 764px)!important;
+}
+.training-main .training-action-item[open] > .training-action-button{
+  top:calc(50% - min(45dvh, 80vw, 382px))!important;
+}
+@media(max-width:600px){
+  .training-main .training-action-item[open] > .training-action-button{
+    top:calc(50% - min(45dvh, 80vw, 382px))!important;
+  }
+  .training-main .training-action-item[open] > .training-action-content{
+    height:min(90dvh, 160vw, 764px)!important;
+  }
+}
