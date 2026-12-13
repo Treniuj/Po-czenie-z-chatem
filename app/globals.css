@@ -4628,3 +4628,16 @@ body.training-modal-scroll-locked{
     grid-template-columns:1fr;
   }
 }
+
+
+/* Ekran wyboru treningu: bez powielonego nagłówka i powitania */
+.training-top:not(.training-top-active){
+  justify-content:flex-end;
+  margin-bottom:12px;
+}
+.training-setup-heading{
+  margin:0 0 18px;
+}
+.training-setup-heading h2{
+  margin:0!important;
+}
