@@ -825,8 +825,12 @@ export default function TreningPage() {
                   </div>
                   <div className="training-media" aria-label={'Grafiki ćwiczenia: ' + currentExercise.exercise.name}>
                     {currentExercise.exercise.photo1_url && <img src={currentExercise.exercise.photo1_url} alt={currentExercise.exercise.name + ' — pozycja początkowa'} loading="eager" />}
-                    {currentExercise.exercise.photo2_url && <img src={currentExercise.exercise.photo2_url} alt={currentExercise.exercise.name + ' — druga pozycja'} loading="eager" />}
+                    {currentExercise.exercise.photo2_url && <img src={currentExercise.exercise.photo2_url} alt={currentExercise.exercise.name + ' — pozycja końcowa'} loading="eager" />}
                     {!currentExercise.exercise.photo1_url && !currentExercise.exercise.photo2_url && <div className="training-media-empty">Grafiki tego ćwiczenia będą dostępne wkrótce.</div>}
+                  </div>
+                  <div className="training-exercise-stats">
+                    <div><span className="training-stat-icon">▱</span><span><small>Serie</small><strong>{currentExercise.sets}</strong></span></div>
+                    <div><span className="training-stat-icon">↻</span><span><small>{currentExercise.exercise.target_unit === 'seconds' ? 'Czas' : 'Powtórzenia'}</small><strong>{currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max}</strong></span></div>
                   </div>
                   <details className="training-extra"><summary>Technika i dodatkowe opcje</summary>
                     {currentExercise.exercise.technique && <div className="training-technique"><strong>Technika</strong><p>{currentExercise.exercise.technique}</p></div>}
@@ -837,6 +841,7 @@ export default function TreningPage() {
                 </div>
 
                 <div className="training-sets">
+                  <h4 className="training-sets-title">Twoje {currentExercise.exercise.target_unit === 'seconds' ? 'czasy' : 'powtórzenia'}</h4>
                   {Array.from({ length: mode === 'circuit' || currentExercise.progression_category === 'nogi' ? 1 : currentExercise.sets }, (_, index) => {
                     const setNumber = mode === 'circuit' || currentExercise.progression_category === 'nogi' ? circuitRound : index + 1;
                     const key = currentExercise.id + ':' + setNumber;
@@ -909,13 +914,16 @@ export default function TreningPage() {
               </div>
             ) : <p className="hint">Nie ma już ćwiczeń do wykonania. Możesz zakończyć trening.</p>}
 
-            <details className="training-extra"><summary>Notatka do treningu</summary><div className="training-note">
-              <label htmlFor="training-note">Prywatna notatka do treningu</label>
-              <textarea id="training-note" disabled={busy} rows="3" value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => saveSession()} placeholder="Jak się dziś czułeś? Co chcesz zapamiętać?" />
-            </div></details>
-            <div className="training-footer-actions">
-              <button className="btn ghost" onClick={abandonWorkout} disabled={busy}>Zapisz i wyjdź</button>
-              <button className="btn" onClick={finishWorkout} disabled={busy}>{busy ? 'Zapisuję…' : 'Zakończ trening'}</button>
+            <div className="training-finish-panel">
+              <div><span className="training-finish-eyebrow">Ostatni krok</span><h3>Podsumowanie treningu</h3><p>Dodaj notatkę, jeśli chcesz zapamiętać swoje samopoczucie, wynik lub coś do poprawy następnym razem.</p></div>
+              <div className="training-note">
+                <label htmlFor="training-note">Notatka do treningu <span>(opcjonalnie)</span></label>
+                <textarea id="training-note" disabled={busy} rows="3" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Jak się dziś czułeś? Co chcesz zapamiętać?" />
+              </div>
+              <div className="training-footer-actions">
+                <button className="btn ghost" onClick={abandonWorkout} disabled={busy}>Zapisz i wyjdź</button>
+                <button className="btn" onClick={finishWorkout} disabled={busy}>{busy ? 'Zapisuję…' : 'Zakończ trening'}</button>
+              </div>
             </div>
           </section>
 
