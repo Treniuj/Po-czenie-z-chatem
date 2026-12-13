@@ -793,17 +793,20 @@ export default function TreningPage() {
   if (state.locked) return <AuthShell wide><div className="training-card"><h1>Trening jest zablokowany</h1><p className="hint">Udostępnię Ci treningi po wykupieniu dostępu. Po zakupie zaloguj się na ten sam adres e-mail, którego użyłeś podczas zakupu, a następnie odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></div></AuthShell>;
 
   return (
-    <AuthShell wide>
-      <div className="training-top">
+    <AuthShell wide hideBrand={Boolean(activeWorkout)}>
+      <div className={`training-top${activeWorkout ? " training-top-active" : ""}`}>
         {!activeWorkout && <div className="training-top-copy">
           <h1>Twój trening</h1>
           <p className="hint">Cześć, {state.nickname}. Zapisujemy Twoje serie i czasy na bieżąco.</p>
         </div>}
         {activeWorkout ? (
+          <>
+          <Link className="training-back-link" href="/panel/"><span aria-hidden="true">←</span> Wróć do panelu</Link>
           <button type="button" className="training-exercise-menu" onClick={() => setShowExerciseList(true)} aria-label="Pokaż wszystkie ćwiczenia" title="Lista ćwiczeń">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>
             <span className="training-exercise-menu-count">{orderedExercises.length}</span>
           </button>
+          </>
         ) : <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>}
       </div>
 
