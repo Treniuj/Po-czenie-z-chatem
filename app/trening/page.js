@@ -11,6 +11,7 @@ import { buildWorkoutSetMutation } from '../../lib/workout-set-persistence.mjs';
 import { calculateWorkoutDurationSeconds } from '../../lib/workout-duration.mjs';
 import { getCircuitNextStep, getCircuitPreviousStep, getCircuitPairRounds, isCircuitExerciseComplete, getCircuitTotalSets } from '../../lib/workout-circuit.mjs';
 import { getExerciseRestSeconds, getWorkoutNextStep, shouldRestAfterWorkoutStep } from '../../lib/workout-rest-flow.mjs';
+import { getRestTimerRemaining, pauseRestTimer, resumeRestTimer, resetRestTimer, updateRestTimerAfterReset } from '../../lib/workout-rest-timer.mjs';
 
 function getYouTubeEmbedUrl(url) {
   try {
@@ -418,7 +419,7 @@ export default function TreningPage() {
   useEffect(() => {
     if (!timerRunning || !timerEndsAt) return;
     const tick = () => {
-      const remaining = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+      const remaining = getRestTimerRemaining(timerEndsAt);
       setTimer(remaining);
       if (remaining === 0) {
         setTimer(0);
@@ -454,7 +455,7 @@ export default function TreningPage() {
     try {
       const saved = JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null');
       if (saved?.endsAt && saved.endsAt > Date.now()) {
-        setTimerEndsAt(saved.endsAt); setTimer(Math.ceil((saved.endsAt - Date.now()) / 1000)); setTimerRunning(true); setTimerReset(false);
+        setTimerEndsAt(saved.endsAt); setTimer(getRestTimerRemaining(saved.endsAt)); setTimerRunning(true); setTimerReset(false);
       } else if (saved?.endsAt) {
         setTimer(0); setTimerRunning(false); setTimerReset(false);
       } else if (saved && Number(saved.remainingSeconds) > 0) {
@@ -689,7 +690,8 @@ export default function TreningPage() {
       const transition = { nextIndex: nextStep.index, nextRound: nextStep.round, durationSeconds: duration, remainingSeconds: duration };
       await saveSession({ activeExerciseId: currentExercise.id, circuitRound, pendingTransition: transition, restSeconds: duration });
       setPendingTransition(transition);
-      setRestSeconds(duration); setTimer(duration); setTimerEndsAt(Date.now() + duration * 1000); setTimerRunning(true); setTimerReset(false);
+      const startedTimer = resumeRestTimer(duration);
+      setRestSeconds(duration); setTimer(startedTimer.remainingSeconds); setTimerEndsAt(startedTimer.endsAt); setTimerRunning(startedTimer.running); setTimerReset(startedTimer.reset);
     } finally {
       setBusy(false);
       setSubmitInFlightRef.current = false;
@@ -1175,14 +1177,14 @@ export default function TreningPage() {
                     <div className="training-action-content">
                       <div className="training-rest">
                         <div><strong>{displayedRestMin == null ? 'Brak ustawionego odpoczynku' : 'Sugerowany odpoczynek: ' + fmtTime(displayedRestMin) + (displayedRestMax != null && displayedRestMax !== displayedRestMin ? '–' + fmtTime(displayedRestMax) : '')}</strong><span>Przerwa uruchamia się automatycznie po zatwierdzeniu serii</span></div>
-                        <input disabled={timerRunning || (Boolean(pendingTransition) && !timerReset) || busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { const value = Math.max(0, Number(e.target.value) || 0); setRestSeconds(value); if (timerReset) setTimer(value); if (pendingTransition && timerReset) setPendingTransition(current => current ? { ...current, durationSeconds: value, remainingSeconds: value } : current); saveSession({ restSeconds: value, ...(pendingTransition ? { pendingTransition: { ...pendingTransition, ...(timerReset ? { durationSeconds: value, remainingSeconds: value } : {}) } } : {}) }); }} />
+                        <input disabled={timerRunning || (Boolean(pendingTransition) && !timerReset) || busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { const value = Math.max(0, Number(e.target.value) || 0); setRestSeconds(value); if (timerReset) setTimer(updateRestTimerAfterReset({ reset: timerReset }, value).remainingSeconds); if (pendingTransition && timerReset) setPendingTransition(current => current ? { ...current, durationSeconds: value, remainingSeconds: value } : current); saveSession({ restSeconds: value, ...(pendingTransition ? { pendingTransition: { ...pendingTransition, ...(timerReset ? { durationSeconds: value, remainingSeconds: value } : {}) } } : {}) }); }} />
                         <span className="hint">Przerwa uruchamia się automatycznie po zatwierdzeniu serii.</span>
                       </div>
                       <div className="training-timer" aria-label="Licznik przerwy">
                         <strong aria-live="off">{fmtTime(timer)}</strong>
                         <div>
-                          <button type="button" className="training-timer-toggle" disabled={!pendingTransition || busy} aria-label={timerRunning ? 'Wstrzymaj odliczanie' : 'Wznów odliczanie'} onClick={() => { if(timerRunning){setTimerRunning(false);setTimerEndsAt(null);setTimerReset(false); const paused = { ...pendingTransition, remainingSeconds: timer }; setPendingTransition(paused); saveSession({ pendingTransition: paused, restSeconds });} else if(timer>0){setTimerEndsAt(Date.now()+timer*1000);setTimerRunning(true);setTimerReset(false);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button>
-                          <button type="button" className="training-timer-reset" disabled={!pendingTransition || busy} onClick={() => { const resetTransition = { ...pendingTransition, durationSeconds: restSeconds, remainingSeconds: restSeconds }; setPendingTransition(resetTransition); setTimer(restSeconds); setTimerRunning(false); setTimerEndsAt(null); setTimerReset(true); saveSession({ pendingTransition: resetTransition, restSeconds }); }}>Reset</button>
+                          <button type="button" className="training-timer-toggle" disabled={!pendingTransition || busy} aria-label={timerRunning ? 'Wstrzymaj odliczanie' : 'Wznów odliczanie'} onClick={() => { if(timerRunning){const pausedTimer = pauseRestTimer(timerEndsAt); setTimer(pausedTimer.remainingSeconds); setTimerRunning(pausedTimer.running); setTimerEndsAt(pausedTimer.endsAt); setTimerReset(pausedTimer.reset); const paused = { ...pendingTransition, remainingSeconds: pausedTimer.remainingSeconds }; setPendingTransition(paused); saveSession({ pendingTransition: paused, restSeconds });} else if(timer>0){const resumedTimer = resumeRestTimer(timer); setTimer(resumedTimer.remainingSeconds); setTimerEndsAt(resumedTimer.endsAt); setTimerRunning(resumedTimer.running); setTimerReset(resumedTimer.reset);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button>
+                          <button type="button" className="training-timer-reset" disabled={!pendingTransition || busy} onClick={() => { const resetTimer = resetRestTimer(restSeconds); const resetTransition = { ...pendingTransition, durationSeconds: resetTimer.remainingSeconds, remainingSeconds: resetTimer.remainingSeconds }; setPendingTransition(resetTransition); setTimer(resetTimer.remainingSeconds); setTimerRunning(resetTimer.running); setTimerEndsAt(resetTimer.endsAt); setTimerReset(resetTimer.reset); saveSession({ pendingTransition: resetTransition, restSeconds }); }}>Reset</button>
                           {pendingTransition?.blocked && <button type="button" className="btn small" onClick={() => setPendingTransition(current => current ? { ...current, blocked: false } : current)}>Ponów przejście</button>}
                         </div>
                       </div>
