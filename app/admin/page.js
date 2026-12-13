@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
@@ -406,7 +407,7 @@ export default function AdminPage() {
       <p className="hint">Publikuj grafiki osobno dla każdego ćwiczenia. Po publikacji pojawią się w bibliotece oraz na ekranie treningu.</p>
     </section>}
 
-    {cropEditor && <div className="admin-crop-backdrop" role="dialog" aria-modal="true" aria-label="Kadrowanie obrazka">
+    {cropEditor && typeof document !== 'undefined' && createPortal(<div className="admin-crop-backdrop" role="dialog" aria-modal="true" aria-label="Kadrowanie obrazka">
       <section className="admin-crop-modal">
         <div className="admin-users-head"><div><h2>Kadruj obrazek</h2><p className="hint">Ustaw przybliżenie i przesuń kadr tak, aby całe ćwiczenie było dobrze widoczne.</p></div><button type="button" className="btn small ghost" onClick={() => setCropEditor(null)} disabled={savingCrop}>Zamknij</button></div>
         <div className="admin-crop-format"><span>Podgląd kadru</span><strong>4:3 · format domyślny</strong></div>
@@ -417,7 +418,7 @@ export default function AdminPage() {
         <div className="admin-two"><button type="button" className="btn ghost" onClick={() => setCropEditor(v => ({...v,zoom:1,x:50,y:50}))} disabled={savingCrop}>Resetuj kadr</button><button type="button" className="btn" onClick={saveCroppedMedia} disabled={savingCrop}>{savingCrop ? 'Zapisuję…' : 'Zapisz wykadrowany obrazek'}</button></div>
         <p className="hint">Kadr zapisze się jako wersja robocza. Aby pokazać go w bibliotece, opublikuj grafiki ćwiczenia.</p>
       </section>
-    </div>}
+    </div>, document.body)}
     {tab === 'users' && <section className="training-card">
       <div className="admin-users-head"><div><h2>Użytkownicy ({users.length})</h2><p className="hint">Lista kont, okresy dostępu i zapisane zakupy.</p></div><button className="btn small ghost" onClick={() => runSave(refreshUsers, 'Odświeżono listę użytkowników.')} disabled={saving}>Odśwież</button></div>
       <div className="admin-form"><label>Wybierz użytkownika<select value={selectedUser} onChange={e => setSelectedUser(e.target.value)}><option value="">Wybierz konto</option>{users.map(u => <option key={u.id} value={u.id}>{u.nickname || u.email} — {u.email}</option>)}</select></label><button className="btn" onClick={grantAccess} disabled={saving || !selectedUser}>Nadaj 365 dni dostępu</button></div>
