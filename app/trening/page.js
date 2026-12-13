@@ -904,9 +904,8 @@ export default function TreningPage() {
       )}
 
       {!activeWorkout && (
-        <section className="training-card">
-          
-          <h2>Wybierz plan treningowy</h2>
+        <section className="training-card training-setup-card">
+          <div className="training-setup-heading"><span className="training-setup-eyebrow">PRZYGOTUJ SIĘ</span><h2>Twój trening</h2><p>Wybierz jednostkę i ruszaj do działania.</p></div>
           {availablePlans.length > 1 && <div className="training-mode training-plan-length"><label htmlFor="plan-choice">Długość planu</label><select id="plan-choice" value={state.planId || ''} disabled={busy} onChange={(e) => changePlan(e.target.value)}>{availablePlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select></div>}
           {availablePlans.length === 0 && <p className="hint">Nie ma obecnie opublikowanego planu.</p>}
           <details className="training-level-settings">
@@ -932,7 +931,7 @@ export default function TreningPage() {
             </div>
           </details>
           
-          <h2>Od czego zaczynamy?</h2>
+          <div className="training-section-label"><h3>Wybierz dzień</h3><span>Plan treningowy</span></div>
           {planWorkouts.length ? (
             <>
               <div className="training-choice-list">
@@ -943,7 +942,7 @@ export default function TreningPage() {
                   </button>
                 ))}
               </div>
-              {selectedWorkoutId && <div className="training-preview"><div className="training-preview-heading"><div><h3>{planWorkouts.find(x=>x.id===selectedWorkoutId)?.name}</h3></div><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span></div>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</div>}
+              {selectedWorkoutId && <details className="training-preview"><summary className="training-preview-summary"><span className="training-preview-copy"><strong>Podgląd ćwiczeń</strong><small>{previewLoading ? 'Ładowanie listy…' : (previewExercises.length ? previewExercises.length + ' ćwiczeń w tym treningu' : 'Sprawdź, co zawiera trening')}</small></span><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span><span className="training-preview-chevron" aria-hidden="true">⌄</span></summary>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</details>}
               <div className="training-mode-picker" role="group" aria-label="Wybierz tryb treningu">
                 <button type="button" className={'training-mode-option' + (mode === 'standard' ? ' is-selected' : '')} aria-pressed={mode === 'standard'} onClick={() => setMode('standard')}>
                   <span className="training-mode-icon" aria-hidden="true"><span /></span>
