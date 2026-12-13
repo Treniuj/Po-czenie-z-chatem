@@ -71,6 +71,7 @@ export default function TreningPage() {
   const [autoPaused, setAutoPaused] = useState(false);
   const autoPauseTimerRef = useRef(null);
   const pendingSetWritesRef = useRef(new Map());
+  const completionTriggeredRef = useRef(null);
   const [restSeconds, setRestSeconds] = useState(120);
   const [timer, setTimer] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -703,7 +704,10 @@ export default function TreningPage() {
   const allExercisesDone = orderedExercises.length > 0 && orderedExercises.every(item => skipped.includes(item.id) || Array.from({ length: item.sets }, (_, i) => Number(sets[item.id + ':' + (i + 1)] || 0) > 0).every(Boolean));
 
   useEffect(() => {
-    if (activeWorkout && allExercisesDone && !busy) finishWorkout();
+    if (activeWorkout && allExercisesDone && !busy && completionTriggeredRef.current !== activeWorkout.id) {
+      completionTriggeredRef.current = activeWorkout.id;
+      finishWorkout();
+    }
   }, [activeWorkout?.id, allExercisesDone, busy]);
 
   async function goToPanelAfterWorkout() {
@@ -980,6 +984,7 @@ export default function TreningPage() {
                     saveSession({ activeExerciseId: next.id, circuitRound: nextRound, restSeconds: rest });
                   }}>{mode === 'circuit' ? 'Następne ćwiczenie / runda' : 'Następne ćwiczenie'}</button>
                 </div>
+                {allExercisesDone && <button type="button" className="btn" disabled={busy} onClick={() => { completionTriggeredRef.current = null; finishWorkout(); }}>Ponów zakończenie treningu</button>}
               </div>
             ) : <p className="hint">Nie ma już ćwiczeń do wykonania. Możesz zakończyć trening.</p>}
 
