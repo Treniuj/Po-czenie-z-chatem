@@ -1049,7 +1049,7 @@ export default function TreningPage() {
         <div className="training-exercise-modal" role="presentation" onClick={() => setShowExerciseList(false)}>
           <section className="training-exercise-modal-card" role="dialog" aria-modal="true" aria-labelledby="training-exercise-modal-title" onClick={(event) => event.stopPropagation()}>
             <div className="training-exercise-modal-head">
-              <div><span>TWÓJ TRENING</span><h2 id="training-exercise-modal-title">Lista ćwiczeń</h2><p>{completedExercises}/{orderedExercises.length} ukończonych</p></div>
+              <div><h2 id="training-exercise-modal-title">Lista ćwiczeń</h2></div>
               <button type="button" className="training-exercise-modal-close" onClick={() => setShowExerciseList(false)} aria-label="Zamknij listę">×</button>
             </div>
             <ol className={'training-exercise-modal-list' + (mode === 'circuit' ? ' is-circuit' : '')}>
@@ -1083,7 +1083,7 @@ export default function TreningPage() {
       ), document.body)}
 
       {pendingExerciseChange && activeWorkout && typeof document !== 'undefined' && createPortal((
-        <div className="training-exercise-confirm-backdrop" role="presentation" onClick={() => setPendingExerciseChange(null)}>
+        <div className="training-exercise-confirm-backdrop" role="presentation" style={{ zIndex: 10060 }} onClick={() => setPendingExerciseChange(null)}>
           <section className="training-exercise-confirm" role="dialog" aria-modal="true" aria-labelledby="training-exercise-confirm-title" onClick={event => event.stopPropagation()}>
             <h2 id="training-exercise-confirm-title">Zmienić ćwiczenie?</h2>
             <p>Czy na pewno chcesz przejść do ćwiczenia <strong>{pendingExerciseChange.item.exercise.name}</strong>?</p>
