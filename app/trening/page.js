@@ -857,7 +857,7 @@ export default function TreningPage() {
               <span className="training-progress">{completedExercises}/{orderedExercises.length} ćwiczeń</span>
             </div>
 
-            <div className="training-progress-track"><span style={{ width: (orderedExercises.length ? Math.min(100, completedExercises / orderedExercises.length * 100) : 0) + '%' }} /></div><p className="training-progress-caption">Tren!uj · {completedExercises}/{orderedExercises.length} ćwiczeń ukończonych · {completedSets}/{totalSets} serii{mode === 'circuit' ? ` · Runda ${circuitRound}/${circuitRounds}` : ''}</p>
+            <div className="training-progress-track"><span style={{ width: (orderedExercises.length ? Math.min(100, completedExercises / orderedExercises.length * 100) : 0) + '%' }} /></div>
 
             {currentExercise ? (
               <div className="training-exercise">
@@ -865,7 +865,7 @@ export default function TreningPage() {
                   <div>
                     
                     <h3>{currentExercise.exercise.name}</h3>
-                    <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} {currentExercise.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'} · {currentExercise.sets} serii</p>
+                    
                   </div>
                   <div className="training-media" aria-label={'Grafiki ćwiczenia: ' + currentExercise.exercise.name}>
                     {currentExercise.exercise.photo1_url && <img src={currentExercise.exercise.photo1_url} alt={currentExercise.exercise.name + ' — pozycja początkowa'} loading="eager" />}
