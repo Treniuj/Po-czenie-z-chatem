@@ -3749,3 +3749,10 @@ body.training-modal-scroll-locked{
 .training-main .training-set-row button{width:32px!important;height:32px!important}
 .training-main .training-set-row input{height:38px!important;font-size:18px!important}
 }
+
+
+/* Aktywny trening: bez logo i nagłówka, żeby od razu pokazać ćwiczenia. */
+.auth-wrap-no-brand{padding-top:10px!important}
+.auth-wrap-no-brand .auth-card{padding-top:18px!important}
+.training-top-active{justify-content:flex-end!important;align-items:center!important;min-height:0!important;margin:0 0 10px!important;gap:0!important}
+.training-top-active .training-top-copy{display:none!important}
