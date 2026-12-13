@@ -2964,33 +2964,33 @@ body.video-modal-open{
 
 /* Ekran aktywnego treningu — minimalistyczny styl Apple, akcent Tren!uj */
 .training-main .training-session-head{align-items:center;gap:12px}
-.training-main .training-session-head h2{font-size:clamp(20px,2.4vw,25px);font-weight:750;letter-spacing:-.7px;color:#19191d}
-.training-main .training-progress{border:0;border-radius:999px;background:#f4f3f6;color:#777681;padding:7px 11px;font-size:12px;font-weight:650}
-.training-main .training-progress-track{height:6px;margin:12px 0 9px;background:#eeeef2;border-radius:99px}
-.training-main .training-progress-caption{margin:0 0 25px;color:#92909a;font-size:11px}
+.training-main .training-session-head h2{font-size:clamp(20px,2.4vw,25px);font-weight:750;letter-spacing:-.7px;color:var(--ink)}
+.training-main .training-progress{border:0;border-radius:999px;background:var(--ph);color:var(--muted);padding:7px 11px;font-size:12px;font-weight:650}
+.training-main .training-progress-track{height:6px;margin:12px 0 9px;background:var(--line);border-radius:99px}
+.training-main .training-progress-caption{margin:0 0 25px;color:var(--muted);font-size:11px}
 .training-main .training-exercise{padding:0}
 .training-main .training-exercise-head{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0}
 .training-main .training-exercise-head>div:first-child{width:100%;margin-bottom:15px}
-.training-main .training-exercise-head h3{font-size:clamp(25px,3.4vw,32px);font-weight:760;letter-spacing:-1.1px;line-height:1.12;color:#19191d;margin:0 0 7px}
-.training-main .training-reps{font-size:13px;color:#85838d}
+.training-main .training-exercise-head h3{font-size:clamp(25px,3.4vw,32px);font-weight:760;letter-spacing:-1.1px;line-height:1.12;color:var(--ink);margin:0 0 7px}
+.training-main .training-reps{font-size:13px;color:var(--muted)}
 .training-main .training-exercise-head .training-media{width:100%;flex:0 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 19px}
-.training-main .training-media img{width:100%;height:auto;max-height:300px;aspect-ratio:4/3;object-fit:contain;padding:7px;border:1px solid #ecebf0;border-radius:18px;background:#fff}
-.training-main .training-media-empty{border:1px dashed #dedde5;border-radius:18px;background:#fafafd;color:#85838d}
+.training-main .training-media img{width:100%;height:auto;max-height:300px;aspect-ratio:4/3;object-fit:contain;padding:7px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.training-main .training-media-empty{border:1px dashed var(--line);border-radius:18px;background:var(--bg);color:var(--muted)}
 .training-main .training-sets{margin:0 0 18px;gap:9px}
-.training-main .training-set-row{min-height:66px;padding:12px 15px;border:1px solid #efeff3;border-radius:17px;background:#fafafd}
-.training-main .training-set-row>span:first-child{color:#777681;font-size:13px;font-weight:650}
+.training-main .training-set-row{min-height:66px;padding:12px 15px;border:1px solid var(--line);border-radius:17px;background:var(--bg)}
+.training-main .training-set-row>span:first-child{color:var(--muted);font-size:13px;font-weight:650}
 .training-main .training-set-row button{width:40px;height:40px;border:0;border-radius:50%;background:#f0eff4;color:#292830;font-size:21px}
-.training-main .training-set-row input{height:42px;border:1px solid #e8e7ed;border-radius:12px;background:#fff;font-size:18px}
+.training-main .training-set-row input{height:42px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:18px}
 .training-main .training-navigation{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:10px;margin:20px 0 0}
 .training-main .training-navigation .btn{min-height:49px;border-radius:14px;font-weight:700}
-.training-main .training-navigation .btn:not(.ghost){background:var(--pink);border-color:var(--pink);box-shadow:0 5px 14px rgba(225,55,132,.16)}
-.training-main .training-navigation .btn.ghost{border:1px solid #e9e8ee;background:#fff;color:#55535d}
-.training-main .training-extra{border:1px solid #eeedf2;border-radius:16px;background:#fff;box-shadow:none}
+.training-main .training-navigation .btn:not(.ghost){background:var(--pink);border-color:var(--pink);box-shadow:0 5px 14px rgba(255,46,136,.16)}
+.training-main .training-navigation .btn.ghost{border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.training-main .training-extra{border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:none}
 .training-main .training-extra>summary{min-height:50px;color:#44424b;font-weight:650}
-.training-main .training-extra[open]>summary{background:#fff;border-bottom-color:#f0eff3}
-.training-main .training-extra[open]>summary::after{background:#fff0f6;color:var(--pink-dark)}
-.training-main .training-technique{background:#fafafd;border:1px solid #efeff3;border-radius:14px}
-.training-main .training-exercise-change select{min-height:46px;border:1px solid #e6e5ec;border-radius:12px;background:#fafafd}
+.training-main .training-extra[open]>summary{background:var(--surface);border-bottom-color:#f0eff3}
+.training-main .training-extra[open]>summary::after{background:var(--surface)0f6;color:var(--pink-dark)}
+.training-main .training-technique{background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.training-main .training-exercise-change select{min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 @media(max-width:600px){
  .training-main .training-session-head{align-items:flex-start}
  .training-main .training-exercise-head h3{font-size:26px}
