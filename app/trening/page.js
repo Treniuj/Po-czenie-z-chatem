@@ -908,34 +908,23 @@ export default function TreningPage() {
       {activeWorkout && (
         <div className="training-layout">
           <section className="training-card training-main">
-            <div className="training-session-head">
-              <div>
-                
-                <h2>{planWorkouts.find((item) => item.id === activeWorkout.plan_workout_id)?.name || 'Trening'}</h2>
-              </div>
+            <div className="training-session-head training-session-head-compact">
               <span className="training-progress">{completedExercises}/{orderedExercises.length} ćwiczeń</span>
             </div>
-
             <div className="training-progress-track"><span style={{ width: (orderedExercises.length ? Math.min(100, completedExercises / orderedExercises.length * 100) : 0) + '%' }} /></div>
-
             {currentExercise ? (
               <div className="training-exercise">
-                <div className="training-exercise-head">
-                  <div>
-                    
-                    <h3>{currentExercise.exercise.name}</h3>
-                    
-                  </div>
+                <div className="training-exercise-head training-exercise-head-compact">
                   <div className="training-media" aria-label={'Grafiki ćwiczenia: ' + currentExercise.exercise.name}>
                     {currentExercise.exercise.photo1_url && <img src={currentExercise.exercise.photo1_url} alt={currentExercise.exercise.name + ' — pozycja początkowa'} loading="eager" />}
                     {currentExercise.exercise.photo2_url && <img src={currentExercise.exercise.photo2_url} alt={currentExercise.exercise.name + ' — pozycja końcowa'} loading="eager" />}
                     {!currentExercise.exercise.photo1_url && !currentExercise.exercise.photo2_url && <div className="training-media-empty">Grafiki tego ćwiczenia będą dostępne wkrótce.</div>}
                   </div>
-                  <div className="training-exercise-stats">
-                    <div><span className="training-stat-icon">▱</span><span><small>Serie</small><strong>{currentExercise.sets}</strong></span></div>
-                    <div><span className="training-stat-icon">↻</span><span><small>{currentExercise.exercise.target_unit === 'seconds' ? 'Czas' : 'Powtórzenia'}</small><strong>{currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max}</strong></span></div>
+                  <h3 className="training-exercise-title">{currentExercise.exercise.name}</h3>
+                  <div className="training-exercise-stats training-exercise-stats-compact">
+                    <span><strong>{currentExercise.sets}</strong> serii</span>
+                    <span><strong>{currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max}</strong> {currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                   </div>
-                  
                 </div>
 
 <div className="training-action-row" aria-label="Opcje ćwiczenia">
@@ -985,8 +974,7 @@ export default function TreningPage() {
                                 <div className="training-sets">
                   <h4 className="training-sets-title">Twoje {currentExercise.exercise.target_unit === 'seconds' ? 'czasy' : 'powtórzenia'}</h4>
                   {Array.from({ length: mode === 'circuit' || currentExercise.progression_category === 'nogi' ? 1 : currentExercise.sets }, (_, index) => {
-                    const setNumber = mode === 'circuit' || currentExercise.progression_category === 'nogi' ? circuitRound : index + 1;
-                    const key = currentExercise.id + ':' + setNumber;
+                    cons<h4 className="training-sets-title">Wyniki serii</h4>       const key = currentExercise.id + ':' + setNumber;
                     return (
                       <div className="training-set-row" key={key}>
                         <span>Seria {setNumber}</span>
