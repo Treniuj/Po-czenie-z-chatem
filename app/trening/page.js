@@ -674,7 +674,8 @@ export default function TreningPage() {
       const updatedSets = { ...sets, [key]: String(Math.trunc(numericValue)) };
       const nextStep = getWorkoutNextStep({ mode, exercises: orderedExercises, index: currentIndex, setNumber, round: circuitRound, skippedIds: skipped });
       if (!nextStep) {
-        await finishWorkout(updatedSets, true);
+        const remainingDrafts = Object.fromEntries(Object.entries(setDrafts).filter(([draftKey]) => draftKey !== key));
+        await finishWorkout(updatedSets, true, remainingDrafts);
         return;
       }
       const needsRest = shouldRestAfterWorkoutStep({ mode, exercises: orderedExercises, index: currentIndex, skippedIds: skipped });
@@ -872,9 +873,10 @@ export default function TreningPage() {
     if (!saved) setSkipped(previous);
   }
 
-  async function finishWorkout(setsOverride = null, force = false) {
+  async function finishWorkout(setsOverride = null, force = false, draftsOverride = null) {
     if (!activeWorkout || (busy && !force)) return;
-    const hasUnconfirmedDrafts = Object.entries(setDrafts).some(([key, value]) => String(value) !== String(sets[key] ?? ''));
+    const finalDrafts = draftsOverride || setDrafts;
+    const hasUnconfirmedDrafts = Object.entries(finalDrafts).some(([key, value]) => String(value) !== String(sets[key] ?? ''));
     if (hasUnconfirmedDrafts) {
       setState(current => ({ ...current, error: 'Masz niezapisany wynik serii. Zatwierdź go przed zakończeniem treningu.' }));
       return;
