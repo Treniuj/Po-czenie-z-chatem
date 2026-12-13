@@ -3001,3 +3001,64 @@ body.video-modal-open{
  .training-main .training-navigation{grid-template-columns:.8fr 1.4fr;gap:8px}
  .training-main .training-navigation .btn{min-height:47px;padding:11px 8px;font-size:13px}
 }
+
+
+/* ---------- Ekran wykonywania treningu: układ mobilny i czytelne akcje ---------- */
+.training-layout{grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+.training-main{min-width:0}
+.training-session-head h2{font-size:clamp(25px,4vw,36px);letter-spacing:-1.2px}
+.training-progress{font-size:14px;background:#f4f4f6;padding:10px 16px;border-radius:999px;color:#666}
+.training-progress-caption{font-size:14px;color:var(--muted);font-weight:600;margin:0 0 24px}
+.training-exercise{padding-top:4px}
+.training-exercise-head{display:flex;flex-direction:column;gap:12px}
+.training-exercise-head h3{font-size:clamp(30px,5vw,46px);letter-spacing:-1.5px;line-height:1.08;margin:8px 0}
+.training-reps{font-size:17px;color:var(--muted);margin:0 0 4px}
+.training-media{display:grid;grid-template-columns:1fr;gap:0;margin:16px 0 22px;padding:12px;border:1px solid #e6e6eb;border-radius:22px;background:#fff;overflow:hidden}
+.training-media img{width:100%;height:auto;max-height:300px;aspect-ratio:16/7;object-fit:contain;border:0;border-radius:12px;padding:4px;background:#fff}
+.training-media img+img{border-top:1px solid #eeeef2;border-radius:0 0 12px 12px}
+.training-media-empty{min-height:220px}
+.training-exercise-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 22px}
+.training-exercise-stats>div{display:flex;align-items:center;gap:14px;min-height:104px;padding:16px 20px;border-radius:20px;background:#f5f5f7}
+.training-stat-icon{font-size:32px;color:var(--pink);font-weight:700}
+.training-exercise-stats>div>span:last-child{display:grid;line-height:1.15}
+.training-exercise-stats small{font-size:15px;color:#555}
+.training-exercise-stats strong{font-size:34px;font-weight:800;letter-spacing:-1px}
+.training-sets{gap:10px;margin:20px 0}
+.training-sets-title{font-size:22px;text-align:center;margin:0 0 6px}
+.training-set-row{min-height:76px;display:grid;grid-template-columns:minmax(60px,1fr) 44px 90px 44px auto;align-items:center;gap:10px;padding:12px 16px;border:1.5px solid #dedee5;border-radius:20px;background:#f7f7f8}
+.training-set-row>span:first-child{font-size:17px;color:#666}
+.training-set-row button{width:44px;height:44px;border:0;border-radius:50%;background:#efeff3;font-size:25px;font-weight:600}
+.training-set-row input{width:100%;height:58px;border:1.5px solid #d8d8df;border-radius:16px;background:#fff;font-size:26px;font-weight:600}
+.training-rep-label{font-size:14px}
+.training-navigation{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin:24px 0}
+.training-navigation .btn{min-height:58px;display:flex;align-items:center;justify-content:center}
+.training-navigation .btn:not(.ghost){font-size:19px;box-shadow:0 8px 20px rgba(255,46,136,.18)}
+.training-exercise .training-extra{border-radius:18px}
+.training-rest-details summary{font-size:16px}
+.training-finish-panel{margin-top:34px;padding:22px;border:1px solid #e5e5eb;border-radius:22px;background:#fbfbfc}
+.training-finish-eyebrow{display:block;color:var(--pink-dark);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.training-finish-panel h3{font-size:24px;margin:0 0 8px}
+.training-finish-panel p{color:var(--muted);font-size:14px;line-height:1.55}
+.training-note{margin-top:14px}
+.training-note label{font-weight:700;font-size:14px}
+.training-note label span{font-weight:500;color:var(--muted)}
+.training-note textarea{min-height:100px;background:#fff}
+.training-footer-actions{display:grid;grid-template-columns:1fr 1.4fr;margin:18px 0 0}
+.training-footer-actions .btn{min-height:54px}
+@media(max-width:760px){
+ .training-layout{grid-template-columns:1fr}
+ .training-sidebar{position:static}
+ .training-card.training-main{padding:20px 18px}
+ .training-exercise-head{flex-direction:column}
+ .training-media{padding:8px;border-radius:18px}
+ .training-media img{max-height:230px;aspect-ratio:16/8}
+ .training-exercise-stats>div{min-height:88px;padding:12px}
+ .training-exercise-stats strong{font-size:28px}
+ .training-set-row{grid-template-columns:minmax(54px,1fr) 38px 72px 38px auto;gap:7px;padding:10px}
+ .training-set-row button{width:38px;height:38px}
+ .training-set-row input{height:52px;font-size:23px}
+ .training-navigation{grid-template-columns:1fr}
+ .training-navigation .btn{width:100%}
+ .training-footer-actions{grid-template-columns:1fr}
+ .training-finish-panel{padding:18px}
+}
