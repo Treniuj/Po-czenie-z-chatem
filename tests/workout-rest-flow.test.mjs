@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  getExerciseRestSeconds,
+  getWorkoutNextStep,
+  shouldRestAfterWorkoutStep,
+} from '../lib/workout-rest-flow.mjs';
+
+test('rest duration uses the midpoint of the exercise range', () => {
+  assert.equal(getExerciseRestSeconds({ rest_min_seconds: 120, rest_max_seconds: 180 }), 150);
+});
+
+test('rest duration uses the available exercise value without inventing a fallback', () => {
+  assert.equal(getExerciseRestSeconds({ rest_min_seconds: 90 }), 90);
+  assert.equal(getExerciseRestSeconds({ exercise: { rest_seconds: 45 } }), 45);
+  assert.equal(getExerciseRestSeconds({}), 0);
+});
+
+test('standard mode advances through sets before moving to the next exercise', () => {
+  const exercises = [{ id: 'a', sets: 3 }, { id: 'b', sets: 2 }];
+  assert.deepEqual(getWorkoutNextStep({ mode: 'standard', exercises, index: 0, setNumber: 1 }), { index: 0, round: 2 });
+  assert.deepEqual(getWorkoutNextStep({ mode: 'standard', exercises, index: 0, setNumber: 3 }), { index: 1, round: 1 });
+  assert.equal(getWorkoutNextStep({ mode: 'standard', exercises, index: 1, setNumber: 2 }), null);
+});
+
+test('standard mode skips skipped exercises', () => {
+  const exercises = [{ id: 'a', sets: 1 }, { id: 'b', sets: 1 }, { id: 'c', sets: 1 }];
+  assert.deepEqual(getWorkoutNextStep({ mode: 'standard', exercises, index: 0, setNumber: 1, skippedIds: ['b'] }), { index: 2, round: 1 });
+});
+
+test('standard mode preserves alternating leg-pair rounds', () => {
+  const exercises = [
+    { id: 'a', sets: 2, progression_category: 'nogi' },
+    { id: 'b', sets: 2, progression_category: 'nogi' },
+    { id: 'c', sets: 2 },
+  ];
+  assert.deepEqual(getWorkoutNextStep({ mode: 'standard', exercises, index: 0, setNumber: 1, round: 1 }), { index: 1, round: 1 });
+  assert.deepEqual(getWorkoutNextStep({ mode: 'standard', exercises, index: 1, setNumber: 1, round: 1 }), { index: 0, round: 2 });
+  assert.deepEqual(getWorkoutNextStep({ mode: 'standard', exercises, index: 1, setNumber: 2, round: 2 }), { index: 2, round: 1 });
+});
+
+test('circuit mode moves to the second exercise without a rest, then signals a rest', () => {
+  const exercises = [{ id: 'a', sets: 2 }, { id: 'b', sets: 2 }, { id: 'c', sets: 1 }];
+  assert.deepEqual(getWorkoutNextStep({ mode: 'circuit', exercises, index: 0, setNumber: 1, round: 1 }), { index: 1, round: 1 });
+  assert.equal(shouldRestAfterWorkoutStep({ mode: 'circuit', exercises, index: 0 }), false);
+  assert.deepEqual(getWorkoutNextStep({ mode: 'circuit', exercises, index: 1, setNumber: 1, round: 1 }), { index: 0, round: 2 });
+  assert.equal(shouldRestAfterWorkoutStep({ mode: 'circuit', exercises, index: 1 }), true);
+});
+
+test('circuit mode skips a skipped partner and rests after the remaining exercise', () => {
+  const exercises = [{ id: 'a', sets: 2 }, { id: 'b', sets: 2 }];
+  assert.deepEqual(getWorkoutNextStep({ mode: 'circuit', exercises, index: 0, setNumber: 1, round: 1, skippedIds: ['b'] }), { index: 0, round: 2 });
+  assert.equal(shouldRestAfterWorkoutStep({ mode: 'circuit', exercises, index: 0, skippedIds: ['b'] }), true);
+});
