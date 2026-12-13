@@ -863,10 +863,12 @@ export default function TreningPage() {
                         <input disabled={busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { setRestSeconds(Math.max(0, Number(e.target.value) || 0)); saveSession({ restSeconds: Math.max(0, Number(e.target.value) || 0) }); }} />
                         <button className="btn small" onClick={() => { const end=Date.now()+restSeconds*1000; setTimer(restSeconds); setTimerEndsAt(end); setTimerRunning(true); }}>Start przerwy</button>
                       </div>
-                      <div className="training-timer">
-                        <strong>{fmtTime(timer)}</strong>
-                        <small>{timerRunning ? (wakeLockActive ? 'Ekran pozostaje aktywny, jeśli urządzenie wspiera tę funkcję' : 'Odliczanie zostanie przeliczone po powrocie do strony') : 'Timer odpoczynku'}</small>
-                        <div><button onClick={() => { if(timerRunning){setTimerRunning(false);setTimerEndsAt(null);} else if(timer>0){setTimerEndsAt(Date.now()+timer*1000);setTimerRunning(true);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button><button onClick={() => { setTimer(0); setTimerRunning(false); setTimerEndsAt(null); try{localStorage.removeItem('treniuj_rest_timer')}catch{} }}>Reset</button></div>
+                      <div className="training-timer" aria-label="Licznik przerwy">
+                        <strong aria-live="off">{fmtTime(timer)}</strong>
+                        <div>
+                          <button type="button" className="training-timer-toggle" aria-label={timerRunning ? 'Wstrzymaj odliczanie' : 'Wznów odliczanie'} onClick={() => { if(timerRunning){setTimerRunning(false);setTimerEndsAt(null);} else if(timer>0){setTimerEndsAt(Date.now()+timer*1000);setTimerRunning(true);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button>
+                          <button type="button" className="training-timer-reset" onClick={() => { setTimer(0); setTimerRunning(false); setTimerEndsAt(null); try{localStorage.removeItem('treniuj_rest_timer')}catch{} }}>Reset</button>
+                        </div>
                       </div>
                     </div>
                   </details>
