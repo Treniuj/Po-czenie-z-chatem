@@ -3721,3 +3721,31 @@ body.training-modal-scroll-locked{
   -webkit-overflow-scrolling:touch!important;
   touch-action:pan-y!important;
 }
+
+/* Uproszczony ekran aktywnego treningu — zachowujemy istniejące zdjęcia ćwiczeń. */
+.training-main .training-session-head-compact{justify-content:flex-end!important;align-items:center!important;margin-bottom:10px!important}
+.training-main .training-session-head-compact .training-progress{font-size:13px!important;padding:6px 12px!important}
+.training-main .training-progress-track{margin:0 0 18px!important}
+.training-main .training-exercise-head-compact{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important}
+.training-main .training-exercise-head-compact .training-media{order:0!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0 0 14px!important}
+.training-main .training-exercise-head-compact .training-media img{height:clamp(150px,34vw,250px)!important;max-height:250px!important;aspect-ratio:4/3!important;border-radius:16px!important;padding:5px!important}
+.training-main .training-exercise-title{order:1!important;margin:0 0 10px!important;font-size:clamp(23px,5vw,30px)!important;line-height:1.15!important;letter-spacing:-.7px!important;text-align:left!important}
+.training-main .training-exercise-stats-compact{order:2!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:wrap!important;gap:8px!important;margin:0 0 14px!important}
+.training-main .training-exercise-stats-compact>span{display:inline-flex!important;align-items:center!important;gap:5px!important;min-height:32px!important;padding:5px 11px!important;border-radius:999px!important;background:#f4f4f6!important;color:#686871!important;font-size:13px!important}
+.training-main .training-exercise-stats-compact strong{color:#24232a!important;font-size:14px!important;font-weight:800!important;letter-spacing:0!important}
+.training-main .training-action-row{margin:8px 0 14px!important}
+.training-main .training-sets{gap:8px!important;margin:14px 0!important}
+.training-main .training-sets-title{margin:0 0 2px!important;font-size:17px!important;font-weight:750!important;text-align:left!important}
+.training-main .training-set-row{min-height:62px!important;grid-template-columns:minmax(55px,1fr) 38px minmax(58px,76px) 38px auto!important;gap:7px!important;padding:8px 10px!important;border-radius:15px!important}
+.training-main .training-set-row>span:first-child{font-size:13px!important}
+.training-main .training-set-row button{width:36px!important;height:36px!important;font-size:21px!important}
+.training-main .training-set-row input{height:42px!important;font-size:20px!important;border-radius:12px!important}
+.training-main .training-navigation{margin:16px 0 8px!important}
+@media(max-width:600px){
+.training-main .training-exercise-head-compact .training-media{gap:8px!important}
+.training-main .training-exercise-head-compact .training-media img{height:clamp(125px,36vw,190px)!important}
+.training-main .training-exercise-title{font-size:24px!important}
+.training-main .training-set-row{grid-template-columns:minmax(48px,1fr) 34px minmax(54px,64px) 34px auto!important;gap:5px!important;padding:7px 8px!important}
+.training-main .training-set-row button{width:32px!important;height:32px!important}
+.training-main .training-set-row input{height:38px!important;font-size:18px!important}
+}
