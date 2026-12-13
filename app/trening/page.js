@@ -972,9 +972,10 @@ export default function TreningPage() {
                 </div>
 
                                 <div className="training-sets">
-                  <h4 className="training-sets-title">Twoje {currentExercise.exercise.target_unit === 'seconds' ? 'czasy' : 'powtórzenia'}</h4>
+                  <h4 className="training-sets-title">Wyniki serii</h4>
                   {Array.from({ length: mode === 'circuit' || currentExercise.progression_category === 'nogi' ? 1 : currentExercise.sets }, (_, index) => {
-                    cons<h4 className="training-sets-title">Wyniki serii</h4>       const key = currentExercise.id + ':' + setNumber;
+                    const setNumber = mode === 'circuit' || currentExercise.progression_category === 'nogi' ? circuitRound : index + 1;
+                    const key = currentExercise.id + ':' + setNumber;
                     return (
                       <div className="training-set-row" key={key}>
                         <span>Seria {setNumber}</span>
