@@ -103,7 +103,7 @@ export default function TreningPage() {
 
     const syncScrollLock = () => {
       const actionModalOpen = Boolean(document.querySelector('.training-main .training-action-item[open]'));
-      const modalOpen = showExerciseList || Boolean(pendingExerciseChange) || Boolean(activeVideo) || actionModalOpen;
+      const modalOpen = Boolean(completionSummary) || showExerciseList || Boolean(pendingExerciseChange) || Boolean(activeVideo) || actionModalOpen;
 
       if (modalOpen && !locked) {
         locked = true;
@@ -150,7 +150,7 @@ export default function TreningPage() {
         window.scrollTo(0, savedScrollY);
       }
     };
-  }, [showExerciseList, pendingExerciseChange, activeVideo]);
+  }, [completionSummary, showExerciseList, pendingExerciseChange, activeVideo]);
 
   useEffect(() => {
     const requestId = ++previewRequestRef.current;
@@ -885,8 +885,8 @@ export default function TreningPage() {
       )}
 
       {completionSummary && (
-        <div role="dialog" aria-modal="true" aria-labelledby="training-complete-title" style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(20,20,24,.58)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', overflowY: 'auto' }}>
-          <section className="training-card" style={{ width: 'min(560px, 100%)', maxHeight: '90vh', overflowY: 'auto', margin: 'auto', textAlign: 'left' }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="training-complete-title" style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(20,20,24,.58)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', padding: 'max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom))', overflow: 'hidden', overscrollBehavior: 'none' }}>
+          <section className="training-card" style={{ width: 'min(560px, 100%)', maxHeight: 'min(90vh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px))', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch', margin: 'auto', textAlign: 'left' }}>
             <div style={{ textAlign: 'center', padding: '12px 0 20px' }}>
               <div aria-hidden="true" style={{ width: 64, height: 64, borderRadius: '50%', background: '#FCE7F1', color: '#EC2785', display: 'grid', placeItems: 'center', fontSize: 30, margin: '0 auto 14px' }}>🏆</div>
               <h2 id="training-complete-title">Trening ukończony!</h2>
