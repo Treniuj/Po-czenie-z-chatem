@@ -795,11 +795,10 @@ export default function TreningPage() {
   return (
     <AuthShell wide>
       <div className="training-top">
-        <div className="training-top-copy">
-          {activeWorkout && <Link className="training-back-link" href="/panel/"><span aria-hidden="true">←</span> Wróć do panelu</Link>}
+        {!activeWorkout && <div className="training-top-copy">
           <h1>Twój trening</h1>
           <p className="hint">Cześć, {state.nickname}. Zapisujemy Twoje serie i czasy na bieżąco.</p>
-        </div>
+        </div>}
         {activeWorkout ? (
           <button type="button" className="training-exercise-menu" onClick={() => setShowExerciseList(true)} aria-label="Pokaż wszystkie ćwiczenia" title="Lista ćwiczeń">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>
