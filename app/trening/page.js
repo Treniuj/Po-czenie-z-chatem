@@ -87,7 +87,7 @@ export default function TreningPage() {
   const autoPauseTimerRef = useRef(null);
   const pendingSetWritesRef = useRef(new Map());
   const completionTriggeredRef = useRef(null);
-  const [restSeconds, setRestSeconds] = useState(120);
+  const [restSeconds, setRestSeconds] = useState(0);
   const [timer, setTimer] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerEndsAt, setTimerEndsAt] = useState(null);
@@ -452,6 +452,8 @@ export default function TreningPage() {
       const saved = JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null');
       if (saved?.endsAt && saved.endsAt > Date.now()) {
         setTimerEndsAt(saved.endsAt); setTimer(Math.ceil((saved.endsAt - Date.now()) / 1000)); setTimerRunning(true); setTimerReset(false);
+      } else if (saved?.endsAt) {
+        setTimer(0); setTimerRunning(false); setTimerReset(false);
       } else if (saved && Number(saved.remainingSeconds) > 0) {
         setTimer(Math.max(0, Number(saved.remainingSeconds) || 0)); setTimerRunning(false); setTimerReset(Boolean(saved.reset));
       } else if (saved?.pendingTransition) {
@@ -794,7 +796,7 @@ export default function TreningPage() {
 
     // Zachowaj przerwę przypisaną do miejsca w planie. Zmiana ćwiczenia
     // nie powinna przypadkowo skracać np. 2–3 minut do domyślnych 60 sekund.
-    const nextRestSeconds = Number(previousRow.rest_min_seconds ?? replacement.rest_seconds ?? 60);
+    const nextRestSeconds = getExerciseRestSeconds(previousRow);
     const updated = exercises.map(row => row.id === rowId ? { ...row, exercise: replacement } : row);
     const exerciseOverrides = { ...(activeWorkout.session_data?.exerciseOverrides || {}), [rowId]: exerciseId };
     const sessionData = { ...(activeWorkout.session_data || {}), exerciseOverrides, restSeconds: nextRestSeconds };
@@ -807,7 +809,7 @@ export default function TreningPage() {
 
     if (error) {
       setExercises(current => current.map(row => row.id === rowId ? previousRow : row));
-      setRestSeconds(Number(activeWorkout.session_data?.restSeconds) || previousRow.rest_min_seconds || previousRow.exercise?.rest_seconds || 60);
+      setRestSeconds(getExerciseRestSeconds(previousRow));
       setState(s => ({ ...s, error: 'Nie udało się zapisać zmiany ćwiczenia. Przywrócono poprzednie ćwiczenie.' }));
       return;
     }
@@ -962,6 +964,8 @@ export default function TreningPage() {
       ? circuitRound
       : Array.from({ length: currentExercise.sets }, (_, index) => index + 1).find(number => sets[currentExercise.id + ':' + number] === undefined) || Math.max(1, currentExercise.sets))
     : 1;
+  const displayedRestMin = currentExercise?.rest_min_seconds ?? currentExercise?.exercise?.rest_seconds;
+  const displayedRestMax = currentExercise?.rest_max_seconds ?? displayedRestMin;
   const isLastExerciseStep = mode === 'circuit'
     ? !getCircuitNextStep(orderedExercises, currentIndex, circuitRound, skipped)
     : currentIndex >= orderedExercises.length - 1 && (
@@ -1001,7 +1005,7 @@ export default function TreningPage() {
       if (results.some(result => result === false)) return;
     }
 
-    const rest = next.rest_min_seconds ?? next.exercise?.rest_seconds ?? 60;
+    const rest = getExerciseRestSeconds(next);
     setBusy(true);
     setState(current => ({ ...current, error: '' }));
     const savedSession = await saveSession({ activeExerciseId: next.id, circuitRound: nextRound, restSeconds: rest });
@@ -1167,7 +1171,7 @@ export default function TreningPage() {
                     </summary>
                     <div className="training-action-content">
                       <div className="training-rest">
-                        <div><strong>Sugerowany odpoczynek: {fmtTime(currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60)}{(currentExercise.rest_max_seconds ?? currentExercise.rest_min_seconds) !== (currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60) ? '–' + fmtTime(currentExercise.rest_max_seconds) : ''}</strong><span>Możesz dostosować czas i uruchomić timer</span></div>
+                        <div><strong>{displayedRestMin == null ? 'Brak ustawionego odpoczynku' : 'Sugerowany odpoczynek: ' + fmtTime(displayedRestMin) + (displayedRestMax != null && displayedRestMax !== displayedRestMin ? '–' + fmtTime(displayedRestMax) : '')}</strong><span>Przerwa uruchamia się automatycznie po zatwierdzeniu serii</span></div>
                         <input disabled={timerRunning || (Boolean(pendingTransition) && !timerReset) || busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { const value = Math.max(0, Number(e.target.value) || 0); setRestSeconds(value); if (timerReset) setTimer(value); saveSession({ restSeconds: value, ...(pendingTransition ? { pendingTransition: { ...pendingTransition, remainingSeconds: value } } : {}) }); }} />
                         <span className="hint">Przerwa uruchamia się automatycznie po zatwierdzeniu serii.</span>
                       </div>
@@ -1232,7 +1236,7 @@ export default function TreningPage() {
                     const next = orderedExercises[nextIndex];
                     if (!next) return;
                     setActiveIndex(nextIndex); setCircuitRound(nextRound);
-                    const rest = next.rest_min_seconds ?? next.exercise?.rest_seconds ?? 60;
+                    const rest = getExerciseRestSeconds(next);
                     setRestSeconds(rest);
                     saveSession({ activeExerciseId: next.id, circuitRound: nextRound, restSeconds: rest });
                   }}>Poprzednie</button>
@@ -1301,7 +1305,7 @@ export default function TreningPage() {
                 if (!pendingExerciseChange || busy) return;
                 const { item, index } = pendingExerciseChange;
                 const nextRound = mode === 'circuit' && Math.floor(index / 2) !== Math.floor(currentIndex / 2) ? 1 : circuitRound;
-                const rest = item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60;
+                const rest = getExerciseRestSeconds(item);
                 setBusy(true);
                 setState(current => ({ ...current, error: '' }));
                 setActiveIndex(index);
