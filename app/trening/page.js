@@ -237,10 +237,9 @@ export default function TreningPage() {
     const savedActiveIndex = ids.indexOf(workout.session_data?.activeExerciseId);
     setActiveIndex(savedActiveIndex >= 0 ? savedActiveIndex : 0);
     setCircuitRound(Math.max(1, Number(workout.session_data?.circuitRound) || 1));
-    const storedRestState = (() => { try { return JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null'); } catch { return null; } })();
-    const savedTransition = storedRestState?.workoutId === workout.id
-      ? storedRestState.pendingTransition || workout.session_data?.pendingTransition || null
-      : workout.session_data?.pendingTransition || null;
+    // Baza jest źródłem prawdy o tym, czy przerwa nadal trwa.
+    // localStorage przechowuje wyłącznie dokładny stan odliczania.
+    const savedTransition = workout.session_data?.pendingTransition || null;
     setPendingTransition(savedTransition);
     const selected = withOverrides[savedActiveIndex >= 0 ? savedActiveIndex : 0];
     setRestSeconds(savedTransition?.durationSeconds != null ? Math.max(0, Number(savedTransition.durationSeconds) || 0) : getExerciseRestSeconds(selected));
@@ -270,6 +269,11 @@ export default function TreningPage() {
       setTimer(0);
       setTimerRunning(false);
       setTimerEndsAt(null);
+      setTimerReset(false);
+      try {
+        const storedTimer = JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null');
+        if (storedTimer?.workoutId === workout.id) localStorage.removeItem('treniuj_rest_timer');
+      } catch {}
     }
     hydratedWorkoutIdRef.current = workout.id;
   }, [sb, progressionPrefs]);
@@ -696,7 +700,8 @@ export default function TreningPage() {
         return;
       }
       const transition = { nextIndex: nextStep.index, nextRound: nextStep.round, durationSeconds: duration, remainingSeconds: duration };
-      await saveSession({ activeExerciseId: currentExercise.id, circuitRound, pendingTransition: transition, restSeconds: duration });
+      const transitionSaved = await saveSession({ activeExerciseId: currentExercise.id, circuitRound, pendingTransition: transition, restSeconds: duration });
+      if (!transitionSaved) return;
       setPendingTransition(transition);
       const startedTimer = resumeRestTimer(duration);
       setRestSeconds(duration); setTimer(startedTimer.remainingSeconds); setTimerEndsAt(startedTimer.endsAt); setTimerRunning(startedTimer.running); setTimerReset(startedTimer.reset);
