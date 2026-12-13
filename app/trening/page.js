@@ -82,6 +82,7 @@ export default function TreningPage() {
   const [previewLoading, setPreviewLoading] = useState(false);
   const previewRequestRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [showExerciseList, setShowExerciseList] = useState(false);
   const [circuitRound, setCircuitRound] = useState(1);
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
 
@@ -707,13 +708,17 @@ export default function TreningPage() {
   return (
     <AuthShell wide>
       <div className="training-top">
-        {activeWorkout && <Link className="btn ghost small" href="/panel/">← Wróć do panelu</Link>}
-        <div>
-          
+        <div className="training-top-copy">
+          {activeWorkout && <Link className="training-back-link" href="/panel/"><span aria-hidden="true">←</span> Wróć do panelu</Link>}
           <h1>Twój trening</h1>
           <p className="hint">Cześć, {state.nickname}. Zapisujemy Twoje serie i czasy na bieżąco.</p>
         </div>
-        {!activeWorkout && <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>}
+        {activeWorkout ? (
+          <button type="button" className="training-exercise-menu" onClick={() => setShowExerciseList(true)} aria-label="Pokaż wszystkie ćwiczenia" title="Lista ćwiczeń">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>
+            <span className="training-exercise-menu-count">{orderedExercises.length}</span>
+          </button>
+        ) : <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>}
       </div>
 
       {state.error && <div className="msg err" role="alert">{state.error}</div>}
@@ -942,6 +947,35 @@ export default function TreningPage() {
               ))}
             </ol></details>
           </aside>
+        </div>
+      )}
+
+      {showExerciseList && activeWorkout && (
+        <div className="training-exercise-modal" role="presentation" onClick={() => setShowExerciseList(false)}>
+          <section className="training-exercise-modal-card" role="dialog" aria-modal="true" aria-labelledby="training-exercise-modal-title" onClick={(event) => event.stopPropagation()}>
+            <div className="training-exercise-modal-head">
+              <div><span>TWÓJ TRENING</span><h2 id="training-exercise-modal-title">Lista ćwiczeń</h2><p>{completedExercises}/{orderedExercises.length} ukończonych</p></div>
+              <button type="button" className="training-exercise-modal-close" onClick={() => setShowExerciseList(false)} aria-label="Zamknij listę">×</button>
+            </div>
+            <ol className={'training-exercise-modal-list' + (mode === 'circuit' ? ' is-circuit' : '')}>
+              {orderedExercises.map((item, index) => {
+                const isDone = Array.from({length:item.sets},(_,i)=>Number(sets[item.id+':'+(i+1)]||0)>0).every(Boolean) && item.sets>0;
+                const isCurrent = currentExercise?.id === item.id;
+                return <li key={item.id}>
+                  <button type="button" disabled={busy} className={(isCurrent ? 'is-current ' : '') + (skipped.includes(item.id) ? 'is-skipped ' : '')} onClick={() => {
+                    setActiveIndex(index);
+                    setRestSeconds(item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60);
+                    saveSession({activeExerciseId:item.id,restSeconds:item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60});
+                    setShowExerciseList(false);
+                  }}>
+                    <span className="training-exercise-modal-number">{isDone ? '✓' : index+1}</span>
+                    <span className="training-exercise-modal-name"><strong>{item.exercise.name}</strong><small>{item.sets} serii · {item.exercise.reps_min}–{item.exercise.reps_max} {item.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</small></span>
+                    {isCurrent ? <span className="training-exercise-modal-status">Teraz</span> : isDone ? <span className="training-exercise-modal-done">Gotowe</span> : <span className="training-exercise-modal-arrow">›</span>}
+                  </button>
+                </li>;
+              })}
+            </ol>
+          </section>
         </div>
       )}
 
