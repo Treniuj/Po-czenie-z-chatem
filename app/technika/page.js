@@ -140,13 +140,20 @@ export default function TechnikaPage() {
           <label className="exercise-search"><span>Szukaj ćwiczenia</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Np. pompki, plank…" /></label>
         </div>
         {loading ? <p className="hint">Ładuję ćwiczenia…</p> : filtered.length ? <div className="exercise-grid">
-          {filtered.map(x => <article className="exercise-card" key={x.id}>
-            <div className="exercise-card-top"><span>{selectedGroup.label}</span></div>
-            <div className="exercise-title-row">{getYouTubeThumbnailUrl(x.video_url) && <button type="button" className="exercise-video-thumb" aria-label={`Odtwórz film: ${x.name}`} onClick={() => { const src = getYouTubeEmbedUrl(x.video_url); if (src) setActiveVideo({ title: x.name, src }); }}><img src={getYouTubeThumbnailUrl(x.video_url)} alt={`Miniatura filmu: ${x.name}`} loading="lazy" /><span aria-hidden="true">▶</span></button>}<div><h3>{x.name}</h3><p className="exercise-reps">{x.reps_min}–{x.reps_max} {x.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'}</p>
-            {x.photo1_url || x.photo2_url ? <div className="training-media">{x.photo1_url && <img src={x.photo1_url} alt={x.name} />}{x.photo2_url && <img src={x.photo2_url} alt={x.name + ' — drugi etap'} />}</div> : null}
-            {x.technique ? <p className="exercise-technique">{x.technique}</p> : <p className="exercise-missing">Opis techniki i materiały do tego ćwiczenia są w przygotowaniu.</p>}
-            {x.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(x.video_url); if (src) setActiveVideo({ title: x.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
-          </div></div></article>)}
+          {filtered.map(x => <details className="exercise-card exercise-accordion" key={x.id}>
+            <summary className="exercise-list-summary">
+              <div>
+                <h3>{x.name}</h3>
+                <p className="exercise-reps">{x.reps_min}–{x.reps_max} {x.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'}</p>
+              </div>
+              <span className="exercise-expand-icon" aria-hidden="true">⌄</span>
+            </summary>
+            <div className="exercise-details-content">
+              {x.photo1_url || x.photo2_url ? <div className="training-media">{x.photo1_url && <img src={x.photo1_url} alt={x.name} loading="lazy" />}{x.photo2_url && <img src={x.photo2_url} alt={x.name + ' — drugi etap'} loading="lazy" />}</div> : null}
+              {x.technique ? <p className="exercise-technique">{x.technique}</p> : <p className="exercise-missing">Opis techniki i materiały do tego ćwiczenia są w przygotowaniu.</p>}
+              {x.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(x.video_url); if (src) setActiveVideo({ title: x.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
+            </div>
+          </details>)}
         </div> : <div className="exercise-empty"><strong>Brak ćwiczeń w tej kategorii</strong><p>Ta część biblioteki będzie uzupełniana.</p></div>}
         </>}
         {view === 'progressions' && <section className="pull-progression">
