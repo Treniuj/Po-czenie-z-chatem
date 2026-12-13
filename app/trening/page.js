@@ -93,6 +93,65 @@ export default function TreningPage() {
 
   const sb = useMemo(() => getSupabase(), []);
 
+  // Blokuj przewijanie strony pod spodem, gdy otwarte jest mobilne okno akcji
+  // (Przerwa / Technika / Zmień ćwiczenie), lista ćwiczeń lub modal filmu.
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    let locked = false;
+    let savedScrollY = 0;
+    let previousBodyStyles = null;
+
+    const syncScrollLock = () => {
+      const actionModalOpen = Boolean(document.querySelector('.training-main .training-action-item[open]'));
+      const modalOpen = showExerciseList || Boolean(pendingExerciseChange) || Boolean(activeVideo) || actionModalOpen;
+
+      if (modalOpen && !locked) {
+        locked = true;
+        savedScrollY = window.scrollY || window.pageYOffset || 0;
+        previousBodyStyles = {
+          position: document.body.style.position,
+          top: document.body.style.top,
+          left: document.body.style.left,
+          right: document.body.style.right,
+          width: document.body.style.width,
+          overflow: document.body.style.overflow,
+        };
+        document.documentElement.classList.add('training-modal-scroll-locked');
+        document.body.classList.add('training-modal-scroll-locked');
+        document.body.style.position = 'fixed';
+        document.body.style.top = '-' + savedScrollY + 'px';
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.width = '100%';
+        document.body.style.overflow = 'hidden';
+      } else if (!modalOpen && locked) {
+        locked = false;
+        document.documentElement.classList.remove('training-modal-scroll-locked');
+        document.body.classList.remove('training-modal-scroll-locked');
+        if (previousBodyStyles) {
+          Object.entries(previousBodyStyles).forEach(([key, value]) => { document.body.style[key] = value; });
+        }
+        window.scrollTo(0, savedScrollY);
+        previousBodyStyles = null;
+      }
+    };
+
+    syncScrollLock();
+    const observer = new MutationObserver(syncScrollLock);
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+    return () => {
+      observer.disconnect();
+      if (locked) {
+        document.documentElement.classList.remove('training-modal-scroll-locked');
+        document.body.classList.remove('training-modal-scroll-locked');
+        if (previousBodyStyles) {
+          Object.entries(previousBodyStyles).forEach(([key, value]) => { document.body.style[key] = value; });
+        }
+        window.scrollTo(0, savedScrollY);
+      }
+    };
+  }, [showExerciseList, pendingExerciseChange, activeVideo]);
+
   useEffect(() => {
     const requestId = ++previewRequestRef.current;
     if (!selectedWorkoutId || activeWorkout) {
