@@ -3548,3 +3548,9 @@ body.video-modal-open{
     height:min(90dvh, 160vw, 764px)!important;
   }
 }
+
+
+/* Stabilny podglad kadrowania w panelu admina — niezalezny od globalnych styli obrazkow. */
+.admin-crop-frame{position:relative!important;display:block!important;isolation:isolate!important;}
+.admin-crop-frame img{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;min-width:100%!important;min-height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;object-fit:cover!important;object-position:var(--crop-position,50% 50%)!important;}
+@media(max-width:600px){.admin-crop-modal{max-height:88dvh!important;gap:13px!important}.admin-crop-frame{max-height:30dvh!important;min-height:180px!important}.admin-crop-modal label{font-size:14px!important}}
