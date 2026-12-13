@@ -36,6 +36,8 @@ export default function AdminPage() {
   const [selectedUser, setSelectedUser] = useState('');
   const [saving, setSaving] = useState(false);
   const [uploadingMedia, setUploadingMedia] = useState('');
+  const [cropEditor, setCropEditor] = useState(null);
+  const [savingCrop, setSavingCrop] = useState(false);
 
   async function load() {
     setError('');
@@ -219,6 +221,53 @@ export default function AdminPage() {
     }
   }
 
+  async function saveCroppedMedia() {
+    if (!cropEditor) return;
+    setSavingCrop(true); setError(''); setMessage('');
+    try {
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      image.src = cropEditor.url;
+      await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject(new Error('Nie udało się wczytać obrazka do kadrowania.')); });
+      const width = 1200, height = 900;
+      const baseScale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+      const scale = baseScale * cropEditor.zoom;
+      const drawnWidth = image.naturalWidth * scale;
+      const drawnHeight = image.naturalHeight * scale;
+      const overflowX = Math.max(0, drawnWidth - width);
+      const overflowY = Math.max(0, drawnHeight - height);
+      const sx = (overflowX * cropEditor.x / 100) / scale;
+      const sy = (overflowY * cropEditor.y / 100) / scale;
+      const sw = width / scale, sh = height / scale;
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Nie udało się przygotować kadru.');
+      context.drawImage(image, sx, sy, sw, sh, 0, 0, width, height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', .92));
+      if (!blob) throw new Error('Nie udało się wyeksportować wykadrowanego obrazka.');
+      const item = exercises.find(ex => ex.id === cropEditor.itemId);
+      if (!item) throw new Error('Nie znaleziono ćwiczenia.');
+      const path = item.id + '/' + cropEditor.field + '-crop-' + Date.now() + '.webp';
+      const { error: uploadError } = await sb.storage.from('exercise-media').upload(path, blob, { upsert: true, contentType: 'image/webp', cacheControl: '31536000' });
+      if (uploadError) throw uploadError;
+      const { data: publicData } = sb.storage.from('exercise-media').getPublicUrl(path);
+      const current = mediaDrafts[item.id] || { photo1_url: '', photo2_url: '' };
+      const next = { ...current, [cropEditor.field]: publicData.publicUrl };
+      const { data: { user } } = await sb.auth.getUser();
+      const { error: saveError } = await sb.from('exercise_media_drafts').upsert({
+        exercise_id: item.id, photo1_url: next.photo1_url || '', photo2_url: next.photo2_url || '',
+        updated_at: new Date().toISOString(), updated_by: user?.id || null
+      }, { onConflict: 'exercise_id' });
+      if (saveError) throw saveError;
+      setMediaDrafts(currentDrafts => ({ ...currentDrafts, [item.id]: next }));
+      setCropEditor(null);
+      setMessage('Zapisano wykadrowany obrazek jako wersję roboczą. Opublikuj grafiki, aby zmiana była widoczna dla użytkowników.');
+    } catch (e) {
+      setError(e.message || 'Nie udało się zapisać kadru.');
+    } finally { setSavingCrop(false); }
+  }
+
   async function toggleExercise(item) {
     await runSave(async () => {
       const { error: e } = await sb.from('exercises').update({ published: !item.published }).eq('id', item.id);
@@ -337,8 +386,13 @@ export default function AdminPage() {
                 <label>Obrazek 2 — wybierz plik<input type="file" accept="image/webp,image/png,image/jpeg" onChange={e => uploadMediaFile(item, 'photo2_url', e.target.files?.[0])}/></label>
               </div>
               <div className="exercise-media-preview">
-                {draft.photo1_url ? <img src={draft.photo1_url} alt={`${item.name} — obrazek 1`} /> : <div>Obrazek 1 — brak</div>}
-                {draft.photo2_url ? <img src={draft.photo2_url} alt={`${item.name} — obrazek 2`} /> : <div>Obrazek 2 — brak</div>}
+                {['photo1_url','photo2_url'].map((field, index) => {
+                  const url = draft[field] || (field === 'photo1_url' ? item.photo1_url : item.photo2_url);
+                  return <div className="exercise-media-edit" key={field}>
+                    {url ? <img src={url} alt={`${item.name} — obrazek ${index + 1}`} /> : <div>Obrazek {index + 1} — brak</div>}
+                    {url && <button type="button" className="btn small ghost" onClick={() => setCropEditor({ itemId: item.id, field, url, zoom: 1, x: 50, y: 50 })}>Wykadruj obrazek {index + 1}</button>}
+                  </div>;
+                })}
               </div>
               <div className="admin-two">
                 <button className="btn small ghost" onClick={() => saveMediaDraft(item)} disabled={saving || Boolean(uploadingMedia)}>Zapisz wersję roboczą</button>
@@ -352,6 +406,17 @@ export default function AdminPage() {
       <p className="hint">Publikuj grafiki osobno dla każdego ćwiczenia. Po publikacji pojawią się w bibliotece oraz na ekranie treningu.</p>
     </section>}
 
+    {cropEditor && <div className="admin-crop-backdrop" role="dialog" aria-modal="true" aria-label="Kadrowanie obrazka">
+      <section className="admin-crop-modal">
+        <div className="admin-users-head"><div><h2>Kadruj obrazek</h2><p className="hint">Ustaw przybliżenie i przesuń kadr tak, aby całe ćwiczenie było dobrze widoczne.</p></div><button type="button" className="btn small ghost" onClick={() => setCropEditor(null)} disabled={savingCrop}>Zamknij</button></div>
+        <div className="admin-crop-frame"><img src={cropEditor.url} alt="Podgląd kadrowania" style={{transform:`scale(${cropEditor.zoom})`,objectPosition:`${cropEditor.x}% ${cropEditor.y}%`}} /></div>
+        <label>Przybliżenie <strong>{cropEditor.zoom.toFixed(1)}×</strong><input type="range" min="1" max="3" step="0.1" value={cropEditor.zoom} onChange={e => setCropEditor(v => ({...v,zoom:Number(e.target.value)}))}/></label>
+        <label>Przesunięcie poziome <input type="range" min="0" max="100" value={cropEditor.x} onChange={e => setCropEditor(v => ({...v,x:Number(e.target.value)}))}/></label>
+        <label>Przesunięcie pionowe <input type="range" min="0" max="100" value={cropEditor.y} onChange={e => setCropEditor(v => ({...v,y:Number(e.target.value)}))}/></label>
+        <div className="admin-two"><button type="button" className="btn ghost" onClick={() => setCropEditor(v => ({...v,zoom:1,x:50,y:50}))} disabled={savingCrop}>Resetuj kadr</button><button type="button" className="btn" onClick={saveCroppedMedia} disabled={savingCrop}>{savingCrop ? 'Zapisuję…' : 'Zapisz wykadrowany obrazek'}</button></div>
+        <p className="hint">Kadr zapisze się jako wersja robocza. Aby pokazać go w bibliotece, opublikuj grafiki ćwiczenia.</p>
+      </section>
+    </div>}
     {tab === 'users' && <section className="training-card">
       <div className="admin-users-head"><div><h2>Użytkownicy ({users.length})</h2><p className="hint">Lista kont, okresy dostępu i zapisane zakupy.</p></div><button className="btn small ghost" onClick={() => runSave(refreshUsers, 'Odświeżono listę użytkowników.')} disabled={saving}>Odśwież</button></div>
       <div className="admin-form"><label>Wybierz użytkownika<select value={selectedUser} onChange={e => setSelectedUser(e.target.value)}><option value="">Wybierz konto</option>{users.map(u => <option key={u.id} value={u.id}>{u.nickname || u.email} — {u.email}</option>)}</select></label><button className="btn" onClick={grantAccess} disabled={saving || !selectedUser}>Nadaj 365 dni dostępu</button></div>
