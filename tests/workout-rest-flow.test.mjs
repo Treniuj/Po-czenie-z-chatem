@@ -28,6 +28,15 @@ test('standard mode skips skipped exercises', () => {
   assert.deepEqual(getWorkoutNextStep({ mode: 'standard', exercises, index: 0, setNumber: 1, skippedIds: ['b'] }), { index: 2, round: 1 });
 });
 
+test('a skipped leg exercise is not treated as an active pair partner', () => {
+  const exercises = [
+    { id: 'a', sets: 2 },
+    { id: 'b', sets: 2, progression_category: 'nogi' },
+    { id: 'c', sets: 1 },
+  ];
+  assert.deepEqual(getWorkoutNextStep({ mode: 'standard', exercises, index: 0, setNumber: 2, skippedIds: ['b'] }), { index: 2, round: 1 });
+});
+
 test('standard mode preserves alternating leg-pair rounds', () => {
   const exercises = [
     { id: 'a', sets: 2, progression_category: 'nogi' },
