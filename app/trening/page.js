@@ -902,14 +902,8 @@ export default function TreningPage() {
       {activeWorkout && (
         <div className="training-layout">
           <section className="training-card training-main">
-            <div className="training-card-controls">
-              <Link className="training-back-link" href="/panel/"><span aria-hidden="true">←</span> Wróć do panelu</Link>
-              <button type="button" className="training-exercise-menu" onClick={() => setShowExerciseList(true)} aria-label="Pokaż wszystkie ćwiczenia" title="Lista ćwiczeń">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>
-                <span className="training-exercise-menu-count">{orderedExercises.length}</span>
-              </button>
-            </div>
             <div className="training-session-head training-session-head-compact">
+              <Link className="training-back-link" href="/panel/"><span aria-hidden="true">←</span> Wróć do panelu</Link>
               <span className="training-progress">{completedExercises}/{orderedExercises.length} ćwiczeń</span>
             </div>
             <div className="training-progress-track"><span style={{ width: (orderedExercises.length ? Math.min(100, completedExercises / orderedExercises.length * 100) : 0) + '%' }} /></div>
@@ -921,7 +915,13 @@ export default function TreningPage() {
                     {currentExercise.exercise.photo2_url && <img src={currentExercise.exercise.photo2_url} alt={currentExercise.exercise.name + ' — pozycja końcowa'} loading="eager" />}
                     {!currentExercise.exercise.photo1_url && !currentExercise.exercise.photo2_url && <div className="training-media-empty">Grafiki tego ćwiczenia będą dostępne wkrótce.</div>}
                   </div>
-                  <h3 className="training-exercise-title">{currentExercise.exercise.name}</h3>
+                  <div className="training-exercise-title-row">
+                    <h3 className="training-exercise-title">{currentExercise.exercise.name}</h3>
+                    <button type="button" className="training-exercise-menu" onClick={() => setShowExerciseList(true)} aria-label="Pokaż wszystkie ćwiczenia" title="Lista ćwiczeń">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>
+                      <span className="training-exercise-menu-count">{orderedExercises.length}</span>
+                    </button>
+                  </div>
                   <div className="training-exercise-stats training-exercise-stats-compact">
                     <span><strong>{currentExercise.sets}</strong> serii</span>
                     <span><strong>{currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max}</strong> {currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
