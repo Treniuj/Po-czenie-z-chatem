@@ -788,6 +788,13 @@ export default function TreningPage() {
   const activeCandidate = orderedExercises[activeIndex];
   const currentExercise = activeCandidate && !skipped.includes(activeCandidate.id) ? activeCandidate : orderedExercises.find((item) => !skipped.includes(item.id));
   const currentIndex = currentExercise ? orderedExercises.findIndex((item) => item.id === currentExercise.id) : -1;
+  const isLastExerciseStep = mode === 'circuit'
+    ? currentIndex >= orderedExercises.length - 1 && circuitRound >= circuitRounds
+    : currentIndex >= orderedExercises.length - 1 && (
+        currentExercise?.progression_category !== 'nogi' ||
+        (getLegPairStart(orderedExercises, currentIndex) + 2 >= orderedExercises.length &&
+          circuitRound >= Math.max(1, Number(currentExercise?.sets) || 1))
+      );
 
   async function goToNextExercise() {
     if (busy || !currentExercise || currentIndex < 0) return;
@@ -1070,7 +1077,9 @@ export default function TreningPage() {
                     saveSession({ activeExerciseId: next.id, circuitRound: nextRound, restSeconds: rest });
                   }}>Poprzednie</button>
                   <button type="button" className="training-skip training-skip-nav" disabled={busy} onClick={() => toggleSkip(currentExercise.id)}>Pomiń ćwiczenie</button>
-                  <button className="btn small" disabled={busy || (mode === 'circuit' ? (currentIndex >= orderedExercises.length - 1 && circuitRound >= circuitRounds) : (currentIndex >= orderedExercises.length - 1 && (currentExercise?.progression_category !== 'nogi' || (getLegPairStart(orderedExercises, currentIndex) + 2 >= orderedExercises.length && circuitRound >= Math.max(1, Number(currentExercise?.sets) || 1)))))} onClick={goToNextExercise}>{mode === 'circuit' ? 'Następne ćwiczenie / runda' : 'Następne ćwiczenie'}</button>
+                  {isLastExerciseStep
+                    ? <button className="btn small" type="button" disabled={busy} onClick={finishWorkout}>{busy ? 'Zapisywanie…' : 'Zakończ trening'}</button>
+                    : <button className="btn small" type="button" disabled={busy} onClick={goToNextExercise}>{mode === 'circuit' ? 'Następne ćwiczenie / runda' : 'Następne ćwiczenie'}</button>}
                 </div>
                 {allExercisesDone && <button type="button" className="btn" disabled={busy} onClick={() => { completionTriggeredRef.current = null; finishWorkout(); }}>Ponów zakończenie treningu</button>}
               </div>
