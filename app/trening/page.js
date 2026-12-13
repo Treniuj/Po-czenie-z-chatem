@@ -823,14 +823,17 @@ export default function TreningPage() {
                     <h3>{currentExercise.exercise.name}</h3>
                     <p className="training-reps">Cel: {currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max} {currentExercise.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'} · {currentExercise.sets} serii</p>
                   </div>
-                  <button className="training-skip" disabled={busy} onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć' : 'Pomiń ćwiczenie'}</button>
-                  <details className="training-extra"><summary>Opcje ćwiczenia i zamiana wariantu</summary><label className="training-exercise-change"><span className="training-exercise-change-title">Zmień ćwiczenie</span><small>Wybierz inny wariant z tej samej kategorii</small><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-                <div className="training-media">
-                  {currentExercise.exercise.photo1_url && <img src={currentExercise.exercise.photo1_url} alt={'Instrukcja: ' + currentExercise.exercise.name} />}
-                  {currentExercise.exercise.photo2_url && <img src={currentExercise.exercise.photo2_url} alt={'Drugi etap: ' + currentExercise.exercise.name} />}
-                  {currentExercise.exercise.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(currentExercise.exercise.video_url); if (src) setActiveVideo({ title: currentExercise.exercise.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
-                </div>
-                {currentExercise.exercise.technique && <div className="training-technique"><strong>Technika</strong><p>{currentExercise.exercise.technique}</p></div>}</details>
+                  <div className="training-media" aria-label={'Grafiki ćwiczenia: ' + currentExercise.exercise.name}>
+                    {currentExercise.exercise.photo1_url && <img src={currentExercise.exercise.photo1_url} alt={currentExercise.exercise.name + ' — pozycja początkowa'} loading="eager" />}
+                    {currentExercise.exercise.photo2_url && <img src={currentExercise.exercise.photo2_url} alt={currentExercise.exercise.name + ' — druga pozycja'} loading="eager" />}
+                    {!currentExercise.exercise.photo1_url && !currentExercise.exercise.photo2_url && <div className="training-media-empty">Grafiki tego ćwiczenia będą dostępne wkrótce.</div>}
+                  </div>
+                  <details className="training-extra"><summary>Technika i dodatkowe opcje</summary>
+                    {currentExercise.exercise.technique && <div className="training-technique"><strong>Technika</strong><p>{currentExercise.exercise.technique}</p></div>}
+                    {currentExercise.exercise.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(currentExercise.exercise.video_url); if (src) setActiveVideo({ title: currentExercise.exercise.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
+                    <label className="training-exercise-change"><span className="training-exercise-change-title">Zmień wariant ćwiczenia</span><small>Wybierz inną wersję z tej samej kategorii</small><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                    <button className="training-skip" disabled={busy} onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć ćwiczenie' : 'Pomiń ćwiczenie'}</button>
+                  </details>
                 </div>
 
                 <div className="training-sets">
