@@ -1035,7 +1035,7 @@ export default function TreningPage() {
                     </button>
                   </div>
                   <div className="training-exercise-stats training-exercise-stats-compact">
-                    <span><strong>{currentExercise.sets}</strong> {mode === 'circuit' ? 'rund' : 'serii'}</span>
+                    <span><strong>{mode === 'circuit' ? getCircuitPairRounds(orderedExercises, currentIndex) : currentExercise.sets}</strong> {mode === 'circuit' ? 'rund' : 'serii'}</span>
                     <span><strong>{currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max}</strong> {currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                   </div>
                   {mode === 'circuit' && <p className="hint" style={{ margin: '8px 0 0' }}>Obwód {Math.floor(currentIndex / 2) + 1} · Runda {circuitRound}/{getCircuitPairRounds(orderedExercises, currentIndex)}</p>}
@@ -1171,7 +1171,7 @@ export default function TreningPage() {
                     </button>
                   </div>
                   {isExpanded && <div className="training-exercise-modal-details">
-                    <span><strong>{item.sets}</strong> {item.sets === 1 ? 'seria' : 'serie'}</span>
+                    <span><strong>{mode === 'circuit' ? getCircuitPairRounds(orderedExercises, index) : item.sets}</strong> {mode === 'circuit' ? 'rund' : (item.sets === 1 ? 'seria' : 'serie')}</span>
                     <span><strong>{item.exercise.reps_min}–{item.exercise.reps_max}</strong> {item.exercise.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'}</span>
                   </div>}
                 </li>;
@@ -1191,12 +1191,14 @@ export default function TreningPage() {
               <button type="button" className="btn small" disabled={busy} onClick={async () => {
                 if (!pendingExerciseChange || busy) return;
                 const { item, index } = pendingExerciseChange;
+                const nextRound = mode === 'circuit' && Math.floor(index / 2) !== Math.floor(currentIndex / 2) ? 1 : circuitRound;
                 const rest = item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60;
                 setBusy(true);
                 setState(current => ({ ...current, error: '' }));
                 setActiveIndex(index);
+                setCircuitRound(nextRound);
                 setRestSeconds(rest);
-                const saved = await saveSession({ activeExerciseId: item.id, restSeconds: rest });
+                const saved = await saveSession({ activeExerciseId: item.id, circuitRound: nextRound, restSeconds: rest });
                 setBusy(false);
                 if (saved) {
                   setPendingExerciseChange(null);
