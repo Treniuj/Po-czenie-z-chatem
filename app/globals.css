@@ -4113,3 +4113,150 @@ body.training-modal-scroll-locked{
   .training-main .training-exercise-head-compact>.training-exercise-stats-compact{margin-bottom:5px!important}
   .training-main .training-exercise-head-compact{margin-bottom:2px!important}
 }
+
+
+/* Tren!uj — dopracowane okno techniki / przerwy / zmiany ćwiczenia */
+.training-main .training-action-item[open] > .training-action-content{
+  top:50%!important;
+  left:50%!important;
+  transform:translate(-50%,-50%)!important;
+  width:min(90vw,560px)!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:78dvh!important;
+  aspect-ratio:auto!important;
+  box-sizing:border-box!important;
+  padding:82px 22px 22px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  border:1px solid #e8e7ed!important;
+  border-radius:24px!important;
+  background:#fff!important;
+  box-shadow:0 24px 70px rgba(25,20,35,.18)!important;
+}
+.training-main .training-action-item[open] > .training-action-button{
+  top:calc(50% - min(39dvh,330px))!important;
+  left:50%!important;
+  width:min(90vw,560px)!important;
+  height:64px!important;
+  padding:12px 64px 12px 22px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:13px!important;
+  border:1px solid #e8e7ed!important;
+  border-bottom:0!important;
+  border-radius:24px 24px 0 0!important;
+  background:#fff!important;
+  color:#202027!important;
+  font-size:18px!important;
+  font-weight:800!important;
+  letter-spacing:-.35px!important;
+  text-align:left!important;
+}
+.training-main .training-action-item[open] > .training-action-button > svg{
+  width:40px!important;
+  height:40px!important;
+  flex:0 0 40px!important;
+  padding:10px!important;
+  box-sizing:border-box!important;
+  border-radius:13px!important;
+  background:#fff0f6!important;
+  color:#f3298b!important;
+  stroke:#f3298b!important;
+}
+.training-main .training-action-item[open] > .training-action-button > span{
+  display:block!important;
+  line-height:1.2!important;
+}
+.training-main .training-action-item[open] > .training-action-button::after{
+  content:"×"!important;
+  display:flex!important;
+  position:absolute!important;
+  right:16px!important;
+  top:14px!important;
+  width:36px!important;
+  height:36px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#f4f4f6!important;
+  color:#28272e!important;
+  font-size:25px!important;
+  font-weight:400!important;
+  line-height:1!important;
+}
+.training-main .training-action-item[open] .training-action-content .training-technique{
+  margin:0!important;
+  padding:19px 20px!important;
+  border:1px solid #e8e7ed!important;
+  border-radius:18px!important;
+  background:#f7f7f9!important;
+  box-shadow:none!important;
+}
+.training-main .training-action-item[open] .training-action-content .training-technique strong{
+  display:block!important;
+  margin:0 0 9px!important;
+  color:#24232a!important;
+  font-size:16px!important;
+  font-weight:800!important;
+}
+.training-main .training-action-item[open] .training-action-content .training-technique p{
+  margin:0!important;
+  color:#66656e!important;
+  font-size:16px!important;
+  line-height:1.65!important;
+}
+.training-main .training-action-item[open] .training-action-content .exercise-video{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  min-height:44px!important;
+  margin:16px 0 0!important;
+  padding:0 18px!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:#f3298b!important;
+  color:#fff!important;
+  font-size:14px!important;
+  font-weight:800!important;
+  text-decoration:none!important;
+  box-shadow:0 7px 18px rgba(243,41,139,.2)!important;
+}
+.training-main .training-action-item[open] .training-action-content .exercise-video:active{
+  transform:scale(.98)!important;
+}
+@media(max-width:600px){
+  .training-main .training-action-item[open] > .training-action-content{
+    width:min(92vw,560px)!important;
+    max-height:76dvh!important;
+    padding:76px 15px 17px!important;
+    border-radius:22px!important;
+  }
+  .training-main .training-action-item[open] > .training-action-button{
+    top:calc(50% - min(38dvh,310px))!important;
+    width:min(92vw,560px)!important;
+    height:60px!important;
+    padding:10px 58px 10px 16px!important;
+    gap:11px!important;
+    border-radius:22px 22px 0 0!important;
+    font-size:17px!important;
+  }
+  .training-main .training-action-item[open] > .training-action-button > svg{
+    width:38px!important;height:38px!important;flex-basis:38px!important;padding:9px!important;
+  }
+  .training-main .training-action-item[open] > .training-action-button::after{
+    right:12px!important;top:12px!important;width:34px!important;height:34px!important;
+  }
+  .training-main .training-action-item[open] .training-action-content .training-technique{
+    padding:16px!important;border-radius:16px!important;
+  }
+  .training-main .training-action-item[open] .training-action-content .training-technique p{
+    font-size:15px!important;line-height:1.6!important;
+  }
+  .training-main .training-action-item[open] .training-action-content .exercise-video{
+    width:100%!important;box-sizing:border-box!important;margin-top:13px!important;
+  }
+}
