@@ -860,7 +860,7 @@ export default function TreningPage() {
   return (
     <AuthShell wide hideBrand={Boolean(activeWorkout)}>
       <div className={`training-top${activeWorkout ? " training-top-active" : ""}`}>
-        {!activeWorkout && <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>}
+        {!activeWorkout && <Link className="training-setup-back" href="/panel/"><span aria-hidden="true">←</span> Panel</Link>}
       </div>
 
       {state.error && <div className="msg err" role="alert">{state.error}</div>}
