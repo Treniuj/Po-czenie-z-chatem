@@ -3152,3 +3152,17 @@ body.video-modal-open{
   .training-main .training-exercise-head{gap:9px!important;margin-bottom:12px!important}
   .training-main .training-exercise-stats>div{min-height:60px!important;max-height:68px!important;padding:7px 9px!important}
 }
+
+
+/* Admin exercise image crop editor */
+.exercise-media-edit{display:flex;flex-direction:column;gap:8px;min-width:0}
+.exercise-media-edit>img{width:100%;height:190px;object-fit:contain;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.admin-crop-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(15,15,18,.58);backdrop-filter:blur(8px)}
+.admin-crop-modal{width:min(100%,560px);max-height:min(92vh,850px);overflow:auto;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 24px 80px rgba(0,0,0,.24);display:grid;gap:17px}
+.admin-crop-modal h2{margin:0 0 5px}
+.admin-crop-modal label{display:grid;gap:8px;font-weight:600}
+.admin-crop-modal label strong{font-variant-numeric:tabular-nums;color:var(--pink)}
+.admin-crop-modal input[type=range]{width:100%;accent-color:var(--pink)}
+.admin-crop-frame{width:100%;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--bg);display:grid;place-items:center}
+.admin-crop-frame img{width:100%;height:100%;object-fit:cover;transform-origin:center;transition:transform .08s linear}
+@media(max-width:600px){.admin-crop-modal{padding:16px;border-radius:18px}.exercise-media-edit>img{height:150px}}
