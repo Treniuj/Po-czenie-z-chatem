@@ -3355,3 +3355,74 @@ body.video-modal-open{
   stroke-linecap:round!important;
   stroke-linejoin:round!important;
 }
+
+
+/* Trzy szybkie akcje pod statystykami ćwiczenia — układ jak na wzorze. */
+.training-main .training-action-row{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  width:100%;
+  margin:16px 0 20px;
+}
+.training-main .training-action-item{
+  min-width:0;
+  position:relative;
+  border:1px solid #e5e5eb;
+  border-radius:16px;
+  background:#f7f7f9;
+  overflow:visible;
+}
+.training-main .training-action-button{
+  box-sizing:border-box;
+  min-height:58px;
+  padding:10px 7px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  list-style:none;
+  cursor:pointer;
+  color:#24232a;
+  font-size:clamp(11px,2.7vw,15px);
+  font-weight:700;
+  text-align:center;
+}
+.training-main .training-action-button::-webkit-details-marker{display:none}
+.training-main .training-action-button::marker{content:""}
+.training-main .training-action-button>svg{
+  display:block;
+  flex:0 0 20px;
+  width:20px;
+  height:20px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.training-main .training-action-item[open]{
+  background:#fff;
+  border-color:#ef9bc0;
+  box-shadow:0 5px 18px rgba(30,20,35,.06);
+}
+.training-main .training-action-item[open] .training-action-button{color:var(--pink-dark)}
+.training-main .training-action-content{
+  padding:0 12px 12px;
+  border-top:1px solid #ededf1;
+}
+.training-main .training-action-content .training-technique{margin:10px 0 0;padding:12px}
+.training-main .training-action-content .training-rest{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px 10px;padding:12px 0}
+.training-main .training-action-content .training-rest>div{grid-column:1/-1}
+.training-main .training-action-content .training-rest input{width:100%;min-width:0;box-sizing:border-box}
+.training-main .training-action-content .training-rest>.btn{grid-column:1/-1;width:100%;min-height:42px}
+.training-main .training-action-content .training-timer{display:grid;grid-template-columns:1fr auto;gap:7px 10px;margin:0 0 4px;padding:12px}
+.training-main .training-action-content .training-timer>small{grid-column:1/-1}
+.training-main .training-action-content .training-exercise-change{width:100%;min-width:0;max-width:none;margin:10px 0}
+.training-main .training-action-content .training-skip{margin:0 0 4px}
+@media(max-width:600px){
+  .training-main .training-action-row{gap:7px;margin:14px 0 18px}
+  .training-main .training-action-button{min-height:56px;gap:5px;padding:8px 4px;font-size:11px;flex-wrap:wrap}
+  .training-main .training-action-button>svg{flex-basis:19px;width:19px;height:19px}
+  .training-main .training-action-content{padding:0 9px 10px}
+}
