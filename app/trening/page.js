@@ -66,6 +66,7 @@ export default function TreningPage() {
   const [skipped, setSkipped] = useState([]);
   const [mode, setMode] = useState('standard');
   const [note, setNote] = useState('');
+  const [completionSummary, setCompletionSummary] = useState(null);
   const [busy, setBusy] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
   const autoPauseTimerRef = useRef(null);
@@ -674,11 +675,12 @@ export default function TreningPage() {
       }).eq('id', activeWorkout.id);
       if (error) throw error;
       const finishedSetCount = Object.values(sets).filter((value) => Number(value) > 0).length;
+      setCompletionSummary({ workoutId: activeWorkout.id, duration, finishedSetCount });
       setActiveWorkout(null);
       setExercises([]);
       setSets({});
       setSkipped([]);
-      setState((s) => ({ ...s, completed: true, duration, finishedSetCount }));
+      setState((s) => ({ ...s, completed: false }));
     } catch (error) {
       setState((s) => ({ ...s, error: error.message || 'Nie udało się zakończyć treningu.' }));
     } finally {
@@ -698,6 +700,25 @@ export default function TreningPage() {
   const completedSets = Object.values(sets).filter((value) => Number(value) > 0).length;
   const completedExercises = exercises.filter(item => Array.from({length:item.sets},(_,i)=>Number(sets[item.id+':'+(i+1)]||0)>0).every(Boolean) && item.sets>0).length;
   const totalSets = exercises.reduce((sum, item) => sum + item.sets, 0);
+  const allExercisesDone = orderedExercises.length > 0 && orderedExercises.every(item => skipped.includes(item.id) || Array.from({ length: item.sets }, (_, i) => Number(sets[item.id + ':' + (i + 1)] || 0) > 0).every(Boolean));
+
+  useEffect(() => {
+    if (activeWorkout && allExercisesDone && !busy) finishWorkout();
+  }, [activeWorkout?.id, allExercisesDone, busy]);
+
+  async function goToPanelAfterWorkout() {
+    if (!completionSummary || busy) return;
+    setBusy(true);
+    try {
+      const { error } = await sb.from('workouts').update({ note, updated_at: new Date().toISOString() }).eq('id', completionSummary.workoutId);
+      if (error) throw error;
+      router.push('/panel/');
+    } catch (error) {
+      setState(current => ({ ...current, error: error.message || 'Nie udało się zapisać notatki. Spróbuj ponownie.' }));
+    } finally {
+      setBusy(false);
+    }
+  }
   const circuitRounds = Math.max(1, ...orderedExercises.map(item => Number(item.sets) || 1));
   const activeCandidate = orderedExercises[activeIndex];
   const currentExercise = activeCandidate && !skipped.includes(activeCandidate.id) ? activeCandidate : orderedExercises.find((item) => !skipped.includes(item.id));
@@ -739,11 +760,22 @@ export default function TreningPage() {
         </div>
       )}
 
-      {state.completed && (
-        <div className="training-success">
-          <strong>Trening zakończony!</strong>
-          <span>Czas: {fmtTime(state.duration)} · zapisano {state.finishedSetCount || 0} serii.</span>
-          <button className="btn small" onClick={() => setState((s) => ({ ...s, completed: false }))}>OK</button>
+      {completionSummary && (
+        <div role="dialog" aria-modal="true" aria-labelledby="training-complete-title" style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(20,20,24,.58)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px', overflowY: 'auto' }}>
+          <section className="training-card" style={{ width: 'min(560px, 100%)', maxHeight: '90vh', overflowY: 'auto', margin: 'auto', textAlign: 'left' }}>
+            <div style={{ textAlign: 'center', padding: '12px 0 20px' }}>
+              <div aria-hidden="true" style={{ width: 64, height: 64, borderRadius: '50%', background: '#FCE7F1', color: '#EC2785', display: 'grid', placeItems: 'center', fontSize: 30, margin: '0 auto 14px' }}>🏆</div>
+              <h2 id="training-complete-title">Trening ukończony!</h2>
+              <p className="hint">Świetna robota! Kolejny trening za Tobą.</p>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, marginBottom: 22 }}>
+              <div style={{ background: 'var(--surface-secondary, #f5f5f7)', borderRadius: 14, padding: 18, textAlign: 'center' }}><strong style={{ display: 'block', fontSize: 28 }}>{completionSummary.finishedSetCount}</strong><span className="hint">Wykonane serie</span></div>
+              <div style={{ background: 'var(--surface-secondary, #f5f5f7)', borderRadius: 14, padding: 18, textAlign: 'center' }}><strong style={{ display: 'block', fontSize: 28 }}>{fmtTime(completionSummary.duration)}</strong><span className="hint">Czas treningu</span></div>
+            </div>
+            <label htmlFor="training-completion-note" style={{ display: 'block', fontWeight: 600, marginBottom: 9 }}>Notatka do treningu <span className="hint" style={{ fontWeight: 400 }}>(opcjonalnie)</span></label>
+            <textarea id="training-completion-note" rows="4" value={note} onChange={event => setNote(event.target.value)} placeholder="Jak się dziś czułeś? Co chcesz zapamiętać?" style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', borderRadius: 14, padding: 14, border: '1px solid #dedee5', font: 'inherit', marginBottom: 18 }} />
+            <button type="button" className="btn" style={{ width: '100%' }} disabled={busy} onClick={goToPanelAfterWorkout}>{busy ? 'Zapisuję…' : 'Przejdź do panelu'}</button>
+          </section>
         </div>
       )}
 
@@ -951,34 +983,8 @@ export default function TreningPage() {
               </div>
             ) : <p className="hint">Nie ma już ćwiczeń do wykonania. Możesz zakończyć trening.</p>}
 
-            <div className="training-finish-panel">
-              <div><span className="training-finish-eyebrow">Ostatni krok</span><h3>Podsumowanie treningu</h3><p>Dodaj notatkę, jeśli chcesz zapamiętać swoje samopoczucie, wynik lub coś do poprawy następnym razem.</p></div>
-              <div className="training-note">
-                <label htmlFor="training-note">Notatka do treningu <span>(opcjonalnie)</span></label>
-                <textarea id="training-note" disabled={busy} rows="3" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Jak się dziś czułeś? Co chcesz zapamiętać?" />
-              </div>
-              <div className="training-footer-actions">
-                <button className="btn ghost" onClick={abandonWorkout} disabled={busy}>Zapisz i wyjdź</button>
-                <button className="btn" onClick={finishWorkout} disabled={busy}>{busy ? 'Zapisuję…' : 'Zakończ trening'}</button>
-              </div>
-            </div>
           </section>
 
-          <aside className="training-card training-sidebar">
-            <details className="training-extra training-list-details"><summary>Lista ćwiczeń · {completedExercises}/{orderedExercises.length} ukończonych</summary>
-            <h3>Ćwiczenia</h3>
-            <p className="hint">{mode === 'circuit' ? 'Ćwiczenia są łączone parami: 1+2, 3+4, 5+6 itd. Ostatnie ćwiczenie pozostaje samodzielne, jeśli liczba jest nieparzysta.' : 'Kolejność ćwiczeń jest ustalona w planie. Możesz przejść do ćwiczenia lub je pominąć.'}</p>
-            <ol className={'training-exercise-list' + (mode === 'circuit' ? ' is-circuit' : '')}>
-              {orderedExercises.map((item, index) => (
-                <li key={item.id} className={(skipped.includes(item.id) ? 'is-skipped' : '') + (currentExercise?.id === item.id ? ' is-current' : '')}>
-                  <button disabled={busy} onClick={() => { setActiveIndex(index); setRestSeconds(item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60); saveSession({ activeExerciseId: item.id, restSeconds: item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60 }); }}>
-                    <span>{index + 1}. {item.exercise.name}</span>
-                    <small>{item.sets} serii</small>
-                  </button>
-                </li>
-              ))}
-            </ol></details>
-          </aside>
         </div>
       )}
 
