@@ -879,7 +879,7 @@ export default function TreningPage() {
                     </summary>
                     <div className="training-action-content">
                       <label className="training-exercise-change"><span className="training-exercise-change-title">Wybierz inny wariant</span><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-                      <button className="training-skip" disabled={busy} onClick={() => toggleSkip(currentExercise.id)}>{skipped.includes(currentExercise.id) ? 'Przywróć ćwiczenie' : 'Pomiń ćwiczenie'}</button>
+                      
                     </div>
                   </details>
                 </div>
@@ -923,6 +923,7 @@ export default function TreningPage() {
                     setRestSeconds(rest);
                     saveSession({ activeExerciseId: next.id, circuitRound: nextRound, restSeconds: rest });
                   }}>Poprzednie</button>
+                  <button type="button" className="training-skip training-skip-nav" disabled={busy} onClick={() => toggleSkip(currentExercise.id)}>Pomiń ćwiczenie</button>
                   <button className="btn small" disabled={busy || (mode === 'circuit' ? currentIndex >= orderedExercises.length - 1 && circuitRound >= circuitRounds : (currentIndex >= orderedExercises.length - 1 && (currentExercise?.progression_category !== 'nogi' || (getLegPairStart(orderedExercises, currentIndex) + 2 >= orderedExercises.length && circuitRound >= Math.max(1, Number(currentExercise?.sets) || 1)))))} onClick={() => {
                     let nextIndex = currentIndex + 1, nextRound = circuitRound;
                     if (mode === 'circuit') {
