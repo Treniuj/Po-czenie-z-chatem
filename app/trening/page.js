@@ -942,12 +942,12 @@ export default function TreningPage() {
               <div className="training-mode-picker" role="group" aria-label="Wybierz tryb treningu">
                 <button type="button" className={'training-mode-option' + (mode === 'standard' ? ' is-selected' : '')} aria-pressed={mode === 'standard'} onClick={() => setMode('standard')}>
                   <span className="training-mode-icon" aria-hidden="true"><span /></span>
-                  <span><strong>Standardowy</strong><small>Wykonujesz ćwiczenia po kolei</small></span>
+                  <span><strong>Standardowy</strong></span>
                   {mode === 'standard' && <span className="training-mode-check" aria-hidden="true">✓</span>}
                 </button>
                 <button type="button" className={'training-mode-option' + (mode === 'circuit' ? ' is-selected' : '')} aria-pressed={mode === 'circuit'} onClick={() => setMode('circuit')}>
                   <span className="training-mode-icon training-mode-icon-circuit" aria-hidden="true"><span /><span /></span>
-                  <span><strong>Obwodowy</strong><small>Łączy ćwiczenia w pary: 1+2, 3+4, 5+6…</small></span>
+                  <span><strong>Obwodowy</strong></span>
                   {mode === 'circuit' && <span className="training-mode-check" aria-hidden="true">✓</span>}
                 </button>
               </div>
