@@ -1166,11 +1166,11 @@ export default function TreningPage() {
                       {currentExercise.exercise.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(currentExercise.exercise.video_url); if (src) setActiveVideo({ title: currentExercise.exercise.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
                     </div>
                   </details>
-                  <details className="training-action-item">
+                  <details className="training-action-item" open={Boolean(pendingTransition)}>
                     <summary className="training-action-button">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.8 1.8M9 2h6M12 2v3" /></svg>
                       <span>Przerwa</span>
-                      {timerRunning && <small>{fmtTime(timer)}</small>}
+                      {pendingTransition && <small>{fmtTime(timer)}</small>}
                     </summary>
                     <div className="training-action-content">
                       <div className="training-rest">
