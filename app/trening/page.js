@@ -906,7 +906,7 @@ export default function TreningPage() {
       {!activeWorkout && (
         <section className="training-card training-setup-card">
           <div className="training-setup-heading"><span className="training-setup-eyebrow">PRZYGOTUJ SIĘ</span><h2>Twój trening</h2><p>Wybierz jednostkę i ruszaj do działania.</p></div>
-          {availablePlans.length > 1 && <div className="training-mode training-plan-length"><label htmlFor="plan-choice">Długość planu</label><select id="plan-choice" value={state.planId || ''} disabled={busy} onChange={(e) => changePlan(e.target.value)}>{availablePlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select></div>}
+          {availablePlans.length > 0 && <div className="training-mode training-plan-length"><label htmlFor={availablePlans.length > 1 ? 'plan-choice' : undefined}>Wybrany plan</label>{availablePlans.length > 1 ? <select id="plan-choice" value={state.planId || ''} disabled={busy} onChange={(e) => changePlan(e.target.value)}>{availablePlans.map((plan) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select> : <strong className="training-single-plan">{availablePlans[0].name}</strong>}</div>}
           {availablePlans.length === 0 && <p className="hint">Nie ma obecnie opublikowanego planu.</p>}
           <details className="training-level-settings">
             <summary><span className="training-level-summary"><strong>Poziom ćwiczeń</strong><small>Ustaw swoje warianty dla podciągania, pompek, nóg i brzucha</small></span></summary>
