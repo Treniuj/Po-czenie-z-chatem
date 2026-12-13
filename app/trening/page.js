@@ -751,12 +751,14 @@ export default function TreningPage() {
 
   async function finishWorkout() {
     if (!activeWorkout || busy) return;
+    const alreadyCompleting = completionTriggeredRef.current === activeWorkout.id;
+    completionTriggeredRef.current = activeWorkout.id;
     // Domyślna wartość widoczna w polu zapisuje się także przy ręcznym zakończeniu.
     if (mode === 'circuit' && currentExercise) {
       const currentSetKey = currentExercise.id + ':' + circuitRound;
       if (sets[currentSetKey] === undefined) {
         const savedCurrentSet = await saveSet(currentExercise, circuitRound, currentExercise.exercise.reps_min ?? 10);
-        if (!savedCurrentSet) return;
+        if (!savedCurrentSet) { if (!alreadyCompleting) completionTriggeredRef.current = null; return; }
       }
     }
     setBusy(true);
@@ -790,6 +792,7 @@ export default function TreningPage() {
       setSkipped([]);
       setState((s) => ({ ...s, completed: false }));
     } catch (error) {
+      completionTriggeredRef.current = null;
       setState((s) => ({ ...s, error: error.message || 'Nie udało się zakończyć treningu.' }));
     } finally {
       setBusy(false);
