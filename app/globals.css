@@ -3649,7 +3649,7 @@ body.video-modal-open{
 }
 .training-exercise-modal-details strong{color:var(--ink)!important}
 .training-exercise-confirm-backdrop{
-  position:fixed!important;inset:0!important;z-index:10002!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  position:fixed!important;inset:0!important;z-index:10060!important;display:flex!important;align-items:center!important;justify-content:center!important;
   padding:20px!important;background:rgba(20,20,24,.48)!important;backdrop-filter:blur(4px)!important;
 }
 .training-exercise-confirm{
