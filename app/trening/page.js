@@ -1012,17 +1012,17 @@ export default function TreningPage() {
         </div>
       ), document.body)}
 
-      {activeVideo && <div role="dialog" aria-modal="true" aria-label="Film instruktażowy" onClick={() => setActiveVideo(null)} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,.82)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-        <div onClick={event => event.stopPropagation()} style={{ width: 'min(900px, 100%)', background: '#111', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 20px 70px rgba(0,0,0,.45)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '14px 18px', color: '#fff' }}>
-            <strong>{activeVideo.title}</strong>
-            <button type="button" onClick={() => setActiveVideo(null)} aria-label="Zamknij film" style={{ background: 'transparent', border: 0, color: '#fff', fontSize: '28px', cursor: 'pointer', lineHeight: 1 }}>×</button>
-          </div>
-          <div style={{ position: 'relative', width: '100%', aspectRatio: '16 / 9', background: '#000' }}>
+      {activeVideo && typeof document !== 'undefined' && createPortal((
+        <div role="dialog" aria-modal="true" aria-label="Film instruktażowy" onClick={() => setActiveVideo(null)} style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,.88)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+          <div onClick={event => event.stopPropagation()} style={{ position: 'relative', height: 'min(88dvh, 760px)', width: 'auto', aspectRatio: '9 / 16', maxWidth: 'calc(100vw - 32px)', background: '#000', borderRadius: '20px', overflow: 'hidden', boxShadow: '0 20px 70px rgba(0,0,0,.45)' }}>
+            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '14px 16px', color: '#fff', background: 'linear-gradient(rgba(0,0,0,.7), transparent)' }}>
+              <strong style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{activeVideo.title}</strong>
+              <button type="button" onClick={() => setActiveVideo(null)} aria-label="Zamknij film" style={{ flex: '0 0 auto', width: '36px', height: '36px', borderRadius: '50%', border: '1px solid rgba(255,255,255,.35)', background: 'rgba(0,0,0,.35)', color: '#fff', fontSize: '26px', cursor: 'pointer', lineHeight: 1 }}>×</button>
+            </div>
             <iframe src={activeVideo.src} title={activeVideo.title} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen />
           </div>
         </div>
-      </div>}
+      ), document.body)}
     </AuthShell>
   );
 }
