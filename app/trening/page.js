@@ -9,6 +9,7 @@ import { getSupabase } from '../../lib/supabase';
 import { WORKOUT_AUTO_PAUSE_MS, shouldAutoPause } from '../../lib/workout-auto-pause.mjs';
 import { buildWorkoutSetMutation } from '../../lib/workout-set-persistence.mjs';
 import { calculateWorkoutDurationSeconds } from '../../lib/workout-duration.mjs';
+import { getCircuitNextStep, getCircuitPreviousStep, getCircuitPairRounds, isCircuitExerciseComplete, getCircuitTotalSets } from '../../lib/workout-circuit.mjs';
 
 function getYouTubeEmbedUrl(url) {
   try {
@@ -750,6 +751,14 @@ export default function TreningPage() {
 
   async function finishWorkout() {
     if (!activeWorkout || busy) return;
+    // Domyślna wartość widoczna w polu zapisuje się także przy ręcznym zakończeniu.
+    if (mode === 'circuit' && currentExercise) {
+      const currentSetKey = currentExercise.id + ':' + circuitRound;
+      if (sets[currentSetKey] === undefined) {
+        const savedCurrentSet = await saveSet(currentExercise, circuitRound, currentExercise.exercise.reps_min ?? 10);
+        if (!savedCurrentSet) return;
+      }
+    }
     setBusy(true);
     try {
       while (pendingSetWritesRef.current.size) {
@@ -797,9 +806,15 @@ export default function TreningPage() {
 
   const orderedExercises = exercises;
   const completedSets = Object.values(sets).filter((value) => Number(value) > 0).length;
-  const completedExercises = exercises.filter(item => Array.from({length:item.sets},(_,i)=>Number(sets[item.id+':'+(i+1)]||0)>0).every(Boolean) && item.sets>0).length;
-  const totalSets = exercises.reduce((sum, item) => sum + item.sets, 0);
-  const allExercisesDone = orderedExercises.length > 0 && orderedExercises.every(item => skipped.includes(item.id) || Array.from({ length: item.sets }, (_, i) => Number(sets[item.id + ':' + (i + 1)] || 0) > 0).every(Boolean));
+  const completedExercises = mode === 'circuit'
+    ? exercises.filter(item => isCircuitExerciseComplete(orderedExercises, item, sets, skipped)).length
+    : exercises.filter(item => Array.from({length:item.sets},(_,i)=>Number(sets[item.id+':'+(i+1)]||0)>0).every(Boolean) && item.sets>0).length;
+  const totalSets = mode === 'circuit'
+    ? getCircuitTotalSets(orderedExercises, skipped)
+    : exercises.reduce((sum, item) => sum + item.sets, 0);
+  const allExercisesDone = orderedExercises.length > 0 && orderedExercises.some(item => !skipped.includes(item.id)) && orderedExercises.every(item => mode === 'circuit'
+    ? isCircuitExerciseComplete(orderedExercises, item, sets, skipped)
+    : skipped.includes(item.id) || Array.from({ length: item.sets }, (_, i) => Number(sets[item.id + ':' + (i + 1)] || 0) > 0).every(Boolean));
 
   useEffect(() => {
     if (activeWorkout && allExercisesDone && !busy && completionTriggeredRef.current !== activeWorkout.id) {
@@ -826,7 +841,7 @@ export default function TreningPage() {
   const currentExercise = activeCandidate && !skipped.includes(activeCandidate.id) ? activeCandidate : orderedExercises.find((item) => !skipped.includes(item.id));
   const currentIndex = currentExercise ? orderedExercises.findIndex((item) => item.id === currentExercise.id) : -1;
   const isLastExerciseStep = mode === 'circuit'
-    ? currentIndex >= orderedExercises.length - 1 && circuitRound >= circuitRounds
+    ? !getCircuitNextStep(orderedExercises, currentIndex, circuitRound, skipped)
     : currentIndex >= orderedExercises.length - 1 && (
         currentExercise?.progression_category !== 'nogi' ||
         (getLegPairStart(orderedExercises, currentIndex) + 2 >= orderedExercises.length &&
@@ -839,10 +854,10 @@ export default function TreningPage() {
     let nextIndex = currentIndex + 1;
     let nextRound = circuitRound;
     if (mode === 'circuit') {
-      if (currentIndex >= orderedExercises.length - 1) {
-        nextIndex = 0;
-        nextRound = circuitRound + 1;
-      }
+      const nextStep = getCircuitNextStep(orderedExercises, currentIndex, circuitRound, skipped);
+      if (!nextStep) return;
+      nextIndex = nextStep.index;
+      nextRound = nextStep.round;
     } else {
       const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex + 1]?.progression_category === 'nogi';
       if (inLegPair) {
@@ -1020,9 +1035,10 @@ export default function TreningPage() {
                     </button>
                   </div>
                   <div className="training-exercise-stats training-exercise-stats-compact">
-                    <span><strong>{currentExercise.sets}</strong> serii</span>
+                    <span><strong>{currentExercise.sets}</strong> {mode === 'circuit' ? 'rund' : 'serii'}</span>
                     <span><strong>{currentExercise.exercise.reps_min}–{currentExercise.exercise.reps_max}</strong> {currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                   </div>
+                  {mode === 'circuit' && <p className="hint" style={{ margin: '8px 0 0' }}>Obwód {Math.floor(currentIndex / 2) + 1} · Runda {circuitRound}/{getCircuitPairRounds(orderedExercises, currentIndex)}</p>}
                 </div>
 
 <div className="training-action-row" aria-label="Opcje ćwiczenia">
@@ -1076,7 +1092,7 @@ export default function TreningPage() {
                     const key = currentExercise.id + ':' + setNumber;
                     return (
                       <div className="training-set-row" key={key}>
-                        <span>Seria {setNumber}</span>
+                        <span>{mode === 'circuit' ? 'Runda ' : 'Seria '}{setNumber}</span>
                         <button disabled={busy || Number(sets[key] ?? currentExercise.exercise.reps_min ?? 10) <= 0} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, Number(sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1))}>−</button>
                         <input disabled={busy} aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" inputMode="numeric" step="1" min="0" max="1000" value={sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
                         <button disabled={busy || Number(sets[key] ?? currentExercise.exercise.reps_min ?? 10) >= 1000} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.min(1000, Number(sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1))}>+</button>
@@ -1089,10 +1105,13 @@ export default function TreningPage() {
                 
 
                 <div className="training-navigation">
-                  <button className="btn ghost small" disabled={busy || (mode === 'circuit' ? currentIndex === 0 && circuitRound <= 1 : currentIndex <= 0)} onClick={() => {
+                  <button className="btn ghost small" disabled={busy || (mode === 'circuit' ? !getCircuitPreviousStep(orderedExercises, currentIndex, circuitRound, skipped) : currentIndex <= 0)} onClick={() => {
                     let nextIndex = currentIndex - 1, nextRound = circuitRound;
                     if (mode === 'circuit') {
-                      if (currentIndex === 0 && circuitRound > 1) { nextIndex = orderedExercises.length - 1; nextRound = circuitRound - 1; }
+                      const previousStep = getCircuitPreviousStep(orderedExercises, currentIndex, circuitRound, skipped);
+                      if (!previousStep) return;
+                      nextIndex = previousStep.index;
+                      nextRound = previousStep.round;
                     } else {
                       const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex - 1]?.progression_category === 'nogi';
                       if (inLegPair) {
@@ -1111,7 +1130,7 @@ export default function TreningPage() {
                   <button type="button" className="training-skip training-skip-nav" disabled={busy} onClick={() => toggleSkip(currentExercise.id)}>Pomiń ćwiczenie</button>
                   {isLastExerciseStep
                     ? <button className="btn small" type="button" disabled={busy} onClick={finishWorkout}>{busy ? 'Zapisywanie…' : 'Zakończ trening'}</button>
-                    : <button className="btn small" type="button" disabled={busy} onClick={goToNextExercise}>{mode === 'circuit' ? 'Następne ćwiczenie / runda' : 'Następne ćwiczenie'}</button>}
+                    : <button className="btn small" type="button" disabled={busy} onClick={goToNextExercise}>{'Następne ćwiczenie'}</button>}
                 </div>
                 {allExercisesDone && <button type="button" className="btn" disabled={busy} onClick={() => { completionTriggeredRef.current = null; finishWorkout(); }}>Ponów zakończenie treningu</button>}
               </div>
@@ -1132,7 +1151,9 @@ export default function TreningPage() {
             </div>
             <ol className={'training-exercise-modal-list' + (mode === 'circuit' ? ' is-circuit' : '')}>
               {orderedExercises.map((item, index) => {
-                const isDone = Array.from({length:item.sets},(_,i)=>Number(sets[item.id+':'+(i+1)]||0)>0).every(Boolean) && item.sets>0;
+                const isDone = mode === 'circuit'
+                  ? isCircuitExerciseComplete(orderedExercises, item, sets, skipped)
+                  : Array.from({length:item.sets},(_,i)=>Number(sets[item.id+':'+(i+1)]||0)>0).every(Boolean) && item.sets>0;
                 const isCurrent = currentExercise?.id === item.id;
                 const isExpanded = expandedExerciseId === item.id;
                 return <li key={item.id}>
