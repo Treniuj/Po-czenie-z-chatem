@@ -49,7 +49,7 @@ export default function Rejestracja() {
       password,
       options: {
         emailRedirectTo: 'https://treniuj.pl/logowanie/' + (returnToCheckout ? '?next=checkout' : ''),
-        data: { nickname: nick, adult_confirmed: true, birth_date: birthDate },
+        data: { nickname: nick, adult_confirmed: true, birth_date: birthDate, checkout_after_confirm: returnToCheckout },
       },
     });
     setBusy(false);
