@@ -1,10 +1,27 @@
 export const dynamic = 'force-static';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://po-czenie-z-chatem.pages.dev';
+const baseUrl = 'https://treniuj.pl';
 
 export default function robots() {
   return {
-    rules: [{ userAgent: '*', allow: '/' }],
-    sitemap: baseUrl.replace(/\/$/, '') + '/sitemap.xml',
+    rules: [{
+      userAgent: '*',
+      allow: '/',
+      disallow: [
+        '/admin/',
+        '/panel/',
+        '/trening/',
+        '/kalendarz/',
+        '/postepy/',
+        '/ustawienia/',
+        '/technika/',
+        '/start/',
+        '/logowanie/',
+        '/rejestracja/',
+        '/zapomniane-haslo/',
+        '/nowe-haslo/',
+      ],
+    }],
+    sitemap: baseUrl + '/sitemap.xml',
   };
 }
