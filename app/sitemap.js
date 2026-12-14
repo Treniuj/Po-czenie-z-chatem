@@ -1,12 +1,12 @@
 export const dynamic = 'force-static';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://po-czenie-z-chatem.pages.dev';
+const baseUrl = 'https://treniuj.pl';
 
 export default function sitemap() {
-  const base = baseUrl.replace(/\/$/, '');
   return [
-    { url: base + '/', changeFrequency: 'weekly', priority: 1 },
-    { url: base + '/rejestracja/', changeFrequency: 'monthly', priority: 0.6 },
-    { url: base + '/logowanie/', changeFrequency: 'monthly', priority: 0.4 },
+    { url: baseUrl + '/', changeFrequency: 'weekly', priority: 1 },
+    { url: baseUrl + '/regulamin/', changeFrequency: 'yearly', priority: 0.3 },
+    { url: baseUrl + '/polityka-prywatnosci/', changeFrequency: 'yearly', priority: 0.3 },
+    { url: baseUrl + '/polityka-cookies/', changeFrequency: 'yearly', priority: 0.2 },
   ];
 }

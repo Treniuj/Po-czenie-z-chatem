@@ -92,6 +92,7 @@ export default function TreningPage() {
   const autoPauseTimerRef = useRef(null);
   const pendingSetWritesRef = useRef(new Map());
   const completionTriggeredRef = useRef(null);
+  const autoCompletionAttemptedRef = useRef(null);
   const [restSeconds, setRestSeconds] = useState(0);
   const [timer, setTimer] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -1005,8 +1006,10 @@ export default function TreningPage() {
     : skipped.includes(item.id) || Array.from({ length: item.sets }, (_, i) => Number(sets[item.id + ':' + (i + 1)] || 0) > 0).every(Boolean));
 
   useEffect(() => {
-    if (activeWorkout && allExercisesDone && !busy && completionTriggeredRef.current !== activeWorkout.id) {
-      completionTriggeredRef.current = activeWorkout.id;
+    if (activeWorkout && allExercisesDone && !busy && autoCompletionAttemptedRef.current !== activeWorkout.id) {
+      // Keep automatic-attempt tracking separate from finishWorkout's lock.
+      // This avoids self-blocking and prevents an endless retry loop on errors.
+      autoCompletionAttemptedRef.current = activeWorkout.id;
       finishWorkout();
     }
   }, [activeWorkout?.id, allExercisesDone, busy]);
