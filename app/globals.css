@@ -5132,3 +5132,38 @@ body.training-modal-scroll-locked{
 .admin-access-status.none{color:#9f174e;background:#fff0f5}
 .admin-user-access details{margin-top:4px}
 .admin-user-access summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600}
+
+
+/* Ustawienie nagłówka i treści w jednym, wyśrodkowanym oknie. */
+.training-main .training-action-item[open] > .training-action-content{
+  top:calc(50% - min(45dvh, 80vw, 382px))!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  width:min(90vw,560px)!important;
+  height:min(90dvh,160vw,764px)!important;
+  max-height:90dvh!important;
+  padding:78px 22px 22px!important;
+  box-sizing:border-box!important;
+}
+.training-main .training-action-item[open] > .training-action-button{
+  top:calc(50% - min(45dvh, 80vw, 382px))!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  width:min(90vw,560px)!important;
+  height:64px!important;
+  border-radius:24px 24px 0 0!important;
+}
+@media(max-width:600px){
+  .training-main .training-action-item[open] > .training-action-content{
+    width:min(92vw,560px)!important;
+    height:min(90dvh,160vw,764px)!important;
+    padding:76px 15px 17px!important;
+    border-radius:22px!important;
+  }
+  .training-main .training-action-item[open] > .training-action-button{
+    top:calc(50% - min(45dvh, 80vw, 382px))!important;
+    width:min(92vw,560px)!important;
+    height:60px!important;
+    border-radius:22px 22px 0 0!important;
+  }
+}
