@@ -651,7 +651,7 @@ export default function AdminPage() {
           <div className={deleting ? 'msg err' : 'msg ok'} style={{margin:0}}>
             <strong>{accessDescription}</strong>
             <p>{deleting
-              ? 'Konto użytkownika i powiązane dane zostaną trwale usunięte. Tej operacji nie można cofnąć.'
+              ? 'Konto, profil i historia treningów zostaną trwale usunięte. Dane transakcyjne zostaną zachowane bez przypisania do konta. Tej operacji nie można cofnąć.'
               : 'Użytkownik straci dostęp do platformy. Konto, historia treningów i zapisane zakupy pozostaną.'}</p>
           </div>
           <div className="admin-two">
