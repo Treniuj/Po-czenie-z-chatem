@@ -607,7 +607,7 @@ export default function AdminPage() {
           <span>{u.nickname || 'Bez pseudonimu'}</span>
           <small>Konto utworzone: {new Date(u.created_at).toLocaleDateString('pl-PL')}</small>
           <div className="admin-user-access">
-            <span className={`admin-access-status ${status}`}>{status === 'active' ? 'Dostęp aktywny' : status === 'upcoming' ? 'Dostęp zaplanowany' : 'Brak aktywnego dostępu'}</span>
+            <span className={`admin-access-status ${status}`}>{status === 'admin' ? 'Konto administratora · chronione' : status === 'active' ? 'Dostęp aktywny' : status === 'upcoming' ? 'Dostęp zaplanowany' : 'Brak aktywnego dostępu'}</span>
             {active.length ? active.map((a, i) => <p key={i}>Dostęp od <strong>{new Date(a.starts_at).toLocaleDateString('pl-PL')}</strong> do <strong>{new Date(a.ends_at).toLocaleDateString('pl-PL')}</strong></p>)
               : upcoming ? <p>Dostęp od <strong>{new Date(upcoming.starts_at).toLocaleDateString('pl-PL')}</strong> do <strong>{new Date(upcoming.ends_at).toLocaleDateString('pl-PL')}</strong></p>
               : latest ? <p>Ostatni dostęp wygasł: <strong>{new Date(latest.ends_at).toLocaleDateString('pl-PL')}</strong></p>
