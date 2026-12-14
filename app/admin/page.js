@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getCropSourceRect } from '../../lib/image-crop.mjs';
+import { getCropSourceRect, getCropPreviewStyle } from '../../lib/image-crop.mjs';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
@@ -460,7 +460,19 @@ export default function AdminPage() {
           onPointerUp={endCropDrag}
           onPointerCancel={endCropDrag}
           onLostPointerCapture={endCropDrag}
-        ><img src={cropEditor.url} alt="Podgląd kadrowania 4:3" draggable={false} style={{'--crop-position': `${cropEditor.x}% ${cropEditor.y}%`, transform:`scale(${cropEditor.zoom})`}} /></div>
+        ><img
+          src={cropEditor.url}
+          alt="Podgląd kadrowania 4:3"
+          draggable={false}
+          onLoad={event => setCropEditor(current => current ? {
+            ...current,
+            naturalWidth: event.currentTarget.naturalWidth,
+            naturalHeight: event.currentTarget.naturalHeight,
+          } : current)}
+          style={cropEditor.naturalWidth
+            ? getCropPreviewStyle(cropEditor.naturalWidth, cropEditor.naturalHeight, cropEditor.zoom, cropEditor.x, cropEditor.y)
+            : { '--crop-width': '100%', '--crop-height': '100%', '--crop-left': '0%', '--crop-top': '0%' }}
+        /></div>
         <label>Przytnij / przybliż <strong>{cropEditor.zoom.toFixed(1)}×</strong><input aria-label="Przytnij lub przybliż obraz" type="range" min="1" max="3" step="0.1" value={cropEditor.zoom} onChange={e => setCropEditor(v => ({...v,zoom:Number(e.target.value)}))}/></label>
         <label>Przesuń kadr w poziomie <input aria-label="Przesunięcie kadru w poziomie" type="range" min="0" max="100" value={cropEditor.x} onChange={e => setCropEditor(v => ({...v,x:Number(e.target.value)}))}/></label>
         <label>Przesuń kadr w pionie <input aria-label="Przesunięcie kadru w pionie" type="range" min="0" max="100" value={cropEditor.y} onChange={e => setCropEditor(v => ({...v,y:Number(e.target.value)}))}/></label>
