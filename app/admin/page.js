@@ -43,6 +43,8 @@ export default function AdminPage() {
   const [cropEditor, setCropEditor] = useState(null);
   const [savingCrop, setSavingCrop] = useState(false);
   const cropDragRef = useRef(null);
+  const cropPointersRef = useRef(new Map());
+  const cropPinchRef = useRef(null);
 
   async function load() {
     setError('');
@@ -294,44 +296,71 @@ export default function AdminPage() {
     const frame = event.currentTarget;
     const image = frame.querySelector('img');
     if (!image?.naturalWidth || !image?.naturalHeight) return;
-    const rect = frame.getBoundingClientRect();
-    cropDragRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      startCropX: cropEditor.x,
-      startCropY: cropEditor.y,
-      frameWidth: rect.width,
-      frameHeight: rect.height,
-      naturalWidth: image.naturalWidth,
-      naturalHeight: image.naturalHeight,
-      zoom: cropEditor.zoom,
-    };
     frame.setPointerCapture?.(event.pointerId);
+    cropPointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (cropPointersRef.current.size >= 2) {
+      const points = [...cropPointersRef.current.values()].slice(0, 2);
+      const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+      cropPinchRef.current = { distance: Math.max(1, distance), zoom: cropEditor.zoom };
+      cropDragRef.current = null;
+    } else {
+      const rect = frame.getBoundingClientRect();
+      cropDragRef.current = {
+        pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
+        startCropX: cropEditor.x, startCropY: cropEditor.y,
+        frameWidth: rect.width, frameHeight: rect.height,
+        naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight,
+        zoom: cropEditor.zoom,
+      };
+    }
     event.preventDefault();
   }
 
   function moveCropDrag(event) {
+    if (!cropPointersRef.current.has(event.pointerId)) return;
+    cropPointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (cropPointersRef.current.size >= 2 && cropPinchRef.current) {
+      const points = [...cropPointersRef.current.values()].slice(0, 2);
+      const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+      const zoom = Math.min(3, Math.max(1, cropPinchRef.current.zoom * distance / cropPinchRef.current.distance));
+      setCropEditor(current => current ? { ...current, zoom } : current);
+      event.preventDefault();
+      return;
+    }
+
     const drag = cropDragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    const scale = Math.max(
-      drag.frameWidth / drag.naturalWidth,
-      drag.frameHeight / drag.naturalHeight
-    ) * drag.zoom;
+    const scale = Math.max(drag.frameWidth / drag.naturalWidth, drag.frameHeight / drag.naturalHeight) * drag.zoom;
     const overflowX = Math.max(0, drag.naturalWidth * scale - drag.frameWidth);
     const overflowY = Math.max(0, drag.naturalHeight * scale - drag.frameHeight);
-    const x = overflowX
-      ? Math.min(100, Math.max(0, drag.startCropX - ((event.clientX - drag.startX) / overflowX) * 100))
-      : drag.startCropX;
-    const y = overflowY
-      ? Math.min(100, Math.max(0, drag.startCropY - ((event.clientY - drag.startY) / overflowY) * 100))
-      : drag.startCropY;
+    const x = overflowX ? Math.min(100, Math.max(0, drag.startCropX - ((event.clientX - drag.startX) / overflowX) * 100)) : drag.startCropX;
+    const y = overflowY ? Math.min(100, Math.max(0, drag.startCropY - ((event.clientY - drag.startY) / overflowY) * 100)) : drag.startCropY;
     setCropEditor(current => current ? { ...current, x, y } : current);
     event.preventDefault();
   }
 
   function endCropDrag(event) {
-    if (cropDragRef.current?.pointerId === event.pointerId) cropDragRef.current = null;
+    cropPointersRef.current.delete(event.pointerId);
+    if (cropPointersRef.current.size < 2) cropPinchRef.current = null;
+    if (cropPointersRef.current.size === 1 && cropEditor) {
+      const [pointerId, point] = [...cropPointersRef.current.entries()][0];
+      const frame = event.currentTarget;
+      const image = frame.querySelector('img');
+      if (image?.naturalWidth && image?.naturalHeight) {
+        const rect = frame.getBoundingClientRect();
+        cropDragRef.current = {
+          pointerId, startX: point.x, startY: point.y,
+          startCropX: cropEditor.x, startCropY: cropEditor.y,
+          frameWidth: rect.width, frameHeight: rect.height,
+          naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight,
+          zoom: cropEditor.zoom,
+        };
+      }
+    } else {
+      cropDragRef.current = null;
+    }
   }
 
   async function toggleExercise(item) {
@@ -492,6 +521,7 @@ export default function AdminPage() {
       <section className="admin-crop-modal">
         <div className="admin-users-head"><div><h2>Kadruj obrazek</h2><p className="hint">Przeciągnij obraz palcem lub myszką, aby ustawić kadr. Możesz też użyć suwaków i przybliżenia.</p></div><button type="button" className="btn small ghost" onClick={() => setCropEditor(null)} disabled={savingCrop}>Zamknij</button></div>
         <div className="admin-crop-format"><span>Podgląd kadru</span><strong>4:3 · format domyślny</strong></div>
+        <p className="hint">Na telefonie rozsuń lub zsuń dwa palce, aby przybliżyć albo oddalić obraz. Jednym palcem możesz przesuwać kadr.</p>
         <div
           className="admin-crop-frame"
           onPointerDown={beginCropDrag}
