@@ -5120,3 +5120,15 @@ body.training-modal-scroll-locked{
 .training-main .training-rest-skip:disabled{
   opacity:.45!important;cursor:not-allowed!important;
 }
+
+
+/* Admin: czytelna lista kont i stanów dostępu */
+.admin-user-email{font-size:15px;overflow-wrap:anywhere}
+.admin-user-access{display:grid;gap:6px;margin:6px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface,#fff)}
+.admin-user-access p{margin:0}
+.admin-access-status{display:inline-flex;width:max-content;max-width:100%;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.admin-access-status.active{color:#147a43;background:#e9f8ef}
+.admin-access-status.upcoming{color:#8a5a00;background:#fff5df}
+.admin-access-status.none{color:#9f174e;background:#fff0f5}
+.admin-user-access details{margin-top:4px}
+.admin-user-access summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600}
