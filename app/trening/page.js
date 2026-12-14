@@ -1287,6 +1287,11 @@ export default function TreningPage() {
                       }
                     }}>Zapisz czas</button></div>
                   </div>}
+                  <div className="training-rest-skip-wrap">
+                    <button type="button" className="training-rest-skip" disabled={busy || pendingTransition.saveFailed || pendingTransition.blocked} onClick={() => advanceAfterRest(pendingTransition)}>
+                      Pomiń przerwę
+                    </button>
+                  </div>
                   <div className="training-rest-result">
                     <div className="training-rest-result-heading"><strong>Zmień ilość powtórzeń</strong><span>Seria {pendingTransition.setNumber || Math.max(1, currentSetNumber - 1)}</span></div>
                     <div className="training-rest-result-value">
