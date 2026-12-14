@@ -16,7 +16,6 @@ export default function Logowanie() {
   const [resendMessage, setResendMessage] = useState('');
   const [resendBusy, setResendBusy] = useState(false);
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
-  const confirmationRedirectUrl = 'https://treniuj.pl/logowanie/';
   const [returnToCheckout, setReturnToCheckout] = useState(false);
 
   useEffect(() => {
@@ -41,7 +40,7 @@ export default function Logowanie() {
     const { error: resendError } = await getSupabase().auth.resend({
       type: 'signup',
       email: normalizedEmail,
-      options: { emailRedirectTo: confirmationRedirectUrl },
+      options: { emailRedirectTo: `https://treniuj.pl/logowanie/${returnToCheckout ? '?next=checkout' : ''}` },
     });
     setResendBusy(false);
     if (resendError) {
