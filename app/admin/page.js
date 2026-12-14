@@ -503,14 +503,28 @@ export default function AdminPage() {
           src={cropEditor.url}
           alt="Podgląd kadrowania 4:3"
           draggable={false}
-          onLoad={event => setCropEditor(current => current ? {
-            ...current,
-            naturalWidth: event.currentTarget.naturalWidth,
-            naturalHeight: event.currentTarget.naturalHeight,
-          } : current)}
-          style={cropEditor.naturalWidth
-            ? getCropPreviewStyle(cropEditor.naturalWidth, cropEditor.naturalHeight, cropEditor.zoom, cropEditor.x, cropEditor.y)
-            : { '--crop-width': '100%', '--crop-height': '100%', '--crop-left': '0%', '--crop-top': '0%' }}
+          onLoad={event => {
+            const naturalWidth = event.currentTarget.naturalWidth;
+            const naturalHeight = event.currentTarget.naturalHeight;
+            if (naturalWidth > 0 && naturalHeight > 0) {
+              setCropEditor(current => current ? { ...current, naturalWidth, naturalHeight } : current);
+            } else {
+              setError('Nie udało się odczytać wymiarów obrazka. Wybierz inny plik.');
+            }
+          }}
+          onError={() => setError('Nie udało się wczytać obrazka do podglądu kadrowania. Sprawdź, czy plik jest nadal dostępny.')}
+          style={(() => {
+            const fallback = { '--crop-width': '100%', '--crop-height': '100%', '--crop-left': '0%', '--crop-top': '0%' };
+            const width = cropEditor.naturalWidth;
+            const height = cropEditor.naturalHeight;
+            if (!(Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0 &&
+              Number.isFinite(cropEditor.zoom) && cropEditor.zoom > 0)) return fallback;
+            try {
+              return getCropPreviewStyle(width, height, cropEditor.zoom, cropEditor.x, cropEditor.y);
+            } catch {
+              return fallback;
+            }
+          })()}
         /></div>
         <label>Przytnij / przybliż <strong>{cropEditor.zoom.toFixed(1)}×</strong><input aria-label="Przytnij lub przybliż obraz" type="range" min="1" max="3" step="0.1" value={cropEditor.zoom} onChange={e => setCropEditor(v => ({...v,zoom:Number(e.target.value)}))}/></label>
         <label>Przesuń kadr w poziomie <input aria-label="Przesunięcie kadru w poziomie" type="range" min="0" max="100" value={cropEditor.x} onChange={e => setCropEditor(v => ({...v,x:Number(e.target.value)}))}/></label>
