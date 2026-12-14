@@ -568,7 +568,29 @@ export default function AdminPage() {
       {usersError && <div className="msg err" role="alert">{usersError}{usersError.includes('potwierdź ponownie logowanie') && <button type="button" className="btn small ghost" style={{display:'block',marginTop:10}} onClick={reauthenticateAdmin}>Zaloguj się ponownie</button>}</div>}
       {usersLoading ? <p className="hint">Ładuję użytkowników…</p> : <>
       <div className="admin-form"><label>Wybierz użytkownika<select value={selectedUser} onChange={e => setSelectedUser(e.target.value)}><option value="">Wybierz konto</option>{users.map(u => <option key={u.id} value={u.id}>{u.nickname || u.email} — {u.email}</option>)}</select></label><button className="btn" onClick={grantAccess} disabled={saving || !selectedUser}>Nadaj 365 dni dostępu</button></div>
-      <div className="admin-users-list">{users.map(u => <article key={u.id} className="admin-user-card"><strong>{u.nickname || 'Bez pseudonimu'}</strong><span>{u.email}</span><small>Konto od: {new Date(u.created_at).toLocaleDateString('pl-PL')}</small><div>{u.access.length ? u.access.map((a,i) => <p key={i}>Dostęp: {new Date(a.starts_at).toLocaleDateString('pl-PL')} – {new Date(a.ends_at).toLocaleDateString('pl-PL')} ({a.source || 'manual'})</p>) : <p>Brak okresu dostępu</p>}</div><small>Zakupy: {u.purchases.length ? u.purchases.map((x,i) => <span key={i}>{x.amount_pln} zł · {x.status} </span>) : 'brak zapisanych zakupów'}</small></article>)}</div>
+      <div className="admin-users-list">{users.map(u => {
+        const now = Date.now();
+        const periods = Array.isArray(u.access) ? [...u.access].sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)) : [];
+        const active = periods.filter(a => new Date(a.starts_at).getTime() <= now && new Date(a.ends_at).getTime() > now);
+        const upcoming = periods.find(a => new Date(a.starts_at).getTime() > now);
+        const latest = periods[periods.length - 1];
+        const status = active.length ? 'active' : upcoming ? 'upcoming' : 'none';
+        return <article key={u.id} className="admin-user-card">
+          <strong className="admin-user-email">{u.email || 'Brak adresu e-mail'}</strong>
+          <span>{u.nickname || 'Bez pseudonimu'}</span>
+          <small>Konto utworzone: {new Date(u.created_at).toLocaleDateString('pl-PL')}</small>
+          <div className="admin-user-access">
+            <span className={`admin-access-status ${status}`}>{status === 'active' ? 'Dostęp aktywny' : status === 'upcoming' ? 'Dostęp zaplanowany' : 'Brak aktywnego dostępu'}</span>
+            {active.length ? active.map((a, i) => <p key={i}>Dostęp od <strong>{new Date(a.starts_at).toLocaleDateString('pl-PL')}</strong> do <strong>{new Date(a.ends_at).toLocaleDateString('pl-PL')}</strong></p>)
+              : upcoming ? <p>Dostęp od <strong>{new Date(upcoming.starts_at).toLocaleDateString('pl-PL')}</strong> do <strong>{new Date(upcoming.ends_at).toLocaleDateString('pl-PL')}</strong></p>
+              : latest ? <p>Ostatni dostęp wygasł: <strong>{new Date(latest.ends_at).toLocaleDateString('pl-PL')}</strong></p>
+              : <p>To konto nie ma przypisanego okresu dostępu.</p>}
+            {periods.length > 1 && <details><summary>Historia dostępu ({periods.length})</summary>{periods.map((a, i) => <p key={i}>{new Date(a.starts_at).toLocaleDateString('pl-PL')} – {new Date(a.ends_at).toLocaleDateString('pl-PL')} · {a.source || 'manual'}</p>)}</details>}
+          </div>
+          <small>Zakupy: {u.purchases?.length ? u.purchases.map((x,i) => <span key={i}>{x.amount_pln} zł · {x.status} </span>) : 'brak zapisanych zakupów'}</small>
+        </article>;
+      })}</div>
+      {!users.length && !usersLoading && !usersError && <p className="hint">Nie znaleziono żadnych kont użytkowników.</p>}
       </>}
     </section>}
 
