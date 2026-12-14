@@ -4878,3 +4878,38 @@ body.training-modal-scroll-locked{
   .training-setup-card .training-mode-option{min-height:84px!important;padding:10px!important}
   .training-setup-card .training-mode-option small{font-size:10px!important}
 }
+
+/* ---------- Mobilne podsumowanie zakończonego treningu ---------- */
+.training-completion-overlay{
+  position:fixed;inset:0;z-index:10050;
+  display:flex;align-items:center;justify-content:center;
+  box-sizing:border-box;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+  background:rgba(20,20,24,.58);
+  overflow:hidden;overscroll-behavior:contain;
+}
+.training-completion-dialog.training-card{
+  width:min(560px,100%);
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px);
+  min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  margin:auto;padding:24px;text-align:left;
+}
+.training-completion-action{flex:none}
+@media(max-width:600px){
+  .training-completion-overlay{
+    align-items:flex-start;justify-content:center;
+    overflow-y:auto;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;
+    padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+  }
+  .training-completion-dialog.training-card{
+    flex:0 0 auto;width:100%;max-height:none;min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+    overflow:visible;margin:0 auto;padding:22px 18px;
+    display:flex;flex-direction:column;
+  }
+  .training-completion-action{
+    position:sticky;bottom:0;margin-top:auto;
+    padding-top:14px;background:#fff;
+  }
+}
