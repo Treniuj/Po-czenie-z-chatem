@@ -35,6 +35,8 @@ export default function AdminPage() {
   const [linkKind, setLinkKind] = useState('alternative');
   const [article, setArticle] = useState({ kind: 'recovery', title: '', body: '' });
   const [users, setUsers] = useState([]);
+  const [usersError, setUsersError] = useState('');
+  const [usersLoading, setUsersLoading] = useState(false);
   const [selectedUser, setSelectedUser] = useState('');
   const [saving, setSaving] = useState(false);
   const [uploadingMedia, setUploadingMedia] = useState('');
@@ -68,9 +70,7 @@ export default function AdminPage() {
         if (adminError) throw adminError;
         if (!admin) return router.replace('/panel/');
         await load();
-        const { data: userData, error: userError } = await sb.functions.invoke('admin-management', { body: { action: 'list_users' } });
-        if (userError) throw userError;
-        if (!cancelled) { setUsers(userData?.users || []); setSelectedUser(userData?.users?.[0]?.id || ''); setLoading(false); }
+        if (!cancelled) setLoading(false);
       } catch (e) {
         if (!cancelled) { setError(e.message || 'Nie udało się otworzyć panelu administratora.'); setLoading(false); }
       }
@@ -88,6 +88,29 @@ export default function AdminPage() {
     });
     return () => { cancelled = true; };
   }, [sb, selectedPlan]);
+
+  useEffect(() => {
+    if (tab !== 'users') return;
+    let cancelled = false;
+    setUsersLoading(true);
+    setUsersError('');
+    sb.functions.invoke('admin-management', { body: { action: 'list_users' } })
+      .then(({ data, error: invokeError }) => {
+        if (cancelled) return;
+        if (invokeError) {
+          const status = invokeError.context?.status;
+          setUsersError(status === 401
+            ? 'Dla bezpieczeństwa potwierdź ponownie logowanie administratora. Pozostałe części panelu działają normalnie.'
+            : (invokeError.message || 'Nie udało się pobrać użytkowników.'));
+          return;
+        }
+        setUsers(data?.users || []);
+        setSelectedUser(data?.users?.[0]?.id || '');
+      })
+      .catch(e => { if (!cancelled) setUsersError(e.message || 'Nie udało się pobrać użytkowników.'); })
+      .finally(() => { if (!cancelled) setUsersLoading(false); });
+    return () => { cancelled = true; };
+  }, [sb, tab]);
 
   function slugify(value) {
     return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cwiczenie';
@@ -331,8 +354,20 @@ export default function AdminPage() {
 
   async function refreshUsers() {
     const { data, error: e } = await sb.functions.invoke('admin-management', { body: { action: 'list_users' } });
-    if (e) throw e;
+    if (e) {
+      if (e.context?.status === 401) {
+        setUsersError('Dla bezpieczeństwa potwierdź ponownie logowanie administratora.');
+        return;
+      }
+      throw e;
+    }
+    setUsersError('');
     setUsers(data?.users || []);
+  }
+
+  async function reauthenticateAdmin() {
+    await sb.auth.signOut();
+    router.replace('/logowanie/');
   }
 
   async function grantAccess() {
@@ -340,7 +375,11 @@ export default function AdminPage() {
     setSaving(true); setError(''); setMessage('');
     const { data, error: e } = await sb.functions.invoke('admin-management', { body: { action: 'grant_access', user_id: selectedUser } });
     setSaving(false);
-    if (e || !data?.success) { setError(e?.message || 'Nie udało się nadać dostępu.'); return; }
+    if (e || !data?.success) {
+      if (e?.context?.status === 401) setUsersError('Dla bezpieczeństwa potwierdź ponownie logowanie administratora.');
+      else setUsersError(e?.message || 'Nie udało się nadać dostępu.');
+      return;
+    }
     await refreshUsers();
     setMessage('Nadano 365 dni dostępu. Ważność do ' + new Date(data.ends_at).toLocaleDateString('pl-PL') + '.');
   }
@@ -481,9 +520,12 @@ export default function AdminPage() {
       </section>
     </div>, document.body)}
     {tab === 'users' && <section className="training-card">
-      <div className="admin-users-head"><div><h2>Użytkownicy ({users.length})</h2><p className="hint">Lista kont, okresy dostępu i zapisane zakupy.</p></div><button className="btn small ghost" onClick={() => runSave(refreshUsers, 'Odświeżono listę użytkowników.')} disabled={saving}>Odśwież</button></div>
+      <div className="admin-users-head"><div><h2>Użytkownicy ({users.length})</h2><p className="hint">Lista kont, okresy dostępu i zapisane zakupy.</p></div><button className="btn small ghost" onClick={() => runSave(refreshUsers, 'Odświeżono listę użytkowników.')} disabled={saving || usersLoading}>Odśwież</button></div>
+      {usersError && <div className="msg err" role="alert">{usersError}{usersError.includes('potwierdź ponownie logowanie') && <button type="button" className="btn small ghost" style={{display:'block',marginTop:10}} onClick={reauthenticateAdmin}>Zaloguj się ponownie</button>}</div>}
+      {usersLoading ? <p className="hint">Ładuję użytkowników…</p> : <>
       <div className="admin-form"><label>Wybierz użytkownika<select value={selectedUser} onChange={e => setSelectedUser(e.target.value)}><option value="">Wybierz konto</option>{users.map(u => <option key={u.id} value={u.id}>{u.nickname || u.email} — {u.email}</option>)}</select></label><button className="btn" onClick={grantAccess} disabled={saving || !selectedUser}>Nadaj 365 dni dostępu</button></div>
       <div className="admin-users-list">{users.map(u => <article key={u.id} className="admin-user-card"><strong>{u.nickname || 'Bez pseudonimu'}</strong><span>{u.email}</span><small>Konto od: {new Date(u.created_at).toLocaleDateString('pl-PL')}</small><div>{u.access.length ? u.access.map((a,i) => <p key={i}>Dostęp: {new Date(a.starts_at).toLocaleDateString('pl-PL')} – {new Date(a.ends_at).toLocaleDateString('pl-PL')} ({a.source || 'manual'})</p>) : <p>Brak okresu dostępu</p>}</div><small>Zakupy: {u.purchases.length ? u.purchases.map((x,i) => <span key={i}>{x.amount_pln} zł · {x.status} </span>) : 'brak zapisanych zakupów'}</small></article>)}</div>
+      </>}
     </section>}
 
     {tab === 'content' && <section className="training-card"><h2>Dodaj materiał</h2><form onSubmit={addArticle} className="admin-form admin-content-form">
