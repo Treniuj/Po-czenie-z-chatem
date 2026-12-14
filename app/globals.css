@@ -4981,3 +4981,9 @@ body.training-modal-scroll-locked{
     padding:10px 12px!important;font-size:13px!important;
   }
 }
+
+
+/* Kadrowanie w panelu: przesuwanie obrazu palcem i myszką. */
+.admin-crop-frame{cursor:grab!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important}
+.admin-crop-frame:active{cursor:grabbing!important}
+.admin-crop-frame img{pointer-events:none!important;-webkit-user-drag:none!important}
