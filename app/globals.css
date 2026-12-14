@@ -4990,8 +4990,12 @@ body.training-modal-scroll-locked{
 
 
 /* Podgląd kadru używa tych samych proporcji i przesunięcia co eksport canvas. */
-.admin-crop-frame{aspect-ratio:4/3!important;max-height:none!important}
+.admin-crop-frame{position:relative!important;display:block!important;aspect-ratio:4/3!important;max-height:none!important}
 .admin-crop-frame img{
+  position:absolute!important;
+  display:block!important;
+  max-width:none!important;
+  max-height:none!important;
   inset:auto!important;
   left:var(--crop-left,0%)!important;
   top:var(--crop-top,0%)!important;
