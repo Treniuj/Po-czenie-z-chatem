@@ -5132,3 +5132,32 @@ body.training-modal-scroll-locked{
 .admin-access-status.none{color:#9f174e;background:#fff0f5}
 .admin-user-access details{margin-top:4px}
 .admin-user-access summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600}
+
+
+/* Fix: nagłówek i treść okien Technika / Zmień ćwiczenie muszą tworzyć jeden modal. */
+.training-main .training-action-item[open] > .training-action-content{
+  top:calc(50% - min(45dvh, 80vw, 382px))!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  height:min(calc(90dvh - 60px), calc(160vw - 60px), 704px)!important;
+  padding-top:72px!important;
+}
+.training-main .training-action-item[open] > .training-action-button{
+  top:calc(50% - min(45dvh, 80vw, 382px))!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  height:60px!important;
+  border-radius:24px 24px 0 0!important;
+}
+@media(max-width:600px){
+  .training-main .training-action-item[open] > .training-action-content{
+    top:calc(50% - min(45dvh, 80vw, 382px))!important;
+    height:min(calc(90dvh - 60px), calc(160vw - 60px), 704px)!important;
+    padding:72px 16px 20px!important;
+    border-radius:24px!important;
+  }
+  .training-main .training-action-item[open] > .training-action-button{
+    top:calc(50% - min(45dvh, 80vw, 382px))!important;
+    height:60px!important;
+  }
+}
