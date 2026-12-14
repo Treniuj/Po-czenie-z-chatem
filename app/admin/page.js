@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { getCropSourceRect } from '../../lib/image-crop.mjs';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
@@ -39,6 +40,7 @@ export default function AdminPage() {
   const [uploadingMedia, setUploadingMedia] = useState('');
   const [cropEditor, setCropEditor] = useState(null);
   const [savingCrop, setSavingCrop] = useState(false);
+  const cropDragRef = useRef(null);
 
   async function load() {
     setError('');
@@ -231,15 +233,10 @@ export default function AdminPage() {
       image.src = cropEditor.url;
       await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = () => reject(new Error('Nie udało się wczytać obrazka do kadrowania.')); });
       const width = 1200, height = 900;
-      const baseScale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-      const scale = baseScale * cropEditor.zoom;
-      const drawnWidth = image.naturalWidth * scale;
-      const drawnHeight = image.naturalHeight * scale;
-      const overflowX = Math.max(0, drawnWidth - width);
-      const overflowY = Math.max(0, drawnHeight - height);
-      const sx = (overflowX * cropEditor.x / 100) / scale;
-      const sy = (overflowY * cropEditor.y / 100) / scale;
-      const sw = width / scale, sh = height / scale;
+      const { sx, sy, sw, sh } = getCropSourceRect(
+        image.naturalWidth, image.naturalHeight, width, height,
+        cropEditor.zoom, cropEditor.x, cropEditor.y
+      );
       const canvas = document.createElement('canvas');
       canvas.width = width; canvas.height = height;
       const context = canvas.getContext('2d');
@@ -267,6 +264,51 @@ export default function AdminPage() {
     } catch (e) {
       setError(e.message || 'Nie udało się zapisać kadru.');
     } finally { setSavingCrop(false); }
+  }
+
+  function beginCropDrag(event) {
+    if (!cropEditor || savingCrop) return;
+    const frame = event.currentTarget;
+    const image = frame.querySelector('img');
+    if (!image?.naturalWidth || !image?.naturalHeight) return;
+    const rect = frame.getBoundingClientRect();
+    cropDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      startCropX: cropEditor.x,
+      startCropY: cropEditor.y,
+      frameWidth: rect.width,
+      frameHeight: rect.height,
+      naturalWidth: image.naturalWidth,
+      naturalHeight: image.naturalHeight,
+      zoom: cropEditor.zoom,
+    };
+    frame.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  }
+
+  function moveCropDrag(event) {
+    const drag = cropDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const scale = Math.max(
+      drag.frameWidth / drag.naturalWidth,
+      drag.frameHeight / drag.naturalHeight
+    ) * drag.zoom;
+    const overflowX = Math.max(0, drag.naturalWidth * scale - drag.frameWidth);
+    const overflowY = Math.max(0, drag.naturalHeight * scale - drag.frameHeight);
+    const x = overflowX
+      ? Math.min(100, Math.max(0, drag.startCropX - ((event.clientX - drag.startX) / overflowX) * 100))
+      : drag.startCropX;
+    const y = overflowY
+      ? Math.min(100, Math.max(0, drag.startCropY - ((event.clientY - drag.startY) / overflowY) * 100))
+      : drag.startCropY;
+    setCropEditor(current => current ? { ...current, x, y } : current);
+    event.preventDefault();
+  }
+
+  function endCropDrag(event) {
+    if (cropDragRef.current?.pointerId === event.pointerId) cropDragRef.current = null;
   }
 
   async function toggleExercise(item) {
@@ -409,9 +451,16 @@ export default function AdminPage() {
 
     {cropEditor && typeof document !== 'undefined' && createPortal(<div className="admin-crop-backdrop" role="dialog" aria-modal="true" aria-label="Kadrowanie obrazka">
       <section className="admin-crop-modal">
-        <div className="admin-users-head"><div><h2>Kadruj obrazek</h2><p className="hint">Ustaw przybliżenie i przesuń kadr tak, aby całe ćwiczenie było dobrze widoczne.</p></div><button type="button" className="btn small ghost" onClick={() => setCropEditor(null)} disabled={savingCrop}>Zamknij</button></div>
+        <div className="admin-users-head"><div><h2>Kadruj obrazek</h2><p className="hint">Przeciągnij obraz palcem lub myszką, aby ustawić kadr. Możesz też użyć suwaków i przybliżenia.</p></div><button type="button" className="btn small ghost" onClick={() => setCropEditor(null)} disabled={savingCrop}>Zamknij</button></div>
         <div className="admin-crop-format"><span>Podgląd kadru</span><strong>4:3 · format domyślny</strong></div>
-        <div className="admin-crop-frame"><img src={cropEditor.url} alt="Podgląd kadrowania 4:3" style={{objectPosition:`${cropEditor.x}% ${cropEditor.y}%`,transform:`scale(${cropEditor.zoom})`}} /></div>
+        <div
+          className="admin-crop-frame"
+          onPointerDown={beginCropDrag}
+          onPointerMove={moveCropDrag}
+          onPointerUp={endCropDrag}
+          onPointerCancel={endCropDrag}
+          onLostPointerCapture={endCropDrag}
+        ><img src={cropEditor.url} alt="Podgląd kadrowania 4:3" draggable={false} style={{'--crop-position': `${cropEditor.x}% ${cropEditor.y}%`, transform:`scale(${cropEditor.zoom})`}} /></div>
         <label>Przytnij / przybliż <strong>{cropEditor.zoom.toFixed(1)}×</strong><input aria-label="Przytnij lub przybliż obraz" type="range" min="1" max="3" step="0.1" value={cropEditor.zoom} onChange={e => setCropEditor(v => ({...v,zoom:Number(e.target.value)}))}/></label>
         <label>Przesuń kadr w poziomie <input aria-label="Przesunięcie kadru w poziomie" type="range" min="0" max="100" value={cropEditor.x} onChange={e => setCropEditor(v => ({...v,x:Number(e.target.value)}))}/></label>
         <label>Przesuń kadr w pionie <input aria-label="Przesunięcie kadru w pionie" type="range" min="0" max="100" value={cropEditor.y} onChange={e => setCropEditor(v => ({...v,y:Number(e.target.value)}))}/></label>
