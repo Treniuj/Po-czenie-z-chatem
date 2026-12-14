@@ -1054,7 +1054,7 @@ export default function TreningPage() {
       nextIndex = nextStep.index;
       nextRound = nextStep.round;
     } else {
-      const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex + 1]?.progression_category === 'nogi';
+      const inLegPair = currentExercise?.progression_category === 'nogi';
       if (inLegPair) {
         const pairStart = getLegPairStart(orderedExercises, currentIndex);
         const pair = orderedExercises.slice(pairStart, pairStart + 2);
