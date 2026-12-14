@@ -3164,6 +3164,8 @@ body.video-modal-open{
 .admin-crop-modal label strong{font-variant-numeric:tabular-nums;color:var(--pink)}
 .admin-crop-modal input[type=range]{width:100%;accent-color:var(--pink)}
 .admin-crop-frame{width:100%;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--bg);display:grid;place-items:center}
+.admin-crop-frame{touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+.admin-crop-frame img{pointer-events:none}
 .admin-crop-frame img{width:100%;height:100%;object-fit:cover;transform-origin:center;transition:transform .08s linear}
 @media(max-width:600px){.admin-crop-modal{padding:16px;border-radius:18px}.exercise-media-edit>img{height:150px}}
 
