@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "po-czenie-z-chatem",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./out"
+  },
+  "previews": {}
+}

@@ -10,6 +10,8 @@ import { WORKOUT_AUTO_PAUSE_MS, shouldAutoPause } from '../../lib/workout-auto-p
 import { buildWorkoutSetMutation } from '../../lib/workout-set-persistence.mjs';
 import { calculateWorkoutDurationSeconds } from '../../lib/workout-duration.mjs';
 import { getCircuitNextStep, getCircuitPreviousStep, getCircuitPairRounds, isCircuitExerciseComplete, getCircuitTotalSets } from '../../lib/workout-circuit.mjs';
+import { getExerciseRestSeconds, getWorkoutNextStep, shouldRestAfterWorkoutStep } from '../../lib/workout-rest-flow.mjs';
+import { getRestTimerRemaining, pauseRestTimer, resumeRestTimer, resetRestTimer, updateRestTimerAfterReset } from '../../lib/workout-rest-timer.mjs';
 
 function getYouTubeEmbedUrl(url) {
   try {
@@ -70,6 +72,13 @@ export default function TreningPage() {
   const [exerciseOptions, setExerciseOptions] = useState([]);
   const [progressionPrefs, setProgressionPrefs] = useState(DEFAULT_PROGRESSION);
   const [sets, setSets] = useState({});
+  const [setDrafts, setSetDrafts] = useState({});
+  const [pendingTransition, setPendingTransition] = useState(null);
+  const [timerReset, setTimerReset] = useState(false);
+  const setSubmitInFlightRef = useRef(false);
+  const restTransitionInFlightRef = useRef(false);
+  const hydratedWorkoutIdRef = useRef(null);
+  const timerRestoredRef = useRef(false);
   const [skipped, setSkipped] = useState([]);
   const [mode, setMode] = useState('standard');
   const [note, setNote] = useState('');
@@ -79,7 +88,7 @@ export default function TreningPage() {
   const autoPauseTimerRef = useRef(null);
   const pendingSetWritesRef = useRef(new Map());
   const completionTriggeredRef = useRef(null);
-  const [restSeconds, setRestSeconds] = useState(120);
+  const [restSeconds, setRestSeconds] = useState(0);
   const [timer, setTimer] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerEndsAt, setTimerEndsAt] = useState(null);
@@ -228,8 +237,18 @@ export default function TreningPage() {
     const savedActiveIndex = ids.indexOf(workout.session_data?.activeExerciseId);
     setActiveIndex(savedActiveIndex >= 0 ? savedActiveIndex : 0);
     setCircuitRound(Math.max(1, Number(workout.session_data?.circuitRound) || 1));
+    // Baza jest źródłem prawdy. Lokalny zapis jest awaryjnym odzyskiem
+    // wyłącznie wtedy, gdy zapis przejścia do bazy wcześniej się nie udał.
+    const storedRestState = (() => { try { return JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null'); } catch { return null; } })();
+    const databaseTransition = workout.session_data?.pendingTransition || null;
+    const savedTransition = databaseTransition || (
+      storedRestState?.workoutId === workout.id && storedRestState.pendingTransition?.saveFailed
+        ? storedRestState.pendingTransition
+        : null
+    );
+    setPendingTransition(savedTransition);
     const selected = withOverrides[savedActiveIndex >= 0 ? savedActiveIndex : 0];
-    setRestSeconds(Number(workout.session_data?.restSeconds) || selected?.rest_min_seconds || selected?.exercise?.rest_seconds || 60);
+    setRestSeconds(savedTransition?.durationSeconds != null ? Math.max(0, Number(savedTransition.durationSeconds) || 0) : getExerciseRestSeconds(selected));
     const { data: savedSets, error: setsError } = await sb
       .from('workout_sets')
       .select('id, plan_workout_exercise_id, set_number, reps, value_unit')
@@ -240,6 +259,29 @@ export default function TreningPage() {
       mapped[item.plan_workout_exercise_id + ':' + item.set_number] = item.reps;
     });
     setSets(mapped);
+    try {
+      const savedDrafts = JSON.parse(localStorage.getItem('treniuj_workout_drafts_' + workout.id) || 'null');
+      setSetDrafts(savedDrafts && typeof savedDrafts === 'object' ? savedDrafts : {});
+    } catch { setSetDrafts({}); }
+    if (savedTransition) {
+      try {
+        const storedTimer = JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null');
+        if (!storedTimer || storedTimer.workoutId !== workout.id) {
+          setTimer(Math.max(0, Number(savedTransition.remainingSeconds) || 0));
+          setTimerRunning(false); setTimerEndsAt(null); setTimerReset(false);
+        }
+      } catch { setTimer(Math.max(0, Number(savedTransition.remainingSeconds) || 0)); }
+    } else {
+      setTimer(0);
+      setTimerRunning(false);
+      setTimerEndsAt(null);
+      setTimerReset(false);
+      try {
+        const storedTimer = JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null');
+        if (storedTimer?.workoutId === workout.id) localStorage.removeItem('treniuj_rest_timer');
+      } catch {}
+    }
+    hydratedWorkoutIdRef.current = workout.id;
   }, [sb, progressionPrefs]);
 
   useEffect(() => {
@@ -326,6 +368,11 @@ export default function TreningPage() {
   }, [sb, router]);
 
   useEffect(() => {
+    if (!activeWorkout || hydratedWorkoutIdRef.current !== activeWorkout.id) return;
+    try { localStorage.setItem('treniuj_workout_drafts_' + activeWorkout.id, JSON.stringify(setDrafts)); } catch {}
+  }, [activeWorkout?.id, setDrafts]);
+
+  useEffect(() => {
     if ('Notification' in window) setNotificationPermission(Notification.permission);
     try { setSoundEnabled(localStorage.getItem('treniuj_timer_sound') === 'on'); } catch {}
   }, []);
@@ -382,9 +429,10 @@ export default function TreningPage() {
   useEffect(() => {
     if (!timerRunning || !timerEndsAt) return;
     const tick = () => {
-      const remaining = Math.max(0, Math.ceil((timerEndsAt - Date.now()) / 1000));
+      const remaining = getRestTimerRemaining(timerEndsAt);
       setTimer(remaining);
       if (remaining === 0) {
+        setTimer(0);
         setTimerRunning(false); setTimerEndsAt(null);
         try { localStorage.removeItem('treniuj_rest_timer'); } catch {}
         if (notifiedTimerEnd.current !== timerEndsAt) {
@@ -403,19 +451,29 @@ export default function TreningPage() {
   }, [timerRunning, timerEndsAt, playTimerSound]);
 
   useEffect(() => {
+    if (!timerRestoredRef.current || !activeWorkout || hydratedWorkoutIdRef.current !== activeWorkout.id) return;
     try {
-      if (timerRunning && timerEndsAt) localStorage.setItem('treniuj_rest_timer', JSON.stringify({ endsAt: timerEndsAt }));
-      else localStorage.removeItem('treniuj_rest_timer');
+      if (pendingTransition) {
+        localStorage.setItem('treniuj_rest_timer', JSON.stringify({ endsAt: timerRunning ? timerEndsAt : null, remainingSeconds: timer, running: timerRunning, reset: timerReset, workoutId: activeWorkout?.id || null, pendingTransition }));
+      } else {
+        localStorage.removeItem('treniuj_rest_timer');
+      }
     } catch {}
-  }, [timerRunning, timerEndsAt]);
+  }, [timerRunning, timerEndsAt, timer, timerReset, pendingTransition, activeWorkout?.id]);
 
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('treniuj_rest_timer') || 'null');
       if (saved?.endsAt && saved.endsAt > Date.now()) {
-        setTimerEndsAt(saved.endsAt); setTimer(Math.ceil((saved.endsAt - Date.now()) / 1000)); setTimerRunning(true);
+        setTimerEndsAt(saved.endsAt); setTimer(getRestTimerRemaining(saved.endsAt)); setTimerRunning(true); setTimerReset(false);
+      } else if (saved?.endsAt) {
+        setTimer(0); setTimerRunning(false); setTimerReset(false);
+      } else if (saved && Number(saved.remainingSeconds) > 0) {
+        setTimer(Math.max(0, Number(saved.remainingSeconds) || 0)); setTimerRunning(false); setTimerReset(Boolean(saved.reset));
+      } else if (saved?.pendingTransition) {
+        setTimer(0); setTimerRunning(false); setTimerReset(false);
       } else localStorage.removeItem('treniuj_rest_timer');
-    } catch {}
+    } catch {} finally { timerRestoredRef.current = true; }
   }, []);
 
   useEffect(() => {
@@ -462,11 +520,14 @@ export default function TreningPage() {
     const pauseWorkout = async () => {
       if (pauseInFlight || autoPaused) return;
       pauseInFlight = true;
+      const pausedRest = pendingTransition && timerRunning && timerEndsAt ? pauseRestTimer(timerEndsAt) : null;
+      const persistedTransition = pausedRest ? { ...pendingTransition, remainingSeconds: pausedRest.remainingSeconds } : pendingTransition;
       const sessionData = {
         ...(activeWorkout.session_data || {}),
         hiddenAt: null,
         autoPaused: true,
         pausedAt: new Date().toISOString(),
+        ...(persistedTransition ? { pendingTransition: persistedTransition } : {}),
       };
       const { error } = await sb.from('workouts')
         .update({ session_data: sessionData, updated_at: new Date().toISOString() })
@@ -478,6 +539,10 @@ export default function TreningPage() {
       }
       try { localStorage.removeItem(storageKey); } catch {}
       setActiveWorkout(current => current ? { ...current, session_data: sessionData } : current);
+      if (pausedRest) {
+        setTimer(pausedRest.remainingSeconds); setTimerRunning(false); setTimerEndsAt(null); setTimerReset(false);
+        setPendingTransition(persistedTransition);
+      }
       setAutoPaused(true);
     };
 
@@ -533,7 +598,7 @@ export default function TreningPage() {
       if (autoPauseTimerRef.current) window.clearTimeout(autoPauseTimerRef.current);
       autoPauseTimerRef.current = null;
     };
-  }, [activeWorkout?.id, activeWorkout?.session_data?.autoPaused, sb]);
+  }, [activeWorkout?.id, activeWorkout?.session_data?.autoPaused, sb, autoPaused, timerRunning, timerEndsAt, pendingTransition]);
 
   useEffect(() => {
     const nodes = document.querySelectorAll('.training-success,.training-top');
@@ -572,6 +637,120 @@ export default function TreningPage() {
     setActiveWorkout((current) => current ? { ...current, session_data: sessionData, note, mode } : current);
     return true;
   }, [activeWorkout, sb, exercises, skipped, activeIndex, restSeconds, note, mode]);
+
+  useEffect(() => {
+    if (!activeWorkout || activeWorkout.session_data?.autoPaused || autoPaused || !pendingTransition || pendingTransition.blocked || timerRunning || timer > 0 || busy) return;
+    if (restTransitionInFlightRef.current) return;
+    restTransitionInFlightRef.current = true;
+    advanceAfterRest(pendingTransition).finally(() => { restTransitionInFlightRef.current = false; });
+  }, [activeWorkout?.id, activeWorkout?.session_data?.autoPaused, autoPaused, pendingTransition, timerRunning, timer, busy]);
+
+  async function advanceAfterRest(transition) {
+    if (!activeWorkout || !transition) return false;
+    setBusy(true);
+    try {
+      const nextExercise = exercises[transition.nextIndex];
+      if (!nextExercise) {
+        setPendingTransition(null);
+        await finishWorkout(sets, true);
+        return true;
+      }
+      const nextRest = getExerciseRestSeconds(nextExercise);
+      const saved = await saveSession({ activeExerciseId: nextExercise.id, circuitRound: transition.nextRound, restSeconds: nextRest, pendingTransition: null });
+      if (!saved) {
+        setPendingTransition({ ...transition, blocked: true });
+        setTimer(0); setTimerRunning(false); setTimerEndsAt(null); setTimerReset(true);
+        return false;
+      }
+      setActiveIndex(transition.nextIndex);
+      setCircuitRound(transition.nextRound);
+      setRestSeconds(nextRest);
+      setPendingTransition(null);
+      setTimer(0); setTimerRunning(false); setTimerEndsAt(null); setTimerReset(false);
+      try { localStorage.removeItem('treniuj_rest_timer'); } catch {}
+      return true;
+    } finally { setBusy(false); }
+  }
+
+  async function retryPendingTransition() {
+    if (!activeWorkout || !pendingTransition || busy) return;
+    if (!pendingTransition.saveFailed) {
+      setPendingTransition(current => current ? { ...current, blocked: false } : current);
+      return;
+    }
+    setBusy(true);
+    setState(current => ({ ...current, error: '' }));
+    try {
+      const transition = { ...pendingTransition, blocked: false, saveFailed: false };
+      const saved = await saveSession({
+        activeExerciseId: currentExercise?.id || activeWorkout.session_data?.activeExerciseId,
+        circuitRound,
+        pendingTransition: transition,
+        restSeconds: transition.durationSeconds,
+      });
+      if (!saved) return;
+      setPendingTransition(transition);
+      const startedTimer = resumeRestTimer(transition.remainingSeconds ?? transition.durationSeconds);
+      setTimer(startedTimer.remainingSeconds);
+      setTimerEndsAt(startedTimer.endsAt);
+      setTimerRunning(startedTimer.running);
+      setTimerReset(startedTimer.reset);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmCurrentSet() {
+    if (!activeWorkout || !currentExercise || busy || setSubmitInFlightRef.current || pendingTransition) return;
+    setSubmitInFlightRef.current = true;
+    setBusy(true);
+    setState(current => ({ ...current, error: '' }));
+    try {
+      const setNumber = mode === 'circuit' || currentExercise.progression_category === 'nogi' ? circuitRound : currentSetNumber;
+      const key = currentExercise.id + ':' + setNumber;
+      const rawValue = setDrafts[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10;
+      const numericValue = Number(rawValue);
+      if (rawValue === '' || !Number.isFinite(numericValue) || numericValue <= 0) {
+        setState(current => ({ ...current, error: 'Wpisz wynik większy od zera przed zatwierdzeniem serii.' }));
+        return;
+      }
+      const saved = await saveSet(currentExercise, setNumber, rawValue);
+      if (!saved) return;
+      const updatedSets = { ...sets, [key]: String(Math.trunc(numericValue)) };
+      const nextStep = getWorkoutNextStep({ mode, exercises: orderedExercises, index: currentIndex, setNumber, round: circuitRound, skippedIds: skipped });
+      if (!nextStep) {
+        const remainingDrafts = Object.fromEntries(Object.entries(setDrafts).filter(([draftKey]) => draftKey !== key));
+        await finishWorkout(updatedSets, true, remainingDrafts);
+        return;
+      }
+      const needsRest = shouldRestAfterWorkoutStep({ mode, exercises: orderedExercises, index: currentIndex, skippedIds: skipped });
+      if (!needsRest) {
+        await advanceAfterRest({ nextIndex: nextStep.index, nextRound: nextStep.round });
+        return;
+      }
+      const duration = getExerciseRestSeconds(currentExercise);
+      if (duration <= 0) {
+        await advanceAfterRest({ nextIndex: nextStep.index, nextRound: nextStep.round });
+        return;
+      }
+      const transition = { nextIndex: nextStep.index, nextRound: nextStep.round, durationSeconds: duration, remainingSeconds: duration };
+      const transitionSaved = await saveSession({ activeExerciseId: currentExercise.id, circuitRound, pendingTransition: transition, restSeconds: duration });
+      if (!transitionSaved) {
+        const blockedTransition = { ...transition, blocked: true, saveFailed: true };
+        setPendingTransition(blockedTransition);
+        setRestSeconds(duration);
+        setTimer(duration); setTimerRunning(false); setTimerEndsAt(null); setTimerReset(true);
+        setState(current => ({ ...current, error: 'Wynik serii zapisany. Nie udało się zapisać przerwy — ponów próbę.' }));
+        return;
+      }
+      setPendingTransition(transition);
+      const startedTimer = resumeRestTimer(duration);
+      setRestSeconds(duration); setTimer(startedTimer.remainingSeconds); setTimerEndsAt(startedTimer.endsAt); setTimerRunning(startedTimer.running); setTimerReset(startedTimer.reset);
+    } finally {
+      setBusy(false);
+      setSubmitInFlightRef.current = false;
+    }
+  }
 
   async function resumeAutoPausedWorkout() {
     if (!activeWorkout || busy) return;
@@ -659,6 +838,7 @@ export default function TreningPage() {
       if (error) throw error;
       setActiveWorkout(created);
       setCircuitRound(1);
+      setSetDrafts({}); setPendingTransition(null); setTimer(0); setTimerRunning(false); setTimerEndsAt(null); setTimerReset(false);
       await loadExercises(created, false);
     } catch (error) {
       setState((s) => ({ ...s, error: error.message || 'Nie udało się rozpocząć treningu. Sprawdź, czy masz aktywny dostęp.' }));
@@ -675,7 +855,7 @@ export default function TreningPage() {
 
     // Zachowaj przerwę przypisaną do miejsca w planie. Zmiana ćwiczenia
     // nie powinna przypadkowo skracać np. 2–3 minut do domyślnych 60 sekund.
-    const nextRestSeconds = Number(previousRow.rest_min_seconds ?? replacement.rest_seconds ?? 60);
+    const nextRestSeconds = getExerciseRestSeconds(previousRow);
     const updated = exercises.map(row => row.id === rowId ? { ...row, exercise: replacement } : row);
     const exerciseOverrides = { ...(activeWorkout.session_data?.exerciseOverrides || {}), [rowId]: exerciseId };
     const sessionData = { ...(activeWorkout.session_data || {}), exerciseOverrides, restSeconds: nextRestSeconds };
@@ -688,7 +868,7 @@ export default function TreningPage() {
 
     if (error) {
       setExercises(current => current.map(row => row.id === rowId ? previousRow : row));
-      setRestSeconds(Number(activeWorkout.session_data?.restSeconds) || previousRow.rest_min_seconds || previousRow.exercise?.rest_seconds || 60);
+      setRestSeconds(getExerciseRestSeconds(previousRow));
       setState(s => ({ ...s, error: 'Nie udało się zapisać zmiany ćwiczenia. Przywrócono poprzednie ćwiczenie.' }));
       return;
     }
@@ -696,9 +876,7 @@ export default function TreningPage() {
   }
 
   async function saveSet(exercise, setNumber, rawValue) {
-    if (busy) return false;
     const key = exercise.id + ':' + setNumber;
-    const previousValue = sets[key] ?? '';
     const mutation = buildWorkoutSetMutation({
       workoutId: activeWorkout?.id,
       planWorkoutExerciseId: exercise.id,
@@ -708,8 +886,7 @@ export default function TreningPage() {
       targetUnit: exercise.exercise.target_unit,
     });
     const nextValue = mutation.kind === 'delete' ? '' : String(mutation.row.reps);
-    setSets(current => ({ ...current, [key]: nextValue }));
-    if (!activeWorkout) return true;
+    if (!activeWorkout) return false;
 
     const previousWrite = pendingSetWritesRef.current.get(key) || Promise.resolve(true);
     const writePromise = previousWrite.catch(() => false).then(async () => {
@@ -721,14 +898,14 @@ export default function TreningPage() {
         : await sb.from('workout_sets').upsert(mutation.row, { onConflict: mutation.onConflict });
 
       if (result.error) {
-        setSets(current => current[key] === nextValue ? { ...current, [key]: previousValue } : current);
-        setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Sprawdź połączenie i spróbuj ponownie.' }));
+        setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Wpisany wynik pozostał w polu — spróbuj ponownie.' }));
         return false;
       }
+      setSets(current => ({ ...current, [key]: nextValue }));
+      setSetDrafts(current => { const next = { ...current }; delete next[key]; return next; });
       return true;
     }).catch(() => {
-      setSets(current => current[key] === nextValue ? { ...current, [key]: previousValue } : current);
-      setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Sprawdź połączenie i spróbuj ponownie.' }));
+      setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Wpisany wynik pozostał w polu — spróbuj ponownie.' }));
       return false;
     });
 
@@ -749,18 +926,18 @@ export default function TreningPage() {
     if (!saved) setSkipped(previous);
   }
 
-  async function finishWorkout() {
-    if (!activeWorkout || busy) return;
-    const alreadyCompleting = completionTriggeredRef.current === activeWorkout.id;
-    completionTriggeredRef.current = activeWorkout.id;
-    // Domyślna wartość widoczna w polu zapisuje się także przy ręcznym zakończeniu.
-    if (mode === 'circuit' && currentExercise) {
-      const currentSetKey = currentExercise.id + ':' + circuitRound;
-      if (sets[currentSetKey] === undefined) {
-        const savedCurrentSet = await saveSet(currentExercise, circuitRound, currentExercise.exercise.reps_min ?? 10);
-        if (!savedCurrentSet) { if (!alreadyCompleting) completionTriggeredRef.current = null; return; }
-      }
+  async function finishWorkout(setsOverride = null, force = false, draftsOverride = null) {
+    if (!activeWorkout || (busy && !force)) return;
+    const finalDrafts = draftsOverride || setDrafts;
+    const hasUnconfirmedDrafts = Object.entries(finalDrafts).some(([key, value]) => String(value) !== String(sets[key] ?? ''));
+    if (hasUnconfirmedDrafts) {
+      setState(current => ({ ...current, error: 'Masz niezapisany wynik serii. Zatwierdź go przed zakończeniem treningu.' }));
+      return;
     }
+    const alreadyCompleting = completionTriggeredRef.current === activeWorkout.id;
+    if (alreadyCompleting) return;
+    completionTriggeredRef.current = activeWorkout.id;
+    const finalSets = setsOverride || sets;
     setBusy(true);
     try {
       while (pendingSetWritesRef.current.size) {
@@ -777,11 +954,11 @@ export default function TreningPage() {
         duration_seconds: duration,
         note,
         mode,
-        session_data: { ...(activeWorkout.session_data || {}), activeExerciseId: exercises[activeIndex]?.id || null, skippedIds: skipped, restSeconds, circuitRound },
+        session_data: { ...(activeWorkout.session_data || {}), activeExerciseId: exercises[activeIndex]?.id || null, skippedIds: skipped, restSeconds, circuitRound, pendingTransition: null },
         updated_at: new Date().toISOString(),
       }).eq('id', activeWorkout.id);
       if (error) throw error;
-      const finishedSetCount = Object.values(sets).filter((value) => Number(value) > 0).length;
+      const finishedSetCount = Object.values(finalSets).filter((value) => Number(value) > 0).length;
       if (activeWorkout.plan_workout_id) {
         setSelectedWorkoutId(getNextWorkoutId(planWorkouts, activeWorkout.plan_workout_id));
       }
@@ -789,6 +966,10 @@ export default function TreningPage() {
       setActiveWorkout(null);
       setExercises([]);
       setSets({});
+      setSetDrafts({});
+      setPendingTransition(null);
+      setTimer(0); setTimerRunning(false); setTimerEndsAt(null); setTimerReset(false);
+      try { localStorage.removeItem('treniuj_rest_timer'); localStorage.removeItem('treniuj_workout_drafts_' + activeWorkout.id); } catch {}
       setSkipped([]);
       setState((s) => ({ ...s, completed: false }));
     } catch (error) {
@@ -843,6 +1024,13 @@ export default function TreningPage() {
   const activeCandidate = orderedExercises[activeIndex];
   const currentExercise = activeCandidate && !skipped.includes(activeCandidate.id) ? activeCandidate : orderedExercises.find((item) => !skipped.includes(item.id));
   const currentIndex = currentExercise ? orderedExercises.findIndex((item) => item.id === currentExercise.id) : -1;
+  const currentSetNumber = currentExercise
+    ? (mode === 'circuit' || currentExercise.progression_category === 'nogi'
+      ? circuitRound
+      : Array.from({ length: currentExercise.sets }, (_, index) => index + 1).find(number => !(Number(sets[currentExercise.id + ':' + number]) > 0)) || Math.max(1, currentExercise.sets))
+    : 1;
+  const displayedRestMin = currentExercise?.rest_min_seconds ?? currentExercise?.exercise?.rest_seconds;
+  const displayedRestMax = currentExercise?.rest_max_seconds ?? displayedRestMin;
   const isLastExerciseStep = mode === 'circuit'
     ? !getCircuitNextStep(orderedExercises, currentIndex, circuitRound, skipped)
     : currentIndex >= orderedExercises.length - 1 && (
@@ -877,27 +1065,12 @@ export default function TreningPage() {
 
     // Wartość reps_min jest wyświetlana jako domyślna. Zapisz ją jako wynik,
     // jeśli użytkownik przechodzi dalej bez ręcznej zmiany pola.
-    const setNumbers = mode === 'circuit' || currentExercise.progression_category === 'nogi'
-      ? [circuitRound]
-      : Array.from({ length: currentExercise.sets }, (_, index) => index + 1);
-
-    for (const setNumber of setNumbers) {
-      const key = currentExercise.id + ':' + setNumber;
-      if (sets[key] === undefined) {
-        const defaultValue = currentExercise.exercise.reps_min ?? 10;
-        if (Number(defaultValue) > 0) {
-          const savedSet = await saveSet(currentExercise, setNumber, defaultValue);
-          if (!savedSet) return;
-        }
-      }
-    }
-
     while (pendingSetWritesRef.current.size) {
       const results = await Promise.all(Array.from(pendingSetWritesRef.current.values()));
       if (results.some(result => result === false)) return;
     }
 
-    const rest = next.rest_min_seconds ?? next.exercise?.rest_seconds ?? 60;
+    const rest = getExerciseRestSeconds(next);
     setBusy(true);
     setState(current => ({ ...current, error: '' }));
     const savedSession = await saveSession({ activeExerciseId: next.id, circuitRound: nextRound, restSeconds: rest });
@@ -1032,7 +1205,7 @@ export default function TreningPage() {
                   </div>
                   <div className="training-exercise-title-row">
                     <h3 className="training-exercise-title">{currentExercise.exercise.name}</h3>
-                    <button type="button" className="training-exercise-menu" onClick={() => setShowExerciseList(true)} aria-label="Pokaż wszystkie ćwiczenia" title="Lista ćwiczeń">
+                    <button type="button" className="training-exercise-menu" disabled={Boolean(pendingTransition)} onClick={() => setShowExerciseList(true)} aria-label="Pokaż wszystkie ćwiczenia" title="Lista ćwiczeń">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>
                       <span className="training-exercise-menu-count">{orderedExercises.length}</span>
                     </button>
@@ -1055,23 +1228,24 @@ export default function TreningPage() {
                       {currentExercise.exercise.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(currentExercise.exercise.video_url); if (src) setActiveVideo({ title: currentExercise.exercise.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
                     </div>
                   </details>
-                  <details className="training-action-item">
+                  <details className="training-action-item" open={Boolean(pendingTransition)}>
                     <summary className="training-action-button">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.8 1.8M9 2h6M12 2v3" /></svg>
                       <span>Przerwa</span>
-                      {timerRunning && <small>{fmtTime(timer)}</small>}
+                      {pendingTransition && <small>{fmtTime(timer)}</small>}
                     </summary>
                     <div className="training-action-content">
                       <div className="training-rest">
-                        <div><strong>Sugerowany odpoczynek: {fmtTime(currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60)}{(currentExercise.rest_max_seconds ?? currentExercise.rest_min_seconds) !== (currentExercise.rest_min_seconds ?? currentExercise.exercise.rest_seconds ?? 60) ? '–' + fmtTime(currentExercise.rest_max_seconds) : ''}</strong><span>Możesz dostosować czas i uruchomić timer</span></div>
-                        <input disabled={busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { setRestSeconds(Math.max(0, Number(e.target.value) || 0)); saveSession({ restSeconds: Math.max(0, Number(e.target.value) || 0) }); }} />
-                        <button className="btn small" onClick={() => { const end=Date.now()+restSeconds*1000; setTimer(restSeconds); setTimerEndsAt(end); setTimerRunning(true); }}>Start przerwy</button>
+                        <div><strong>{displayedRestMin == null ? 'Brak ustawionego odpoczynku' : 'Sugerowany odpoczynek: ' + fmtTime(displayedRestMin) + (displayedRestMax != null && displayedRestMax !== displayedRestMin ? '–' + fmtTime(displayedRestMax) : '')}</strong><span>Przerwa uruchamia się automatycznie po zatwierdzeniu serii</span></div>
+                        <input disabled={timerRunning || !timerReset || busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { const value = Math.max(0, Number(e.target.value) || 0); setRestSeconds(value); if (timerReset) setTimer(updateRestTimerAfterReset({ reset: timerReset }, value).remainingSeconds); if (pendingTransition && timerReset) setPendingTransition(current => current ? { ...current, durationSeconds: value, remainingSeconds: value } : current); saveSession({ restSeconds: value, ...(pendingTransition ? { pendingTransition: { ...pendingTransition, ...(timerReset ? { durationSeconds: value, remainingSeconds: value } : {}) } } : {}) }); }} />
+                        <span className="hint">Przerwa uruchamia się automatycznie po zatwierdzeniu serii.</span>
                       </div>
                       <div className="training-timer" aria-label="Licznik przerwy">
                         <strong aria-live="off">{fmtTime(timer)}</strong>
                         <div>
-                          <button type="button" className="training-timer-toggle" aria-label={timerRunning ? 'Wstrzymaj odliczanie' : 'Wznów odliczanie'} onClick={() => { if(timerRunning){setTimerRunning(false);setTimerEndsAt(null);} else if(timer>0){setTimerEndsAt(Date.now()+timer*1000);setTimerRunning(true);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button>
-                          <button type="button" className="training-timer-reset" onClick={() => { setTimer(0); setTimerRunning(false); setTimerEndsAt(null); try{localStorage.removeItem('treniuj_rest_timer')}catch{} }}>Reset</button>
+                          <button type="button" className="training-timer-toggle" disabled={!pendingTransition || busy} aria-label={timerRunning ? 'Wstrzymaj odliczanie' : 'Wznów odliczanie'} onClick={() => { if(timerRunning){const pausedTimer = pauseRestTimer(timerEndsAt); setTimer(pausedTimer.remainingSeconds); setTimerRunning(pausedTimer.running); setTimerEndsAt(pausedTimer.endsAt); setTimerReset(pausedTimer.reset); const paused = { ...pendingTransition, remainingSeconds: pausedTimer.remainingSeconds }; setPendingTransition(paused); saveSession({ pendingTransition: paused, restSeconds });} else if(timer>0){const resumedTimer = resumeRestTimer(timer); setTimer(resumedTimer.remainingSeconds); setTimerEndsAt(resumedTimer.endsAt); setTimerRunning(resumedTimer.running); setTimerReset(resumedTimer.reset);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button>
+                          <button type="button" className="training-timer-reset" disabled={!pendingTransition || busy} onClick={() => { const resetTimer = resetRestTimer(restSeconds); const resetTransition = { ...pendingTransition, durationSeconds: resetTimer.remainingSeconds, remainingSeconds: resetTimer.remainingSeconds }; setPendingTransition(resetTransition); setTimer(resetTimer.remainingSeconds); setTimerRunning(resetTimer.running); setTimerEndsAt(resetTimer.endsAt); setTimerReset(resetTimer.reset); saveSession({ pendingTransition: resetTransition, restSeconds }); }}>Reset</button>
+                          {pendingTransition?.blocked && <button type="button" className="btn small" disabled={busy} onClick={retryPendingTransition}>{pendingTransition.saveFailed ? 'Ponów zapis przerwy' : 'Ponów przejście'}</button>}
                         </div>
                       </div>
                     </div>
@@ -1082,7 +1256,7 @@ export default function TreningPage() {
                       <span>Zmień ćwiczenie</span>
                     </summary>
                     <div className="training-action-content">
-                      <label className="training-exercise-change"><span className="training-exercise-change-title">Wybierz inny wariant</span><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                      <label className="training-exercise-change"><span className="training-exercise-change-title">Wybierz inny wariant</span><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy || Boolean(pendingTransition)} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
                       
                     </div>
                   </details>
@@ -1090,25 +1264,26 @@ export default function TreningPage() {
 
                                 <div className="training-sets">
                   <h4 className="training-sets-title">Wyniki serii</h4>
-                  {Array.from({ length: mode === 'circuit' || currentExercise.progression_category === 'nogi' ? 1 : currentExercise.sets }, (_, index) => {
-                    const setNumber = mode === 'circuit' || currentExercise.progression_category === 'nogi' ? circuitRound : index + 1;
+                  {Array.from({ length: 1 }, () => {
+                    const setNumber = currentSetNumber;
                     const key = currentExercise.id + ':' + setNumber;
                     return (
                       <div className="training-set-row" key={key}>
                         <span>{mode === 'circuit' ? 'Runda ' : 'Seria '}{setNumber}</span>
-                        <button disabled={busy || Number(sets[key] ?? currentExercise.exercise.reps_min ?? 10) <= 0} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.max(0, Number(sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1))}>−</button>
-                        <input disabled={busy} aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" inputMode="numeric" step="1" min="0" max="1000" value={sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => saveSet(currentExercise, setNumber, e.target.value)} />
-                        <button disabled={busy || Number(sets[key] ?? currentExercise.exercise.reps_min ?? 10) >= 1000} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => saveSet(currentExercise, setNumber, Math.min(1000, Number(sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1))}>+</button>
+                        <button disabled={busy || Number(setDrafts[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10) <= 0} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => setSetDrafts(current => ({ ...current, [key]: String(Math.max(0, Number(current[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1)) }))}>−</button>
+                        <input disabled={busy || Boolean(pendingTransition)} aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" inputMode="numeric" step="1" min="0" max="1000" value={setDrafts[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => setSetDrafts(current => ({ ...current, [key]: e.target.value }))} />
+                        <button disabled={busy || Boolean(pendingTransition) || Number(setDrafts[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10) >= 1000} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => setSetDrafts(current => ({ ...current, [key]: String(Math.min(1000, Number(current[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1)) }))}>+</button>
                         <span className="training-rep-label">{currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                       </div>
                     );
                   })}
+                  <button type="button" className="btn" disabled={busy || Boolean(pendingTransition)} onClick={confirmCurrentSet}>{busy ? 'Zapisywanie…' : 'Zakończ serię i przejdź do przerwy'}</button>
                 </div>
 
                 
 
                 <div className="training-navigation">
-                  <button className="btn ghost small" disabled={busy || (mode === 'circuit' ? !getCircuitPreviousStep(orderedExercises, currentIndex, circuitRound, skipped) : currentIndex <= 0)} onClick={() => {
+                  <button className="btn ghost small" disabled={busy || Boolean(pendingTransition) || (mode === 'circuit' ? !getCircuitPreviousStep(orderedExercises, currentIndex, circuitRound, skipped) : currentIndex <= 0)} onClick={() => {
                     let nextIndex = currentIndex - 1, nextRound = circuitRound;
                     if (mode === 'circuit') {
                       const previousStep = getCircuitPreviousStep(orderedExercises, currentIndex, circuitRound, skipped);
@@ -1126,14 +1301,14 @@ export default function TreningPage() {
                     const next = orderedExercises[nextIndex];
                     if (!next) return;
                     setActiveIndex(nextIndex); setCircuitRound(nextRound);
-                    const rest = next.rest_min_seconds ?? next.exercise?.rest_seconds ?? 60;
+                    const rest = getExerciseRestSeconds(next);
                     setRestSeconds(rest);
                     saveSession({ activeExerciseId: next.id, circuitRound: nextRound, restSeconds: rest });
                   }}>Poprzednie</button>
-                  <button type="button" className="training-skip training-skip-nav" disabled={busy} onClick={() => toggleSkip(currentExercise.id)}>Pomiń ćwiczenie</button>
+                  <button type="button" className="training-skip training-skip-nav" disabled={busy || Boolean(pendingTransition)} onClick={() => toggleSkip(currentExercise.id)}>Pomiń ćwiczenie</button>
                   {isLastExerciseStep
-                    ? <button className="btn small" type="button" disabled={busy} onClick={finishWorkout}>{busy ? 'Zapisywanie…' : 'Zakończ trening'}</button>
-                    : <button className="btn small" type="button" disabled={busy} onClick={goToNextExercise}>{'Następne ćwiczenie'}</button>}
+                    ? <button className="btn small" type="button" disabled={busy || Boolean(pendingTransition)} onClick={finishWorkout}>{busy ? 'Zapisywanie…' : 'Zakończ trening'}</button>
+                    : <button className="btn small" type="button" disabled={busy || Boolean(pendingTransition)} onClick={goToNextExercise}>{'Następne ćwiczenie'}</button>}
                 </div>
                 {allExercisesDone && <button type="button" className="btn" disabled={busy} onClick={() => { completionTriggeredRef.current = null; finishWorkout(); }}>Ponów zakończenie treningu</button>}
               </div>
@@ -1195,7 +1370,7 @@ export default function TreningPage() {
                 if (!pendingExerciseChange || busy) return;
                 const { item, index } = pendingExerciseChange;
                 const nextRound = mode === 'circuit' && Math.floor(index / 2) !== Math.floor(currentIndex / 2) ? 1 : circuitRound;
-                const rest = item.rest_min_seconds ?? item.exercise.rest_seconds ?? 60;
+                const rest = getExerciseRestSeconds(item);
                 setBusy(true);
                 setState(current => ({ ...current, error: '' }));
                 setActiveIndex(index);
