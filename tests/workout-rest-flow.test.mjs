@@ -61,3 +61,14 @@ test('circuit mode skips a skipped partner and rests after the remaining exercis
   assert.deepEqual(getWorkoutNextStep({ mode: 'circuit', exercises, index: 0, setNumber: 1, round: 1, skippedIds: ['b'] }), { index: 0, round: 2 });
   assert.equal(shouldRestAfterWorkoutStep({ mode: 'circuit', exercises, index: 0, skippedIds: ['b'] }), true);
 });
+
+
+test('a normal exercise before a leg pair finishes its own sets before the pair starts', () => {
+  const exercises = [
+    { id: 'pull', sets: 2 },
+    { id: 'left-leg', sets: 2, progression_category: 'nogi' },
+    { id: 'right-leg', sets: 2, progression_category: 'nogi' },
+  ];
+  assert.deepEqual(getWorkoutNextStep({ mode: 'standard', exercises, index: 0, setNumber: 1, round: 1 }), { index: 0, round: 2 });
+  assert.deepEqual(getWorkoutNextStep({ mode: 'standard', exercises, index: 0, setNumber: 2, round: 1 }), { index: 1, round: 1 });
+});
