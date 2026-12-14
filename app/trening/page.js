@@ -1005,8 +1005,9 @@ export default function TreningPage() {
     : skipped.includes(item.id) || Array.from({ length: item.sets }, (_, i) => Number(sets[item.id + ':' + (i + 1)] || 0) > 0).every(Boolean));
 
   useEffect(() => {
-    if (activeWorkout && allExercisesDone && !busy && completionTriggeredRef.current !== activeWorkout.id) {
-      completionTriggeredRef.current = activeWorkout.id;
+    if (activeWorkout && allExercisesDone && !busy) {
+      // finishWorkout owns the completion lock. Setting the ref here first
+      // would make finishWorkout treat this automatic call as a duplicate.
       finishWorkout();
     }
   }, [activeWorkout?.id, allExercisesDone, busy]);
