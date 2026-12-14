@@ -123,7 +123,7 @@ export default function TreningPage() {
 
     const syncScrollLock = () => {
       const actionModalOpen = Boolean(document.querySelector('.training-main .training-action-item[open]'));
-      const modalOpen = Boolean(completionSummary) || showExerciseList || Boolean(pendingExerciseChange) || Boolean(activeVideo) || actionModalOpen;
+      const modalOpen = Boolean(completionSummary) || showExerciseList || Boolean(pendingExerciseChange) || Boolean(activeVideo) || Boolean(pendingTransition) || actionModalOpen;
 
       if (modalOpen && !locked) {
         locked = true;
@@ -522,7 +522,7 @@ export default function TreningPage() {
       if (!error) setActiveWorkout(current => current ? { ...current, session_data: sessionData } : current);
     };
     const pauseWorkout = async () => {
-      if (pauseInFlight || autoPaused) return;
+      if (pauseInFlight || autoPaused || pendingTransition) return;
       pauseInFlight = true;
       const pausedRest = pendingTransition && timerRunning && timerEndsAt ? pauseRestTimer(timerEndsAt) : null;
       const persistedTransition = pausedRest ? { ...pendingTransition, remainingSeconds: pausedRest.remainingSeconds } : pendingTransition;
@@ -567,7 +567,7 @@ export default function TreningPage() {
     }
 
     const markHidden = () => {
-      if (document.visibilityState !== 'hidden' || autoPaused) return;
+      if (document.visibilityState !== 'hidden' || autoPaused || pendingTransition) return;
       const hiddenAt = Date.now();
       try { localStorage.setItem(storageKey, String(hiddenAt)); } catch {}
       const sessionData = { ...(activeWorkout.session_data || {}), hiddenAt };
@@ -586,7 +586,7 @@ export default function TreningPage() {
       autoPauseTimerRef.current = null;
       let hiddenAt = 0;
       try { hiddenAt = Number(localStorage.getItem(storageKey) || activeWorkout.session_data?.hiddenAt || 0); } catch {}
-      if (hiddenAt && shouldAutoPause(hiddenAt)) pauseWorkout();
+      if (hiddenAt && shouldAutoPause(hiddenAt) && !pendingTransition) pauseWorkout();
       else if (hiddenAt) clearHiddenMarker();
     };
 
@@ -1246,7 +1246,7 @@ export default function TreningPage() {
                   </details>
                 </div>
 
-                {pendingTransition && <section className="training-rest-panel" aria-label="Przerwa">
+                {pendingTransition && <div className="training-rest-overlay"><section className="training-rest-panel" role="dialog" aria-modal="true" aria-label="Odpoczynek między seriami">
                   <div className="training-rest-heading">
                     <div><span className="training-rest-eyebrow">ODPOCZYNEK</span><strong>{fmtTime(timer)}</strong></div>
                     <span className="training-rest-duration">z {fmtTime(pendingTransition.durationSeconds ?? restSeconds)}</span>
@@ -1318,7 +1318,7 @@ export default function TreningPage() {
                       }}>Zapisz wynik</button>
                     </div>}
                   </div>
-                </section>}
+                </section></div>}
 
                                 <div className="training-sets">
                   <h4 className="training-sets-title">Wyniki serii</h4>
