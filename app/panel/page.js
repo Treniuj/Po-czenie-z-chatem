@@ -76,15 +76,15 @@ export default function Panel() {
       }
 
       const [{ data: profile }, { data: access }] = await Promise.all([
-        sb.from('profiles').select('nickname,onboarding_completed_at,active_plan_id').eq('id', user.id).maybeSingle(),
-        sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(1).maybeSingle(),
+        sb.from('profiles').select('nickname,training_level,onboarding_completed_at,active_plan_id').eq('id', user.id).maybeSingle(),
+        sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).lte('starts_at', new Date().toISOString()).gt('ends_at', new Date().toISOString()).order('ends_at', { ascending: false }).limit(1).maybeSingle(),
       ]);
       const accessActive = !paymentCheckFailed && access && new Date(access.starts_at).getTime() <= Date.now() && new Date(access.ends_at).getTime() > Date.now();
       if (!cancelled && (adminRow || accessActive) && !profile?.onboarding_completed_at) { router.replace('/start/'); return; }
       if (cancelled) return;
 
       setAdmin(!!adminRow);
-      setState({ loading: false, email: user.email, nickname: profile?.nickname, access: paymentCheckFailed ? null : (access || null) });
+      setState({ loading: false, email: user.email, nickname: profile?.nickname, trainingLevel: profile?.training_level || 'Początkujący', access: paymentCheckFailed ? null : (access || null) });
 
       try {
         const today = dateKey(new Date());
@@ -136,7 +136,8 @@ export default function Panel() {
   if (state.loading) return <AuthShell wide><p className="hint">Ładuję…</p></AuthShell>;
 
   const { access } = state;
-  const active = admin || (access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date());
+  const hasAccess = Boolean(access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date());
+  const active = admin || hasAccess;
   const target = dashboard?.weeklyTarget || 3;
   const progress = Math.min(100, Math.round(((dashboard?.completedThisWeek || 0) / target) * 100));
   const next = dashboard?.nextWorkout;
@@ -156,6 +157,7 @@ export default function Panel() {
           <div>
             <h1>{dashboard?.greeting?.title || ('Cześć, ' + (state.nickname || 'sportowcu') + '!')}</h1>
             <p className="hint">{dashboard?.greeting?.subtitle || 'Co dziś trenujemy?'}</p>
+            <p className="training-level-label"><span>{hasAccess ? 'Twoja ranga' : 'Status konta'}</span><strong>{hasAccess ? (state.trainingLevel || 'Początkujący') : admin ? 'Administrator' : 'Brak dostępu'}</strong></p>
           </div>
           <div className={'dashboard-access ' + (active ? 'is-active' : 'is-inactive')}>
             <span className="dashboard-access-indicator" aria-hidden="true">✓</span>
