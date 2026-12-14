@@ -156,7 +156,7 @@ export default function Panel() {
           <div>
             <h1>{dashboard?.greeting?.title || ('Cześć, ' + (state.nickname || 'sportowcu') + '!')}</h1>
             <p className="hint">{dashboard?.greeting?.subtitle || 'Co dziś trenujemy?'}</p>
-            <p className="training-level-label"><span>Twoja ranga</span><strong>{state.trainingLevel || 'Początkujący'}</strong></p>
+            <p className="training-level-label"><span>{active ? 'Twoja ranga' : 'Status konta'}</span><strong>{active ? (state.trainingLevel || 'Początkujący') : 'Brak dostępu'}</strong></p>
           </div>
           <div className={'dashboard-access ' + (active ? 'is-active' : 'is-inactive')}>
             <span className="dashboard-access-indicator" aria-hidden="true">✓</span>
