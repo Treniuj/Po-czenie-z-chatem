@@ -5172,3 +5172,7 @@ body.training-modal-scroll-locked{
 .training-level-label{display:inline-flex;align-items:center;gap:8px;width:max-content;margin:10px 0 0;padding:7px 11px;border:1px solid #f3c7dc;border-radius:999px;background:#fff4f9;color:#a91b5e;font-size:11px;line-height:1.2}
 .training-level-label span{color:#777781;font-weight:700}
 .training-level-label strong{font-size:11px;font-weight:900;color:#c91d70}
+
+
+/* Logo: różowy wyłącznie wykrzyknik w nazwie Tren!uj. */
+.logo b,.auth-top .logo b{color:var(--pink)!important;font-weight:800!important;}
