@@ -136,7 +136,8 @@ export default function Panel() {
   if (state.loading) return <AuthShell wide><p className="hint">Ładuję…</p></AuthShell>;
 
   const { access } = state;
-  const active = admin || (access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date());
+  const hasAccess = Boolean(access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date());
+  const active = admin || hasAccess;
   const target = dashboard?.weeklyTarget || 3;
   const progress = Math.min(100, Math.round(((dashboard?.completedThisWeek || 0) / target) * 100));
   const next = dashboard?.nextWorkout;
@@ -156,7 +157,7 @@ export default function Panel() {
           <div>
             <h1>{dashboard?.greeting?.title || ('Cześć, ' + (state.nickname || 'sportowcu') + '!')}</h1>
             <p className="hint">{dashboard?.greeting?.subtitle || 'Co dziś trenujemy?'}</p>
-            <p className="training-level-label"><span>{active ? 'Twoja ranga' : 'Status konta'}</span><strong>{active ? (state.trainingLevel || 'Początkujący') : 'Brak dostępu'}</strong></p>
+            <p className="training-level-label"><span>{hasAccess ? 'Twoja ranga' : 'Status konta'}</span><strong>{hasAccess ? (state.trainingLevel || 'Początkujący') : admin ? 'Administrator' : 'Brak dostępu'}</strong></p>
           </div>
           <div className={'dashboard-access ' + (active ? 'is-active' : 'is-inactive')}>
             <span className="dashboard-access-indicator" aria-hidden="true">✓</span>
