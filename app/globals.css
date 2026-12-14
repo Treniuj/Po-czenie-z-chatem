@@ -5083,3 +5083,40 @@ body.training-modal-scroll-locked{
 @media(prefers-reduced-motion:reduce){
   .training-main .training-rest-overlay .training-rest-panel{animation:none!important}
 }
+
+
+/* Modal odpoczynku: wyśrodkowany również na telefonach. */
+.training-main .training-rest-overlay{
+  align-items:center!important;
+  justify-content:center!important;
+}
+@media(max-width:600px){
+  .training-main .training-rest-overlay{
+    align-items:center!important;
+    justify-content:center!important;
+    padding:16px!important;
+  }
+  .training-main .training-rest-overlay .training-rest-panel{
+    width:100%!important;
+    max-width:520px!important;
+    max-height:calc(100dvh - 32px)!important;
+    border-radius:24px!important;
+    padding:20px 17px!important;
+  }
+}
+.training-main .training-rest-skip-wrap{
+  margin-top:12px!important;
+}
+.training-main .training-rest-skip{
+  width:100%!important;
+  min-height:48px!important;
+  border:1px solid #e1dfe7!important;
+  border-radius:14px!important;
+  background:#fff!important;
+  color:#26242b!important;
+  font:700 14px/1.2 Montserrat,system-ui,sans-serif!important;
+  cursor:pointer!important;
+}
+.training-main .training-rest-skip:disabled{
+  opacity:.45!important;cursor:not-allowed!important;
+}
