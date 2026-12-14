@@ -74,6 +74,8 @@ export default function TreningPage() {
   const [sets, setSets] = useState({});
   const [setDrafts, setSetDrafts] = useState({});
   const [pendingTransition, setPendingTransition] = useState(null);
+  const [editingRestResult, setEditingRestResult] = useState(false);
+  const [restResultDraft, setRestResultDraft] = useState('');
   const [timerReset, setTimerReset] = useState(false);
   const setSubmitInFlightRef = useRef(false);
   const restTransitionInFlightRef = useRef(false);
@@ -733,7 +735,7 @@ export default function TreningPage() {
         await advanceAfterRest({ nextIndex: nextStep.index, nextRound: nextStep.round });
         return;
       }
-      const transition = { nextIndex: nextStep.index, nextRound: nextStep.round, durationSeconds: duration, remainingSeconds: duration };
+      const transition = { nextIndex: nextStep.index, nextRound: nextStep.round, durationSeconds: duration, remainingSeconds: duration, exerciseId: currentExercise.id, setNumber, resultValue: String(Math.trunc(numericValue)) };
       const transitionSaved = await saveSession({ activeExerciseId: currentExercise.id, circuitRound, pendingTransition: transition, restSeconds: duration });
       if (!transitionSaved) {
         const blockedTransition = { ...transition, blocked: true, saveFailed: true };
@@ -1228,28 +1230,6 @@ export default function TreningPage() {
                       {currentExercise.exercise.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(currentExercise.exercise.video_url); if (src) setActiveVideo({ title: currentExercise.exercise.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
                     </div>
                   </details>
-                  <details className="training-action-item" open={Boolean(pendingTransition)}>
-                    <summary className="training-action-button">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.8 1.8M9 2h6M12 2v3" /></svg>
-                      <span>Przerwa</span>
-                      {pendingTransition && <small>{fmtTime(timer)}</small>}
-                    </summary>
-                    <div className="training-action-content">
-                      <div className="training-rest">
-                        <div><strong>{displayedRestMin == null ? 'Brak ustawionego odpoczynku' : 'Sugerowany odpoczynek: ' + fmtTime(displayedRestMin) + (displayedRestMax != null && displayedRestMax !== displayedRestMin ? '–' + fmtTime(displayedRestMax) : '')}</strong><span>Przerwa uruchamia się automatycznie po zatwierdzeniu serii</span></div>
-                        <input disabled={timerRunning || !timerReset || busy} aria-label="Długość przerwy w sekundach" type="number" min="0" max="900" value={restSeconds} onChange={(e) => { const value = Math.max(0, Number(e.target.value) || 0); setRestSeconds(value); if (timerReset) setTimer(updateRestTimerAfterReset({ reset: timerReset }, value).remainingSeconds); if (pendingTransition && timerReset) setPendingTransition(current => current ? { ...current, durationSeconds: value, remainingSeconds: value } : current); saveSession({ restSeconds: value, ...(pendingTransition ? { pendingTransition: { ...pendingTransition, ...(timerReset ? { durationSeconds: value, remainingSeconds: value } : {}) } } : {}) }); }} />
-                        <span className="hint">Przerwa uruchamia się automatycznie po zatwierdzeniu serii.</span>
-                      </div>
-                      <div className="training-timer" aria-label="Licznik przerwy">
-                        <strong aria-live="off">{fmtTime(timer)}</strong>
-                        <div>
-                          <button type="button" className="training-timer-toggle" disabled={!pendingTransition || busy} aria-label={timerRunning ? 'Wstrzymaj odliczanie' : 'Wznów odliczanie'} onClick={() => { if(timerRunning){const pausedTimer = pauseRestTimer(timerEndsAt); setTimer(pausedTimer.remainingSeconds); setTimerRunning(pausedTimer.running); setTimerEndsAt(pausedTimer.endsAt); setTimerReset(pausedTimer.reset); const paused = { ...pendingTransition, remainingSeconds: pausedTimer.remainingSeconds }; setPendingTransition(paused); saveSession({ pendingTransition: paused, restSeconds });} else if(timer>0){const resumedTimer = resumeRestTimer(timer); setTimer(resumedTimer.remainingSeconds); setTimerEndsAt(resumedTimer.endsAt); setTimerRunning(resumedTimer.running); setTimerReset(resumedTimer.reset);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button>
-                          <button type="button" className="training-timer-reset" disabled={!pendingTransition || busy} onClick={() => { const resetTimer = resetRestTimer(restSeconds); const resetTransition = { ...pendingTransition, durationSeconds: resetTimer.remainingSeconds, remainingSeconds: resetTimer.remainingSeconds }; setPendingTransition(resetTransition); setTimer(resetTimer.remainingSeconds); setTimerRunning(resetTimer.running); setTimerEndsAt(resetTimer.endsAt); setTimerReset(resetTimer.reset); saveSession({ pendingTransition: resetTransition, restSeconds }); }}>Reset</button>
-                          {pendingTransition?.blocked && <button type="button" className="btn small" disabled={busy} onClick={retryPendingTransition}>{pendingTransition.saveFailed ? 'Ponów zapis przerwy' : 'Ponów przejście'}</button>}
-                        </div>
-                      </div>
-                    </div>
-                  </details>
                   <details className="training-action-item">
                     <summary className="training-action-button">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15l-3.5-3.5M20 17H5l3.5 3.5" /><path d="M16 3.5 19.5 7 16 10.5M8 13.5 4.5 17 8 20.5" /></svg>
@@ -1261,6 +1241,44 @@ export default function TreningPage() {
                     </div>
                   </details>
                 </div>
+
+                {pendingTransition && <section className="training-rest-panel" aria-label="Przerwa">
+                  <div className="training-timer" aria-label="Licznik przerwy">
+                    <strong aria-live="off">{fmtTime(timer)}</strong>
+                    <div>
+                      <button type="button" className="training-timer-toggle" disabled={!pendingTransition || busy} aria-label={timerRunning ? 'Wstrzymaj odliczanie' : 'Wznów odliczanie'} onClick={() => { if(timerRunning){const pausedTimer = pauseRestTimer(timerEndsAt); setTimer(pausedTimer.remainingSeconds); setTimerRunning(pausedTimer.running); setTimerEndsAt(pausedTimer.endsAt); setTimerReset(pausedTimer.reset); const paused = { ...pendingTransition, remainingSeconds: pausedTimer.remainingSeconds }; setPendingTransition(paused); saveSession({ pendingTransition: paused, restSeconds });} else if(timer>0){const resumedTimer = resumeRestTimer(timer); setTimer(resumedTimer.remainingSeconds); setTimerEndsAt(resumedTimer.endsAt); setTimerRunning(resumedTimer.running); setTimerReset(resumedTimer.reset);} }}>{timerRunning ? 'Pauza' : 'Wznów'}</button>
+                      <button type="button" className="training-timer-reset" disabled={!pendingTransition || busy} onClick={() => { const resetTimer = resetRestTimer(restSeconds); const resetTransition = { ...pendingTransition, durationSeconds: resetTimer.remainingSeconds, remainingSeconds: resetTimer.remainingSeconds }; setPendingTransition(resetTransition); setTimer(resetTimer.remainingSeconds); setTimerRunning(resetTimer.running); setTimerEndsAt(resetTimer.endsAt); setTimerReset(resetTimer.reset); saveSession({ pendingTransition: resetTransition, restSeconds }); }}>Reset</button>
+                      {pendingTransition?.blocked && <button type="button" className="btn small" disabled={busy} onClick={retryPendingTransition}>{pendingTransition.saveFailed ? 'Ponów zapis przerwy' : 'Ponów przejście'}</button>}
+                    </div>
+                  </div>
+                  <div className="training-rest-result">
+                    <span><strong>Wynik serii:</strong> {pendingTransition.resultValue ?? sets[(pendingTransition.exerciseId || currentExercise.id) + ':' + (pendingTransition.setNumber || Math.max(1, currentSetNumber - 1))] ?? '—'} {currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
+                    <button type="button" className="btn ghost small" disabled={busy || pendingTransition.saveFailed} onClick={() => {
+                      const exerciseId = pendingTransition.exerciseId || currentExercise.id;
+                      const setNumber = pendingTransition.setNumber || Math.max(1, currentSetNumber - 1);
+                      const key = exerciseId + ':' + setNumber;
+                      setRestResultDraft(String(pendingTransition.resultValue ?? sets[key] ?? ''));
+                      setEditingRestResult(true);
+                    }}>Zmień</button>
+                  </div>
+                  {editingRestResult && <div className="training-rest-result-edit">
+                    <input type="number" inputMode="numeric" min="1" max="1000" aria-label="Poprawiony wynik serii" value={restResultDraft} onChange={event => setRestResultDraft(event.target.value)} />
+                    <button type="button" className="btn small" disabled={busy || restResultDraft === '' || !Number.isFinite(Number(restResultDraft)) || Number(restResultDraft) <= 0} onClick={async () => {
+                      const exercise = exercises.find(item => item.id === (pendingTransition.exerciseId || currentExercise.id));
+                      const setNumber = pendingTransition.setNumber || Math.max(1, currentSetNumber - 1);
+                      if (!exercise) return;
+                      setBusy(true);
+                      const saved = await saveSet(exercise, setNumber, restResultDraft);
+                      if (saved) {
+                        const updated = { ...pendingTransition, resultValue: String(Math.trunc(Number(restResultDraft))) };
+                        setPendingTransition(updated);
+                        await saveSession({ pendingTransition: updated });
+                        setEditingRestResult(false);
+                      }
+                      setBusy(false);
+                    }}>Zapisz</button>
+                  </div>}
+                </section>}
 
                                 <div className="training-sets">
                   <h4 className="training-sets-title">Wyniki serii</h4>
@@ -1283,32 +1301,10 @@ export default function TreningPage() {
                 
 
                 <div className="training-navigation">
-                  <button className="btn ghost small" disabled={busy || Boolean(pendingTransition) || (mode === 'circuit' ? !getCircuitPreviousStep(orderedExercises, currentIndex, circuitRound, skipped) : currentIndex <= 0)} onClick={() => {
-                    let nextIndex = currentIndex - 1, nextRound = circuitRound;
-                    if (mode === 'circuit') {
-                      const previousStep = getCircuitPreviousStep(orderedExercises, currentIndex, circuitRound, skipped);
-                      if (!previousStep) return;
-                      nextIndex = previousStep.index;
-                      nextRound = previousStep.round;
-                    } else {
-                      const inLegPair = currentExercise?.progression_category === 'nogi' || orderedExercises[currentIndex - 1]?.progression_category === 'nogi';
-                      if (inLegPair) {
-                        const pairStart = getLegPairStart(orderedExercises, currentIndex);
-                        if (currentIndex === pairStart + 1) nextIndex = pairStart;
-                        else if (circuitRound > 1) { nextIndex = pairStart + 1; nextRound = circuitRound - 1; }
-                      }
-                    }
-                    const next = orderedExercises[nextIndex];
-                    if (!next) return;
-                    setActiveIndex(nextIndex); setCircuitRound(nextRound);
-                    const rest = getExerciseRestSeconds(next);
-                    setRestSeconds(rest);
-                    saveSession({ activeExerciseId: next.id, circuitRound: nextRound, restSeconds: rest });
-                  }}>Poprzednie</button>
                   <button type="button" className="training-skip training-skip-nav" disabled={busy || Boolean(pendingTransition)} onClick={() => toggleSkip(currentExercise.id)}>Pomiń ćwiczenie</button>
                   {isLastExerciseStep
                     ? <button className="btn small" type="button" disabled={busy || Boolean(pendingTransition)} onClick={finishWorkout}>{busy ? 'Zapisywanie…' : 'Zakończ trening'}</button>
-                    : <button className="btn small" type="button" disabled={busy || Boolean(pendingTransition)} onClick={goToNextExercise}>{'Następne ćwiczenie'}</button>}
+                    : null}
                 </div>
                 {allExercisesDone && <button type="button" className="btn" disabled={busy} onClick={() => { completionTriggeredRef.current = null; finishWorkout(); }}>Ponów zakończenie treningu</button>}
               </div>
