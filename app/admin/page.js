@@ -38,6 +38,7 @@ export default function AdminPage() {
   const [usersError, setUsersError] = useState('');
   const [usersLoading, setUsersLoading] = useState(false);
   const [selectedUser, setSelectedUser] = useState('');
+  const [userActionConfirm, setUserActionConfirm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [uploadingMedia, setUploadingMedia] = useState('');
   const [cropEditor, setCropEditor] = useState(null);
@@ -413,6 +414,32 @@ export default function AdminPage() {
     setMessage('Nadano 365 dni dostępu. Ważność do ' + new Date(data.ends_at).toLocaleDateString('pl-PL') + '.');
   }
 
+  async function performUserAction() {
+    if (!userActionConfirm || saving) return;
+    const { action, user } = userActionConfirm;
+    setSaving(true); setUsersError(''); setError(''); setMessage('');
+    try {
+      const { data, error: invokeError } = await sb.functions.invoke('admin-management', {
+        body: { action, user_id: user.id }
+      });
+      if (invokeError) {
+        if (invokeError.context?.status === 401) setUsersError('Dla bezpieczeństwa potwierdź ponownie logowanie administratora.');
+        else setUsersError(invokeError.message || 'Nie udało się wykonać operacji.');
+        return;
+      }
+      if (!data?.success) throw new Error(data?.error || 'Nie udało się wykonać operacji.');
+      setUserActionConfirm(null);
+      await refreshUsers();
+      setMessage(action === 'revoke_access'
+        ? 'Odebrano dostęp użytkownikowi: ' + (user.email || 'brak adresu e-mail') + '.'
+        : 'Usunięto konto użytkownika: ' + (user.email || 'brak adresu e-mail') + '.');
+    } catch (e) {
+      setUsersError(e.message || 'Nie udało się wykonać operacji.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function addArticle(e) {
     e.preventDefault();
     await runSave(async () => {
@@ -574,7 +601,7 @@ export default function AdminPage() {
         const active = periods.filter(a => new Date(a.starts_at).getTime() <= now && new Date(a.ends_at).getTime() > now);
         const upcoming = periods.find(a => new Date(a.starts_at).getTime() > now);
         const latest = periods[periods.length - 1];
-        const status = active.length ? 'active' : upcoming ? 'upcoming' : 'none';
+        const status = u.is_admin ? 'admin' : active.length ? 'active' : upcoming ? 'upcoming' : 'none';
         return <article key={u.id} className="admin-user-card">
           <strong className="admin-user-email">{u.email || 'Brak adresu e-mail'}</strong>
           <span>{u.nickname || 'Bez pseudonimu'}</span>
@@ -588,6 +615,10 @@ export default function AdminPage() {
             {periods.length > 1 && <details><summary>Historia dostępu ({periods.length})</summary>{periods.map((a, i) => <p key={i}>{new Date(a.starts_at).toLocaleDateString('pl-PL')} – {new Date(a.ends_at).toLocaleDateString('pl-PL')} · {a.source || 'manual'}</p>)}</details>}
           </div>
           <small>Zakupy: {u.purchases?.length ? u.purchases.map((x,i) => <span key={i}>{x.amount_pln} zł · {x.status} </span>) : 'brak zapisanych zakupów'}</small>
+          <div className="admin-two">
+            <button type="button" className="btn small ghost" onClick={() => setUserActionConfirm({ action: 'revoke_access', user: u })} disabled={saving || status === 'none' || status === 'admin'}>Odbierz dostęp</button>
+            <button type="button" className="btn small ghost" style={{color:'#b42345',borderColor:'#efb6c4'}} onClick={() => setUserActionConfirm({ action: 'delete_user', user: u })} disabled={saving || status === 'admin'}>Usuń konto</button>
+          </div>
         </article>;
       })}</div>
       {!users.length && !usersLoading && !usersError && <p className="hint">Nie znaleziono żadnych kont użytkowników.</p>}
@@ -600,5 +631,37 @@ export default function AdminPage() {
       <label>Treść<textarea rows="8" value={article.body} onChange={e => setArticle(v => ({...v,body:e.target.value}))} required/></label>
       <button className="btn" disabled={saving}>Dodaj materiał</button>
     </form></section>}
+    {userActionConfirm && typeof document !== 'undefined' && createPortal((() => {
+      const target = userActionConfirm.user;
+      const periods = Array.isArray(target.access) ? [...target.access].sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)) : [];
+      const now = Date.now();
+      const active = periods.filter(a => new Date(a.starts_at).getTime() <= now && new Date(a.ends_at).getTime() > now);
+      const upcoming = periods.find(a => new Date(a.starts_at).getTime() > now);
+      const latest = periods[periods.length - 1];
+      const relevant = active[0] || upcoming;
+      const accessDescription = relevant
+        ? `Dostęp od ${new Date(relevant.starts_at).toLocaleDateString('pl-PL')} do ${new Date(relevant.ends_at).toLocaleDateString('pl-PL')}.`
+        : latest
+          ? `Brak aktywnego dostępu. Ostatni dostęp wygasł ${new Date(latest.ends_at).toLocaleDateString('pl-PL')}.`
+          : 'To konto nie ma nadanego dostępu.';
+      const deleting = userActionConfirm.action === 'delete_user';
+      return <div className="admin-crop-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !saving) setUserActionConfirm(null); }}>
+        <section className="admin-crop-modal" role="dialog" aria-modal="true" aria-labelledby="user-action-title" style={{width:'min(100%,480px)'}}>
+          <div><h2 id="user-action-title">{deleting ? 'Usunąć konto?' : 'Odebrać dostęp?'}</h2><p className="hint">{target.email || 'Brak adresu e-mail'}</p></div>
+          <div className={deleting ? 'msg err' : 'msg ok'} style={{margin:0}}>
+            <strong>{accessDescription}</strong>
+            <p>{deleting
+              ? 'Konto użytkownika i powiązane dane zostaną trwale usunięte. Tej operacji nie można cofnąć.'
+              : 'Użytkownik straci dostęp do platformy. Konto, historia treningów i zapisane zakupy pozostaną.'}</p>
+          </div>
+          <div className="admin-two">
+            <button type="button" className="btn ghost" onClick={() => setUserActionConfirm(null)} disabled={saving}>Anuluj</button>
+            <button type="button" className="btn" onClick={performUserAction} disabled={saving} style={deleting ? {background:'#c6284b',borderColor:'#c6284b'} : undefined}>
+              {saving ? 'Wykonuję…' : deleting ? 'Tak, usuń konto' : 'Tak, odbierz dostęp'}
+            </button>
+          </div>
+        </section>
+      </div>;
+    })(), document.body)}
   </AuthShell>;
 }
