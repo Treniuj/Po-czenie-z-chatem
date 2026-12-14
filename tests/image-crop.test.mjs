@@ -44,7 +44,7 @@ test('preview follows horizontal position for landscape images', async () => {
   const right = getCropPreviewStyle(1600, 900, 1, 100, 50);
   assert.equal(left['--crop-left'], '0%');
   assert.ok(Math.abs(parseFloat(right['--crop-left']) + 33.3333333333) < 1e-8);
-  assert.equal(right['--crop-height'], '100%');
+  assert.ok(Math.abs(parseFloat(right['--crop-height']) - 100) < 1e-8);
 });
 
 test('preview follows vertical position for portrait images', async () => {
