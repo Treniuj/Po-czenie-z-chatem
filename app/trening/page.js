@@ -1207,10 +1207,7 @@ export default function TreningPage() {
                   </div>
                   <div className="training-exercise-title-row">
                     <h3 className="training-exercise-title">{currentExercise.exercise.name}</h3>
-                    <button type="button" className="training-exercise-menu" disabled={Boolean(pendingTransition)} onClick={() => setShowExerciseList(true)} aria-label="Pokaż wszystkie ćwiczenia" title="Lista ćwiczeń">
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>
-                      <span className="training-exercise-menu-count">{orderedExercises.length}</span>
-                    </button>
+  
                   </div>
                   <div className="training-exercise-stats training-exercise-stats-compact">
                     <span><strong>{mode === 'circuit' ? getCircuitPairRounds(orderedExercises, currentIndex) : currentExercise.sets}</strong> {mode === 'circuit' ? 'rund' : 'serii'}</span>
@@ -1220,6 +1217,11 @@ export default function TreningPage() {
                 </div>
 
 <div className="training-action-row" aria-label="Opcje ćwiczenia">
+                  <button type="button" className="training-plan-button" disabled={Boolean(pendingTransition)} onClick={() => setShowExerciseList(true)} aria-label="Zobacz plan ćwiczeń">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>
+                    <span>Zobacz plan</span>
+                    <small>{orderedExercises.length} ćwiczeń</small>
+                  </button>
                   <details className="training-action-item">
                     <summary className="training-action-button">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4L19 12 7 4.8Z" /></svg>
@@ -1295,13 +1297,13 @@ export default function TreningPage() {
                       </div>
                     );
                   })}
-                  <button type="button" className="btn" disabled={busy || Boolean(pendingTransition)} onClick={confirmCurrentSet}>{busy ? 'Zapisywanie…' : 'Zakończ serię i przejdź do przerwy'}</button>
                 </div>
 
                 
 
-                <div className="training-navigation">
+                <div className="training-navigation training-navigation-actions">
                   <button type="button" className="training-skip training-skip-nav" disabled={busy || Boolean(pendingTransition)} onClick={() => toggleSkip(currentExercise.id)}>Pomiń ćwiczenie</button>
+                  <button type="button" className="btn training-finish-set" disabled={busy || Boolean(pendingTransition)} onClick={confirmCurrentSet}>{busy ? 'Zapisywanie…' : 'Zakończ serię i przejdź do przerwy'}</button>
                   {isLastExerciseStep
                     ? <button className="btn small" type="button" disabled={busy || Boolean(pendingTransition)} onClick={finishWorkout}>{busy ? 'Zapisywanie…' : 'Zakończ trening'}</button>
                     : null}
