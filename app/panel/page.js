@@ -76,7 +76,7 @@ export default function Panel() {
       }
 
       const [{ data: profile }, { data: access }] = await Promise.all([
-        sb.from('profiles').select('nickname,onboarding_completed_at,active_plan_id').eq('id', user.id).maybeSingle(),
+        sb.from('profiles').select('nickname,training_level,onboarding_completed_at,active_plan_id').eq('id', user.id).maybeSingle(),
         sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(1).maybeSingle(),
       ]);
       const accessActive = !paymentCheckFailed && access && new Date(access.starts_at).getTime() <= Date.now() && new Date(access.ends_at).getTime() > Date.now();
@@ -84,7 +84,7 @@ export default function Panel() {
       if (cancelled) return;
 
       setAdmin(!!adminRow);
-      setState({ loading: false, email: user.email, nickname: profile?.nickname, access: paymentCheckFailed ? null : (access || null) });
+      setState({ loading: false, email: user.email, nickname: profile?.nickname, trainingLevel: profile?.training_level || 'Początkujący', access: paymentCheckFailed ? null : (access || null) });
 
       try {
         const today = dateKey(new Date());
@@ -156,6 +156,7 @@ export default function Panel() {
           <div>
             <h1>{dashboard?.greeting?.title || ('Cześć, ' + (state.nickname || 'sportowcu') + '!')}</h1>
             <p className="hint">{dashboard?.greeting?.subtitle || 'Co dziś trenujemy?'}</p>
+            <p className="training-level-label"><span>Twoja ranga</span><strong>{state.trainingLevel || 'Początkujący'}</strong></p>
           </div>
           <div className={'dashboard-access ' + (active ? 'is-active' : 'is-inactive')}>
             <span className="dashboard-access-indicator" aria-hidden="true">✓</span>
