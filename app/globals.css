@@ -4878,3 +4878,33 @@ body.training-modal-scroll-locked{
   .training-setup-card .training-mode-option{min-height:84px!important;padding:10px!important}
   .training-setup-card .training-mode-option small{font-size:10px!important}
 }
+
+
+/* Panel: czytelne karty celu i ostatniego treningu na telefonie */
+@media(max-width:620px){
+  .dashboard.dashboard-home .dashboard-detail-grid{
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:10px !important;
+  }
+  .dashboard.dashboard-home .dashboard-detail-card{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:16px 18px;
+    min-width:0;
+  }
+  .dashboard.dashboard-home .dashboard-detail-icon{
+    width:44px;
+    height:44px;
+    flex:0 0 44px;
+  }
+  .dashboard.dashboard-home .dashboard-detail-card>div:nth-child(2)>strong{
+    font-size:16px;
+    line-height:1.35;
+    overflow-wrap:anywhere;
+  }
+  .dashboard.dashboard-home .dashboard-detail-card p{
+    font-size:13px;
+    line-height:1.45;
+  }
+}
