@@ -2,7 +2,7 @@ import './globals.css';
 import CookieNotice from './CookieNotice';
 import AuthRecoveryRedirect from './AuthRecoveryRedirect';
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://treniuj.pl').replace(/\\/+$/, '');
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://treniuj.pl').replace(/\/+$/, '');
 
 export const metadata = {
   metadataBase: new URL(siteUrl),
