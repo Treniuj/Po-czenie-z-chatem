@@ -11,10 +11,9 @@ export default function AuthRecoveryRedirect() {
       const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
       const query = new URLSearchParams(window.location.search);
 
-      // Supabase may return a PKCE recovery link as ?code=... without
-      // adding type=recovery. Do not lose that one-time code during redirect.
-      const isRecovery = query.has('code') ||
-        hash.get('type') === 'recovery' ||
+      // A PKCE `?code=...` also appears in ordinary email-confirmation links.
+      // Only explicit recovery markers may send the user to the password-reset page.
+      const isRecovery = hash.get('type') === 'recovery' ||
         query.get('type') === 'recovery' ||
         query.get('flow') === 'recovery';
 
