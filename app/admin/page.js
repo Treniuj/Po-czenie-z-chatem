@@ -632,6 +632,7 @@ export default function AdminPage() {
         </article>;
       })}</div>
       {!users.length && !usersLoading && !usersError && <p className="hint">Nie znaleziono żadnych kont użytkowników.</p>}
+      {users.length > 0 && !usersLoading && !usersError && !users.some(u => userAccountFilter === 'active' ? u.is_active_account : !u.is_active_account) && <p className="hint">Brak kont w tej kategorii.</p>}
       </>}
     </section>}
 
