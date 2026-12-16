@@ -5176,3 +5176,24 @@ body.training-modal-scroll-locked{
 
 /* Logo: różowy wyłącznie wykrzyknik w nazwie Tren!uj. */
 .logo b,.auth-top .logo b{color:var(--pink)!important;font-weight:800!important;}
+
+
+/* Panel admina: podział kont według ostatniego logowania. */
+.admin-account-segments{
+  display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px;
+}
+.admin-account-segments button{
+  border:1px solid var(--line);border-radius:999px;background:var(--surface,#fff);
+  color:var(--ink);padding:10px 16px;font:600 14px/1.2 inherit;cursor:pointer;
+}
+.admin-account-segments button.active{
+  background:var(--pink);border-color:var(--pink);color:#fff;
+}
+.admin-user-activity{
+  display:grid;gap:3px;margin:5px 0 7px;padding:9px 11px;
+  border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff);
+}
+.admin-user-activity>span{font-size:13px;font-weight:750}
+.admin-user-activity>span.is-active{color:#16834a}
+.admin-user-activity>span.is-inactive{color:#c13b58}
+.admin-user-activity>small{color:var(--muted);font-size:12px}
