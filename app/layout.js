@@ -2,16 +2,29 @@ import './globals.css';
 import CookieNotice from './CookieNotice';
 import AuthRecoveryRedirect from './AuthRecoveryRedirect';
 
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://treniuj.pl').replace(/\\/+$/, '');
+
 export const metadata = {
-  title: 'Tren!uj – internetowa platforma treningowa',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'Tren!uj – treningi w domu i kalistenika dla początkujących',
+    template: '%s | Tren!uj',
+  },
   description:
-    'Tren!uj to platforma treningowa dla osób pełnoletnich. Plan krok po kroku, instrukcje ćwiczeń i śledzenie postępów.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://po-czenie-z-chatem.pages.dev'),
+    'Trenuj w domu z planami Full Body, biblioteką ćwiczeń i progresjami kalistenicznymi. Zapisuj treningi i śledź swoje postępy. Dla osób 18+.',
+  applicationName: 'Tren!uj',
   openGraph: {
     title: 'Tren!uj – Twój trening w jednym miejscu',
-    description: 'Gotowe plany, instrukcje do ćwiczeń i wygodne śledzenie postępów.',
+    description: 'Plany Full Body, instrukcje ćwiczeń i progresje kalisteniczne dla początkujących.',
+    url: siteUrl,
+    siteName: 'Tren!uj',
     type: 'website',
     locale: 'pl_PL',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Tren!uj – treningi w domu i kalistenika',
+    description: 'Plany Full Body, instrukcje ćwiczeń i śledzenie postępów. Dla osób 18+.',
   },
 };
 
