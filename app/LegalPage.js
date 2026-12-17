@@ -37,7 +37,7 @@ export const legalDocuments = {
       ['9. Dobrowolność podania danych', 'Podanie danych wymaganych do utworzenia konta, świadczenia usługi lub obsługi płatności jest niezbędne do skorzystania z odpowiednich funkcji. Brak tych danych może uniemożliwić założenie konta, zakup lub korzystanie z platformy.'],
       ['10. Zautomatyzowane decyzje i profilowanie', 'Platforma automatycznie sprawdza status opłaconego dostępu i zapisuje wyniki treningów w celu działania funkcji usługi. Administrator nie wykorzystuje tych danych do podejmowania decyzji wywołujących skutki prawne wobec użytkownika ani do profilowania reklamowego.'],
       ['11. Bezpieczeństwo', 'Administrator stosuje środki techniczne i organizacyjne odpowiednie do ryzyka, w tym kontrolę dostępu, uwierzytelnianie i szyfrowane połączenia. Użytkownik powinien chronić hasło i wylogowywać się na urządzeniach współdzielonych.'],
-      ['12. Zmiany polityki', 'Polityka może być aktualizowana w razie zmian prawnych, technologicznych lub funkcjonalnych. Aktualna wersja jest publikowana na tej stronie. Data obowiązywania wersji: 5 grudnia 2026 r.']
+      ['12. Zmiany polityki', 'Polityka może być aktualizowana w razie zmian prawnych, technologicznych lub funkcjonalnych. Aktualna wersja jest publikowana na tej stronie. Data obowiązywania wersji: 16 grudnia 2026 r.']
     ]
   },
   'polityka-cookies': {
