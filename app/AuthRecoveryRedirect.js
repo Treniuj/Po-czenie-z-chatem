@@ -48,7 +48,9 @@ export default function AuthRecoveryRedirect() {
 
     redirectToResetForm();
     const { data: listener } = getSupabase().auth.onAuthStateChange((event, session) => {
-      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') redirectToCheckoutIfRequested(session);\n\n      if (event === 'PASSWORD_RECOVERY' && !window.location.pathname.startsWith('/nowe-haslo')) {
+      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') redirectToCheckoutIfRequested(session);
+
+      if (event === 'PASSWORD_RECOVERY' && !window.location.pathname.startsWith('/nowe-haslo')) {
         const next = new URL('/nowe-haslo/', window.location.origin);
         next.search = window.location.search;
         next.searchParams.set('flow', 'recovery');
