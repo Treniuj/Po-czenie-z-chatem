@@ -1,2 +1,11 @@
 [functions.cleanup-abandoned-accounts]
 verify_jwt = true
+
+[functions.ecomfly-access]
+verify_jwt = true
+
+[functions.admin-management]
+verify_jwt = true
+
+[functions.delete-own-account]
+verify_jwt = true
