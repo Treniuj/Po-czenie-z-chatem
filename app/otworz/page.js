@@ -11,7 +11,7 @@ export default function OpenOutsideInstagramPage() {
   useEffect(() => {
     const ua = navigator.userAgent || '';
     if (/Android/i.test(ua)) setPlatform('android');
-    else if (/iPhone|iPad|iPod/i.test(ua)) setPlatform('ios');
+    else if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) setPlatform('ios');
   }, []);
 
   function openChrome() {
