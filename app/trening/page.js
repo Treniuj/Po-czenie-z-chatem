@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
+import { signExerciseMediaRows } from '../../lib/exercise-media';
 import { WORKOUT_AUTO_PAUSE_MS, shouldAutoPause } from '../../lib/workout-auto-pause.mjs';
 import { buildWorkoutSetMutation } from '../../lib/workout-set-persistence.mjs';
 import { calculateWorkoutDurationSeconds } from '../../lib/workout-duration.mjs';
@@ -216,14 +217,16 @@ export default function TreningPage() {
     const valid = (rows || []);
     const { data: library, error: libraryError } = await sb.from('exercises').select('id, name, technique, rest_seconds, reps_min, reps_max, target_unit, photo1_url, photo2_url, video_url, category_id').eq('published', true).order('name');
     if (libraryError) throw libraryError;
-    setExerciseOptions(library || []);
+    const signedLibrary = await signExerciseMediaRows(sb, library || []);
+    const signedLibraryById = new Map(signedLibrary.map(item => [item.id, item]));
+    setExerciseOptions(signedLibrary);
     const overrides = workout.session_data?.exerciseOverrides || {};
     // Ćwiczenia progresywne mogą nie mieć bezpośredniego exercise_id.
     // Rozwiąż ich wariant z ustawień użytkownika, tak samo jak w podglądzie planu.
     const resolvedRows = valid.map(row => ({
       ...row,
-      exercise: library?.find(item => item.id === overrides[row.id]) || row.exercise,
-    })).map(row => resolveDynamicExercise(row, library || [], prefsOverride));
+      exercise: signedLibraryById.get(overrides[row.id]) || signedLibraryById.get(row.exercise?.id) || row.exercise,
+    })).map(row => resolveDynamicExercise(row, signedLibrary, prefsOverride));
     const withOverrides = resolvedRows.filter(row => row.exercise);
     if (withOverrides.length !== valid.length) {
       setState(current => ({
@@ -345,7 +348,7 @@ export default function TreningPage() {
           .select('id,name,technique,rest_seconds,reps_min,reps_max,target_unit,photo1_url,photo2_url,video_url,category_id')
           .eq('published', true).order('name');
         if (libraryError) throw libraryError;
-        setExerciseOptions(libraryRows || []);
+        setExerciseOptions(await signExerciseMediaRows(sb, libraryRows || []));
         setAvailablePlans(plans);
         setPlanWorkouts(workouts);
         setSelectedWorkoutId(inProgress?.plan_workout_id || getNextWorkoutId(workouts, lastCompletedWorkoutId));
