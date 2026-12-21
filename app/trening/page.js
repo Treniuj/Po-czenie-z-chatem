@@ -45,9 +45,6 @@ const DEFAULT_PROGRESSION = {
   progression_abs_id: '6ed0f09a-6e62-4c87-86f3-f5c5645b29e4',
 };
 const PREF_FIELD = { podciaganie: 'progression_pullup_id', pompki: 'progression_pushup_id', nogi: 'progression_legs_id', brzuch: 'progression_abs_id' };
-function getLegPairStart(exercises, index) {
-  return exercises[index - 1]?.progression_category === 'nogi' ? index - 1 : index;
-}
 function resolveDynamicExercise(row, library, prefs) {
   if (row.exercise) return row;
   const category = row.progression_category;
@@ -1040,11 +1037,14 @@ export default function TreningPage() {
   const displayedRestMax = currentExercise?.rest_max_seconds ?? displayedRestMin;
   const isLastExerciseStep = mode === 'circuit'
     ? !getCircuitNextStep(orderedExercises, currentIndex, circuitRound, skipped)
-    : currentIndex >= orderedExercises.length - 1 && (
-        currentExercise?.progression_category !== 'nogi' ||
-        (getLegPairStart(orderedExercises, currentIndex) + 2 >= orderedExercises.length &&
-          circuitRound >= Math.max(1, Number(currentExercise?.sets) || 1))
-      );
+    : !getWorkoutNextStep({
+        mode: 'standard',
+        exercises: orderedExercises,
+        index: currentIndex,
+        setNumber: currentSetNumber,
+        round: circuitRound,
+        skippedIds: skipped,
+      });
 
   async function goToNextExercise() {
     if (busy || !currentExercise || currentIndex < 0) return;
