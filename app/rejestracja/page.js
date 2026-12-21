@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
+import { getCheckoutUrl } from '../../lib/checkout-url.mjs';
 
 export default function Rejestracja() {
   const [email, setEmail] = useState('');
@@ -16,17 +17,20 @@ export default function Rejestracja() {
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [returnToCheckout, setReturnToCheckout] = useState(false);
-  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
 
   useEffect(() => {
     const wantsCheckout = new URLSearchParams(window.location.search).get('next') === 'checkout';
     setReturnToCheckout(wantsCheckout);
     if (wantsCheckout) {
       getSupabase().auth.getSession().then(({ data }) => {
-        if (data.session?.user) window.location.replace(checkoutUrl);
+        if (data.session?.user) {
+          const url = getCheckoutUrl();
+          if (url) window.location.replace(url);
+          else setError('Cena regularna 119 zł jest aktywna, ale link płatności Ecomfly dla tej ceny nie został jeszcze skonfigurowany.');
+        }
       });
     }
-  }, [checkoutUrl]);
+  }, []);
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -65,7 +69,9 @@ export default function Rejestracja() {
       return;
     }
     if (returnToCheckout && signUpData.session?.user) {
-      window.location.assign(checkoutUrl);
+      const url = getCheckoutUrl();
+      if (url) window.location.assign(url);
+      else setError('Cena regularna 119 zł jest aktywna, ale link płatności Ecomfly dla tej ceny nie został jeszcze skonfigurowany.');
       return;
     }
     setDone(true);
