@@ -18,14 +18,18 @@ export default function AuthRecoveryRedirect() {
       checkoutRedirectStarted = true;
       // Clear the one-time intent before leaving, so a failed update cannot create a redirect loop.
       window.setTimeout(async () => {
-        const { error } = await getSupabase().auth.updateUser({
-          data: { checkout_after_confirm: false },
-        });
-        if (error) {
+        try {
+          const { error } = await getSupabase().auth.updateUser({
+            data: { checkout_after_confirm: false },
+          });
+          if (error) {
+            checkoutRedirectStarted = false;
+            return;
+          }
+          window.location.replace(checkoutUrl);
+        } catch {
           checkoutRedirectStarted = false;
-          return;
         }
-        window.location.replace(checkoutUrl);
       }, 0);
     };
 
