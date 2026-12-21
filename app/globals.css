@@ -5201,3 +5201,32 @@ body.training-modal-scroll-locked{
 
 /* Biblioteka ćwiczeń: jeden kontroler rozwijania — własna strzałka w summary. */
 .exercise-list-summary::after{content:none!important;display:none!important;}
+
+
+/* Kalendarz: dwa statusy treningu w jednym dniu bez wypychania numeru daty. */
+.calendar-day{
+  flex-direction:row!important;
+  flex-wrap:wrap!important;
+  align-content:center!important;
+  justify-content:center!important;
+  column-gap:3px!important;
+  row-gap:2px!important;
+}
+.calendar-day > span:first-child{
+  flex:0 0 100%!important;
+  width:100%!important;
+  line-height:1.05!important;
+}
+.calendar-day .calendar-day-mark{
+  width:21px!important;
+  height:21px!important;
+  margin:0!important;
+}
+.calendar-day .calendar-day-mark svg{
+  width:13px!important;
+  height:13px!important;
+}
+@media(max-width:760px){
+  .calendar-day .calendar-day-mark{width:19px!important;height:19px!important}
+  .calendar-day .calendar-day-mark svg{width:12px!important;height:12px!important}
+}
