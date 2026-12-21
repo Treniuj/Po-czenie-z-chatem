@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { getSupabase } from '../lib/supabase';
 import { getCheckoutUrl } from '../lib/checkout-url.mjs';
 import { hasPendingCheckout } from '../lib/checkout-intent.mjs';
+import { hasActiveAccess } from '../lib/access-control';
 
 export default function AuthRecoveryRedirect() {
   useEffect(() => {
@@ -16,17 +17,32 @@ export default function AuthRecoveryRedirect() {
       if (!checkoutUrl) return;
 
       checkoutRedirectStarted = true;
-      // Clear the one-time intent before leaving, so a failed update cannot create a redirect loop.
+      // Run after the auth callback, and avoid sending existing customers to checkout again.
       window.setTimeout(async () => {
         try {
-          const { error } = await getSupabase().auth.updateUser({
+          const sb = getSupabase();
+          const user = session.user;
+          const [{ data: adminRow, error: adminError }, { data: accessRows, error: accessError }] = await Promise.all([
+            sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle(),
+            sb.from('access_periods').select('starts_at,ends_at').eq('user_id', user.id),
+          ]);
+
+          if (adminError || accessError) {
+            checkoutRedirectStarted = false;
+            return;
+          }
+
+          const hasAccess = Boolean(adminRow) || hasActiveAccess(accessRows || []);
+          const { error } = await sb.auth.updateUser({
             data: { checkout_after_confirm: false },
           });
           if (error) {
             checkoutRedirectStarted = false;
             return;
           }
-          window.location.replace(checkoutUrl);
+
+          if (!hasAccess) window.location.replace(checkoutUrl);
+          else checkoutRedirectStarted = false;
         } catch {
           checkoutRedirectStarted = false;
         }
