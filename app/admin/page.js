@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
+import { getExerciseMediaStoragePath, signExerciseMediaRows } from '../../lib/exercise-media';
 
 const blankExercise = { name: '', category_id: '', technique: '', rest_seconds: 60, reps_min: 8, reps_max: 12, photo1_url: '', photo2_url: '', video_url: '' };
 
@@ -57,10 +58,14 @@ export default function AdminPage() {
       sb.from('exercise_media_drafts').select('*'),
     ]);
     if (pe || ee || ce || de) throw pe || ee || ce || de;
+    const [signedExercises, signedDrafts] = await Promise.all([
+      signExerciseMediaRows(sb, ex || []),
+      signExerciseMediaRows(sb, drafts || []),
+    ]);
     setPlans(p || []);
-    setExercises(ex || []);
+    setExercises(signedExercises);
     setCategories(cat || []);
-    setMediaDrafts(Object.fromEntries((drafts || []).map(d => [d.exercise_id, { photo1_url: d.photo1_url || '', photo2_url: d.photo2_url || '' }])));
+    setMediaDrafts(Object.fromEntries(signedDrafts.map(d => [d.exercise_id, { photo1_url: d.photo1_url || '', photo2_url: d.photo2_url || '' }])));
     if (!selectedPlan && p?.length) setSelectedPlan(p[0].id);
   }
 
@@ -188,7 +193,7 @@ export default function AdminPage() {
     const draft = mediaDrafts[item.id] || { photo1_url: '', photo2_url: '' };
     await runSave(async () => {
       const { data: { user } } = await sb.auth.getUser();
-      const { error: e } = await sb.from('exercise_media_drafts').upsert({ exercise_id: item.id, photo1_url: draft.photo1_url.trim(), photo2_url: draft.photo2_url.trim(), updated_at: new Date().toISOString(), updated_by: user?.id || null }, { onConflict: 'exercise_id' });
+      const { error: e } = await sb.from('exercise_media_drafts').upsert({ exercise_id: item.id, photo1_url: getExerciseMediaStoragePath(draft.photo1_url) || '', photo2_url: getExerciseMediaStoragePath(draft.photo2_url) || '', updated_at: new Date().toISOString(), updated_by: user?.id || null }, { onConflict: 'exercise_id' });
       if (e) throw e;
     }, 'Zapisano materiały robocze. Nie są jeszcze widoczne w bibliotece.');
   }
@@ -196,8 +201,8 @@ export default function AdminPage() {
 
   async function publishMedia(item) {
     const draft = mediaDrafts[item.id] || { photo1_url: '', photo2_url: '' };
-    const photo1 = draft.photo1_url.trim();
-    const photo2 = draft.photo2_url.trim();
+    const photo1 = getExerciseMediaStoragePath(draft.photo1_url);
+    const photo2 = getExerciseMediaStoragePath(draft.photo2_url);
     if (!photo1 || !photo2) {
       setError('Dodaj oba obrazki przed publikacją.');
       return;
@@ -230,14 +235,15 @@ export default function AdminPage() {
       const path = item.id + '/' + field + '-' + Date.now() + '.' + ext;
       const { error: uploadError } = await sb.storage.from('exercise-media').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '31536000' });
       if (uploadError) throw uploadError;
-      const { data: publicData } = sb.storage.from('exercise-media').getPublicUrl(path);
+      const { data: signedData, error: signedError } = await sb.storage.from('exercise-media').createSignedUrl(path, 3600);
+      if (signedError) throw signedError;
       const current = mediaDrafts[item.id] || { photo1_url: '', photo2_url: '' };
-      const next = { ...current, [field]: publicData.publicUrl };
+      const next = { ...current, [field]: signedData.signedUrl };
       const { data: { user } } = await sb.auth.getUser();
       const { error: saveError } = await sb.from('exercise_media_drafts').upsert({
         exercise_id: item.id,
-        photo1_url: next.photo1_url || '',
-        photo2_url: next.photo2_url || '',
+        photo1_url: getExerciseMediaStoragePath(next.photo1_url) || '',
+        photo2_url: getExerciseMediaStoragePath(next.photo2_url) || '',
         updated_at: new Date().toISOString(),
         updated_by: user?.id || null
       }, { onConflict: 'exercise_id' });
@@ -276,12 +282,15 @@ export default function AdminPage() {
       const path = item.id + '/' + cropEditor.field + '-crop-' + Date.now() + '.webp';
       const { error: uploadError } = await sb.storage.from('exercise-media').upload(path, blob, { upsert: true, contentType: 'image/webp', cacheControl: '31536000' });
       if (uploadError) throw uploadError;
-      const { data: publicData } = sb.storage.from('exercise-media').getPublicUrl(path);
+      const { data: signedData, error: signedError } = await sb.storage.from('exercise-media').createSignedUrl(path, 3600);
+      if (signedError) throw signedError;
       const current = mediaDrafts[item.id] || { photo1_url: '', photo2_url: '' };
-      const next = { ...current, [cropEditor.field]: publicData.publicUrl };
+      const next = { ...current, [cropEditor.field]: signedData.signedUrl };
       const { data: { user } } = await sb.auth.getUser();
       const { error: saveError } = await sb.from('exercise_media_drafts').upsert({
-        exercise_id: item.id, photo1_url: next.photo1_url || '', photo2_url: next.photo2_url || '',
+        exercise_id: item.id,
+        photo1_url: getExerciseMediaStoragePath(next.photo1_url) || '',
+        photo2_url: getExerciseMediaStoragePath(next.photo2_url) || '',
         updated_at: new Date().toISOString(), updated_by: user?.id || null
       }, { onConflict: 'exercise_id' });
       if (saveError) throw saveError;
