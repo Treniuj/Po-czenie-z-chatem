@@ -326,7 +326,7 @@ export default function AdminPage() {
     if (cropPointersRef.current.size >= 2 && cropPinchRef.current) {
       const points = [...cropPointersRef.current.values()].slice(0, 2);
       const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
-      const zoom = Math.min(3, Math.max(1, cropPinchRef.current.zoom * distance / cropPinchRef.current.distance));
+      const zoom = Math.min(5, Math.max(1, cropPinchRef.current.zoom * distance / cropPinchRef.current.distance));
       setCropEditor(current => current ? { ...current, zoom } : current);
       event.preventDefault();
       return;
@@ -584,7 +584,7 @@ export default function AdminPage() {
             }
           })()}
         /></div>
-        <label>Przytnij / przybliż <strong>{cropEditor.zoom.toFixed(1)}×</strong><input aria-label="Przytnij lub przybliż obraz" type="range" min="1" max="3" step="0.1" value={cropEditor.zoom} onChange={e => setCropEditor(v => ({...v,zoom:Number(e.target.value)}))}/></label>
+        <label>Przytnij / przybliż <strong>{cropEditor.zoom.toFixed(1)}×</strong><input aria-label="Przytnij lub przybliż obraz" type="range" min="1" max="5" step="0.1" value={cropEditor.zoom} onChange={e => setCropEditor(v => ({...v,zoom:Number(e.target.value)}))}/></label>
         <label>Przesuń kadr w poziomie <input aria-label="Przesunięcie kadru w poziomie" type="range" min="0" max="100" value={cropEditor.x} onChange={e => setCropEditor(v => ({...v,x:Number(e.target.value)}))}/></label>
         <label>Przesuń kadr w pionie <input aria-label="Przesunięcie kadru w pionie" type="range" min="0" max="100" value={cropEditor.y} onChange={e => setCropEditor(v => ({...v,y:Number(e.target.value)}))}/></label>
         <div className="admin-two"><button type="button" className="btn ghost" onClick={() => setCropEditor(v => ({...v,zoom:1,x:50,y:50}))} disabled={savingCrop}>Resetuj kadr</button><button type="button" className="btn" onClick={saveCroppedMedia} disabled={savingCrop}>{savingCrop ? 'Zapisuję…' : 'Zapisz wykadrowany obrazek'}</button></div>
