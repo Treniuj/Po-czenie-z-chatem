@@ -26,19 +26,6 @@ export default function HomeSessionNav() {
         Boolean(adminRow) || hasActiveAccess(accessRows || [])
       );
 
-      if (!hasAccess && !adminError && !accessError && user.user_metadata?.checkout_after_confirm === true) {
-        const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
-        const { error: metadataError } = await sb.auth.updateUser({
-          data: { ...user.user_metadata, checkout_after_confirm: false },
-        });
-
-        if (!alive) return;
-        if (!metadataError) {
-          window.location.replace(checkoutUrl);
-          return;
-        }
-      }
-
       if (hasAccess) {
         const currentUrl = new URL(window.location.href);
         const isRecoveryFlow = currentUrl.pathname.startsWith('/nowe-haslo') ||
