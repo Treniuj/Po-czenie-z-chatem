@@ -60,7 +60,7 @@ test('progress page loads real completed workouts and set history for stats', as
 
 test('training loader resolves dynamic exercise slots and filters missing exercises before render', async () => {
   const source = await readFile(new URL('../app/trening/page.js', import.meta.url), 'utf8');
-  assert.ok(source.includes('resolveDynamicExercise(row, library || [], prefsOverride)'));
+  assert.ok(source.includes('resolveDynamicExercise(row, signedLibrary, prefsOverride)'));
   assert.ok(source.includes('resolvedRows.filter(row => row.exercise)'));
 });
 
