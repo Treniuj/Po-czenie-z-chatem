@@ -1106,7 +1106,7 @@ export default function TreningPage() {
             <div className="training-pause-icon" aria-hidden="true">Ⅱ</div>
             
             <h2 id="training-paused-title">Trening został wstrzymany</h2>
-            <p className="hint">Minęło 10 minut od chwili, gdy opuściłeś stronę. Twój dotychczasowy postęp został zapisany.</p>
+            <p className="hint">Twoje serie zostały zapisane. Możesz kontynuować trening od miejsca, w którym skończyłeś.</p>
             <div className="training-pause-actions">
               <button className="btn" type="button" onClick={resumeAutoPausedWorkout} disabled={busy}>{busy ? 'Wznawiam…' : 'Kontynuuj trening'}</button>
               <button className="btn ghost" type="button" onClick={finishWorkout} disabled={busy}>{busy ? 'Zapisuję…' : 'Zakończ trening'}</button>
