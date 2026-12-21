@@ -5197,3 +5197,7 @@ body.training-modal-scroll-locked{
 .admin-user-activity>span.is-active{color:#16834a}
 .admin-user-activity>span.is-inactive{color:#c13b58}
 .admin-user-activity>small{color:var(--muted);font-size:12px}
+
+
+/* Biblioteka ćwiczeń: jeden kontroler rozwijania — własna strzałka w summary. */
+.exercise-list-summary::after{content:none!important;display:none!important;}
