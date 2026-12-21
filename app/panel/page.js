@@ -223,7 +223,7 @@ export default function Panel() {
 
         <section className="dashboard-access-detail">
           <div><h3>{active ? 'Masz pełny dostęp do Tren!uj' : 'Odblokuj wszystkie możliwości'}</h3><p>{active ? 'Możesz trenować, planować sesje, a ja zapiszę Twoje postępy.' : 'Uzyskaj dostęp na 365 dni. Jedna płatność, bez automatycznego odnawiania.'}</p></div>
-          {admin ? <div className="dashboard-date"><small>STATUS DOSTĘPU</small><strong>Administrator</strong></div> : active ? <div className="dashboard-date"><small>DOSTĘP WAŻNY DO</small><strong>{fmt(access.ends_at)}</strong></div> : <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp · 89 zł <span>→</span></a>}
+          {admin ? <div className="dashboard-date"><small>STATUS DOSTĘPU</small><strong>Administrator</strong></div> : active ? <div className="dashboard-date"><small>DOSTĘP WAŻNY DO</small><strong>{fmt(access.ends_at)}</strong></div> : <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp <span>→</span></a>}
         </section>
         {access && <p className="dashboard-period-note">Okres dostępu: {fmt(access.starts_at)} – {fmt(access.ends_at)}</p>}
         {paymentMessage && <div className="msg err" role="status">{paymentMessage}</div>}
