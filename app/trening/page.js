@@ -1110,6 +1110,7 @@ export default function TreningPage() {
             
             <h2 id="training-paused-title">Trening został wstrzymany</h2>
             <p className="hint">Twoje serie zostały zapisane. Możesz kontynuować trening od miejsca, w którym skończyłeś.</p>
+            {state.error && <div className="msg err" role="alert" style={{ margin: '0 0 14px', textAlign: 'left' }}>{state.error}</div>}
             <div className="training-pause-actions">
               <button className="btn" type="button" onClick={resumeAutoPausedWorkout} disabled={busy}>{busy ? 'Wznawiam…' : 'Kontynuuj trening'}</button>
               <button className="btn ghost" type="button" onClick={finishWorkout} disabled={busy}>{busy ? 'Zapisuję…' : 'Zakończ trening'}</button>
