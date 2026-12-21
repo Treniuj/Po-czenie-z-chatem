@@ -111,7 +111,7 @@ export default function Rejestracja() {
         <div className="field">
           <label htmlFor="birthDate">Data urodzenia</label>
           <input id="birthDate" type="date" value={birthDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setBirthDate(e.target.value)} autoComplete="bday" required />
-          <small>Data służy do potwierdzenia pełnoletności i jest zapisywana w metadanych konta. Nie jest wyświetlana w Twoim profilu.</small>
+          <small>Data służy do sprawdzenia pełnoletności i jest usuwana przed zapisaniem konta.</small>
         </div>
         <label className="check">
           <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
