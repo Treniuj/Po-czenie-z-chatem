@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
+import { signExerciseMediaRows } from '../../lib/exercise-media';
 
 function getYouTubeThumbnailUrl(url) {
   try {
@@ -94,7 +95,7 @@ export default function TechnikaPage() {
         if (ce) throw ce;
         if (pe) throw pe;
         if (!cancelled) {
-          setItems(ex || []); setCategories(cats || []);
+          setItems(await signExerciseMediaRows(sb, ex || [])); setCategories(cats || []);
           setCurrentProgressions(current => ({
             progression_pullup_id: profile?.progression_pullup_id || current.progression_pullup_id,
             progression_pushup_id: profile?.progression_pushup_id || current.progression_pushup_id,
