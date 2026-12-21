@@ -220,18 +220,6 @@ export default function TechnikaPage() {
                 })}
               </div>
               {!available.length && <div className="exercise-empty"><strong>Nie znalazłem ćwiczeń w tej ścieżce</strong><p>Sprawdź, czy opublikowałem ćwiczenia w bibliotece.</p></div>}
-              {pathCategory === 'podciaganie' && (() => {
-                const bandExercise = items.find(item => item.id === '3405570e-2471-417b-8889-10b3b57ed22b');
-                return bandExercise ? <article className="progression-stage progression-extra-stage">
-                  <div className="progression-stage-number">+</div>
-                  <div className="progression-stage-main">
-                    <div className="progression-stage-heading"><h4>{bandExercise.name}</h4><span className="pull-extra-label">ĆWICZENIE DODATKOWE</span></div>
-                    <p>Wariant pomocniczy do ćwiczenia pełnego podciągania. Możesz wykorzystywać go dodatkowo, ale nie jest kolejnym etapem głównej ścieżki progresji.</p>
-                    <div className="progression-stage-meta">Zakres: {bandExercise.reps_min}–{bandExercise.reps_max} powt.</div>
-                    {bandExercise.video_url && <button type="button" className="exercise-video" onClick={() => { const src = getYouTubeEmbedUrl(bandExercise.video_url); if (src) setActiveVideo({ title: bandExercise.name, src }); }}>▶ Obejrzyj film instruktażowy</button>}
-                  </div>
-                </article> : null;
-              })()}
               <div className="progression-guidance"><strong>Kiedy przejść dalej?</strong><p>Przejdź do trudniejszego wariantu, gdy wykonujesz obecne ćwiczenie w górnym zakresie powtórzeń lub czasu, we wszystkich seriach i bez utraty techniki. Jeśli ruch staje się niekontrolowany, zostań przy obecnym etapie.</p></div>
               {progressionMessage && <p className={progressionMessage.startsWith('Zapisano') ? 'msg ok' : 'msg err'} role="status">{progressionMessage}</p>}
             </div>;
