@@ -63,6 +63,15 @@ test('circuit mode skips a skipped partner and rests after the remaining exercis
 });
 
 
+test('a single leg exercise completes its own sets before the next category', () => {
+  const exercises = [
+    { id: 'legs', sets: 2, progression_category: 'nogi' },
+    { id: 'abs', sets: 2, progression_category: 'brzuch' },
+  ];
+  assert.deepEqual(getWorkoutNextStep({ mode: 'standard', exercises, index: 0, setNumber: 1, round: 1 }), { index: 0, round: 2 });
+  assert.deepEqual(getWorkoutNextStep({ mode: 'standard', exercises, index: 0, setNumber: 2, round: 2 }), { index: 1, round: 1 });
+});
+
 test('a normal exercise before a leg pair finishes its own sets before the pair starts', () => {
   const exercises = [
     { id: 'pull', sets: 2 },
