@@ -3716,7 +3716,14 @@ html.training-modal-scroll-locked,
 body.training-modal-scroll-locked{
   overflow:hidden!important;
   overscroll-behavior:none!important;
-  touch-action:none!important;
+}
+/* Pozwól przewijać zawartość okien modalnych na iOS Safari.
+   Tło pozostaje zablokowane przez fixed na body i overflow:hidden. */
+[role="dialog"][aria-modal="true"]{
+  touch-action:pan-y;
+}
+[role="dialog"][aria-modal="true"] > .training-card{
+  touch-action:pan-y;
 }
 .training-main .training-action-item[open] > .training-action-content{
   overscroll-behavior:contain!important;
