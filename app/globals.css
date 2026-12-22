@@ -5347,3 +5347,16 @@ body.training-modal-scroll-locked{
   .launch-price-card{width:100%;min-width:0;padding:13px 14px}
   #launch-price .launch-price-line strong{font-size:40px}
 }
+
+
+/* Skrócona informacja o promocji w przyklejonym pasku zakupu. */
+.floating-buy-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.floating-buy-info>strong{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.floating-buy-info del{font-size:.82em;font-weight:650;color:#888;text-decoration-color:#ec2785;text-decoration-thickness:2px}
+.floating-buy-info em{display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;background:#ffe4f0;color:#c7196d;font-size:10px;font-style:normal;font-weight:900;line-height:1.2}
+@media(max-width:600px){
+  .floating-buy-info>strong{gap:5px;font-size:13px}
+  .floating-buy-info del{font-size:11px}
+  .floating-buy-info em{padding:3px 6px;font-size:9px}
+  .floating-buy-info>small{font-size:10px;line-height:1.25}
+}
