@@ -33,6 +33,11 @@ const fmtTime = (seconds) => {
   return String(Math.floor(safe / 60)).padStart(2, '0') + ':' + String(safe % 60).padStart(2, '0');
 };
 
+function getWorkoutSetKey(exercise, setNumber) {
+  const identity = exercise?.id ?? `exercise:${exercise?.exercise?.id ?? 'unknown'}`;
+  return identity + ':' + setNumber;
+}
+
 const PROGRESSION_IDS = {
   podciaganie: ['dc635b2c-3def-4728-bdc4-42061d5c6544','8df7f261-d5ad-44f8-ab70-39bb4675b59d','da80ce1a-c212-4e85-ace5-5b5c85cb1d75','cbd9a559-dc87-4acc-aec0-fb04b8839043','f561c802-aaa7-40e4-b2db-4099b23a8298','3405570e-2471-417b-8889-10b3b57ed22b','6f854935-736c-4fb5-9bbc-3e682e80754c','9437fa1f-11b0-4253-893e-adbe6024b032'],
   pompki: ['4dea66a6-70dc-4119-8ccc-e2a191149010','f904c3e8-33d2-4604-ba9f-b1b5d71db9f0','12f63cfa-e18b-40fe-b35e-d5e98de219dc','5d68787b-b6a9-48c2-843a-c4212cc14713','69d2ad9d-5e24-40ba-907b-7f62111c4241','ad732a92-eec2-4bc5-8694-0d3f64a46597','770e593c-5f6b-4877-83ab-4193e9ece9bc','ce00e7c3-f849-4edc-a408-a8ba61cb99af'],
