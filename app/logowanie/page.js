@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
-import { getCheckoutUrl } from '../../lib/checkout-url.mjs';
 
 export default function Logowanie() {
   const router = useRouter();
@@ -17,20 +16,51 @@ export default function Logowanie() {
   const [resendMessage, setResendMessage] = useState('');
   const [resendBusy, setResendBusy] = useState(false);
   const [returnToCheckout, setReturnToCheckout] = useState(false);
+  const [noAccessPrompt, setNoAccessPrompt] = useState(false);
+
+  const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
 
   useEffect(() => {
     const wantsCheckout = new URLSearchParams(window.location.search).get('next') === 'checkout';
     setReturnToCheckout(wantsCheckout);
-    if (wantsCheckout) {
-      getSupabase().auth.getSession().then(({ data }) => {
-        if (data.session?.user) {
-          const url = getCheckoutUrl();
-          if (url) window.location.replace(url);
-          else setError('Cena regularna 119 zł jest aktywna, ale link płatności Ecomfly dla tej ceny nie został jeszcze skonfigurowany.');
-        }
-      });
-    }
-  }, []);
+    if (!wantsCheckout) return;
+
+    let cancelled = false;
+    (async () => {
+      const { data } = await getSupabase().auth.getSession();
+      if (!data.session?.user) return;
+      const result = await checkAccess(data.session.user);
+      if (cancelled) return;
+      if (result.error) setError(result.error);
+      else if (result.active) router.replace('/panel/');
+      else setNoAccessPrompt(true);
+    })();
+    return () => { cancelled = true; };
+  }, [router]);
+
+  async function checkAccess(user) {
+    const sb = getSupabase();
+    const { data: adminRow, error: adminError } = await sb.from('admins').select('user_id').eq('user_id', user.id).maybeSingle();
+    if (adminError) return { error: 'Nie udało się sprawdzić uprawnień konta. Spróbuj ponownie za chwilę.' };
+    if (adminRow) return { active: true };
+
+    const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
+    if (syncError) return { error: 'Nie udało się teraz potwierdzić płatności. Spróbuj ponownie za chwilę.' };
+
+    const { data: access, error: accessError } = await sb
+      .from('access_periods')
+      .select('starts_at,ends_at')
+      .eq('user_id', user.id)
+      .lte('starts_at', new Date().toISOString())
+      .gt('ends_at', new Date().toISOString())
+      .order('ends_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (accessError) return { error: 'Nie udało się sprawdzić statusu dostępu. Spróbuj ponownie za chwilę.' };
+    const active = Boolean(access && new Date(access.starts_at).getTime() <= Date.now() && new Date(access.ends_at).getTime() > Date.now());
+    return { active };
+  }
 
   async function resendConfirmation() {
     setError('');
@@ -53,32 +83,40 @@ export default function Logowanie() {
       else setError('Nie udało się wysłać linku. Sprawdź adres e-mail i spróbuj ponownie za chwilę.');
       return;
     }
-    setResendMessage('Jeśli konto wymaga potwierdzenia, wysłałem nowy link na podany adres. Sprawdź też folder Spam.');
+    setResendMessage('Jeśli konto wymaga potwierdzenia, wysłaliśmy nowy link na podany adres. Sprawdź też folder Spam.');
   }
 
   async function onSubmit(e) {
     e.preventDefault();
     setError('');
     setBusy(true);
-    const { error: err } = await getSupabase().auth.signInWithPassword({ email: email.trim(), password });
-    setBusy(false);
-    if (err) {
-      const m = (err.message || '').toLowerCase();
-      if (m.includes('confirm')) setError('Najpierw potwierdź adres e-mail, klikając link z wiadomości ode mnie.');
+    const { data, error: signInError } = await getSupabase().auth.signInWithPassword({ email: email.trim(), password });
+    if (signInError) {
+      setBusy(false);
+      const message = (signInError.message || '').toLowerCase();
+      if (message.includes('confirm')) setError('Najpierw potwierdź adres e-mail, klikając link z wiadomości.');
       else setError('Nieprawidłowy adres e-mail lub hasło.');
       return;
     }
-    if (returnToCheckout) {
-      const url = getCheckoutUrl();
-      if (url) window.location.assign(url);
-      else setError('Cena regularna 119 zł jest aktywna, ale link płatności Ecomfly dla tej ceny nie został jeszcze skonfigurowany.');
-    } else router.push('/panel/');
+
+    const result = await checkAccess(data.user);
+    setBusy(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    if (result.active) router.replace('/panel/');
+    else setNoAccessPrompt(true);
+  }
+
+  function cancelPurchase() {
+    router.replace('/');
   }
 
   return (
     <AuthShell>
       <h1>Zaloguj się</h1>
-      <p className="hint">{returnToCheckout ? 'Po zalogowaniu przejdziesz bezpośrednio do bezpiecznego formularza zakupu.' : 'Zaloguj się raz — pozostaniesz zalogowany na tym urządzeniu, także po powrocie na stronę główną.'}</p>
+      <p className="hint">{returnToCheckout ? 'Po zalogowaniu sprawdzimy status Twojego dostępu.' : 'Zaloguj się, aby przejść do Tren!uj.'}</p>
       {error && <div className="msg err" role="alert">{error}</div>}
       <form onSubmit={onSubmit}>
         <div className="field">
@@ -99,13 +137,25 @@ export default function Logowanie() {
             </Link>
           </div>
         </div>
-        <button className="btn" type="submit" disabled={busy}>{busy ? 'Loguję…' : 'Zaloguj się'}</button>
+        <button className="btn" type="submit" disabled={busy}>{busy ? 'Sprawdzam dostęp…' : 'Zaloguj się'}</button>
       </form>
       <div className="auth-links">
         <button type="button" className="auth-resend-link" onClick={resendConfirmation} disabled={resendBusy}>{resendBusy ? 'Wysyłam link…' : 'Nie dostałeś linku potwierdzającego? Wyślij ponownie'}</button>
         {resendMessage && <div className="msg ok" role="status">{resendMessage}</div>}
         <Link href={returnToCheckout ? '/rejestracja/?next=checkout' : '/rejestracja/'}>Nie masz konta? Załóż je</Link>
       </div>
+
+      {noAccessPrompt && (
+        <div role="presentation" style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'grid', placeItems: 'center', padding: '20px', background: 'rgba(17,17,17,.58)' }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="access-dialog-title" style={{ width: 'min(100%, 480px)', padding: '32px', borderRadius: '24px', background: '#fff', boxShadow: '0 24px 80px rgba(0,0,0,.2)', textAlign: 'center' }}>
+            <div style={{ width: '52px', height: '52px', margin: '0 auto 18px', display: 'grid', placeItems: 'center', borderRadius: '16px', background: '#fff0f7', color: '#ed2587', fontSize: '25px' }}>!</div>
+            <h2 id="access-dialog-title" style={{ margin: '0 0 10px', color: '#171717', fontSize: '26px', lineHeight: 1.15 }}>Nie masz jeszcze dostępu do Tren!uj</h2>
+            <p style={{ margin: '0 0 24px', color: '#666', lineHeight: 1.55 }}>Kup dostęp na 365 dni i odblokuj wszystkie treningi oraz funkcje platformy.</p>
+            <a className="btn" href={checkoutUrl} style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', boxSizing: 'border-box' }}>Przejdź do płatności <span>→</span></a>
+            <button type="button" onClick={cancelPurchase} style={{ marginTop: '14px', padding: '10px 18px', border: 0, background: 'transparent', color: '#666', font: 'inherit', fontWeight: 600, cursor: 'pointer' }}>Anuluj</button>
+          </section>
+        </div>
+      )}
     </AuthShell>
   );
 }
