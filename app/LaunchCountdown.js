@@ -13,6 +13,8 @@ export default function LaunchCountdown() {
     const regularPrice = document.getElementById('launch-regular-price');
     const discount = document.getElementById('launch-discount');
     const floatingPrice = document.getElementById('launch-floating-price');
+    const floatingRegular = document.getElementById('launch-floating-regular');
+    const floatingDiscount = document.getElementById('launch-floating-discount');
     const ctaCopy = document.getElementById('launch-cta-copy');
 
     if (!banner || nodes.some((node) => !node) || !currentPrice || !regularPrice || !discount) return undefined;
@@ -25,6 +27,8 @@ export default function LaunchCountdown() {
         regularPrice.hidden = true;
         discount.hidden = true;
         if (floatingPrice) floatingPrice.textContent = '119 zł';
+        if (floatingRegular) floatingRegular.hidden = true;
+        if (floatingDiscount) floatingDiscount.hidden = true;
         if (ctaCopy) ctaCopy.textContent = 'Cena regularna 119 zł. Dostęp na 365 dni, jednorazowa płatność.';
         return false;
       }
