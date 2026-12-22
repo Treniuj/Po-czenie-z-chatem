@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 820" role="img" aria-labelledby="title desc">
+<title id="title">Tren!uj na telefonie</title><desc id="desc">Dwa nachylone smartfony pokazujące postępy treningowe i ekran ćwiczenia pompek negatywnych.</desc>
+<defs>
+ <linearGradient id="frame" x2="1" y2="1"><stop stop-color="#55565d"/><stop offset=".22" stop-color="#090a0d"/><stop offset=".8" stop-color="#24252a"/><stop offset="1" stop-color="#050506"/></linearGradient>
+ <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#fbfafc"/></linearGradient>
+ <linearGradient id="pink" x2="1" y2="1"><stop stop-color="#ff5ba4"/><stop offset="1" stop-color="#ec1680"/></linearGradient>
+ <filter id="shadow" x="-40%" y="-30%" width="180%" height="180%"><feDropShadow dx="0" dy="24" stdDeviation="22" flood-color="#17121a" flood-opacity=".28"/></filter>
+ <clipPath id="leftClip"><rect x="0" y="0" width="330" height="700" rx="38"/></clipPath>
+ <clipPath id="rightClip"><rect x="0" y="0" width="330" height="700" rx="38"/></clipPath>
+</defs>
+<ellipse cx="450" cy="690" rx="380" ry="80" fill="#f7d8e8" opacity=".6"/>
+<g transform="translate(95 75) rotate(-8 165 350)" filter="url(#shadow)">
+ <rect x="-9" y="-9" width="348" height="718" rx="49" fill="url(#frame)"/>
+ <rect x="0" y="0" width="330" height="700" rx="40" fill="#111216"/>
+ <g clip-path="url(#leftClip)">
+  <rect width="330" height="700" fill="url(#screen)"/>
+  <text x="22" y="34" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#111">16:24 ◐</text><text x="260" y="34" font-family="Arial,sans-serif" font-size="16" fill="#111">▮▮▮ 72%</text>
+  <rect x="0" y="55" width="330" height="645" fill="#fff"/>
+  <text x="28" y="128" font-family="Arial,sans-serif" font-size="37" font-weight="800" fill="#17171b">Twoje postępy</text>
+  <text x="28" y="169" font-family="Arial,sans-serif" font-size="17" fill="#777780">Każdy trening zostawia ślad.</text>
+  <text x="28" y="196" font-family="Arial,sans-serif" font-size="17" fill="#777780">Zobacz, jak budujesz formę.</text>
+  <rect x="28" y="224" width="274" height="48" rx="15" fill="#fff" stroke="#dedee4" stroke-width="1.5"/>
+  <text x="165" y="254" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="700" fill="#222">Wróć do panelu →</text>
+  <rect x="25" y="292" width="280" height="350" rx="24" fill="#fff8fc" stroke="#f4b8d5" stroke-width="1.5"/>
+  <text x="45" y="337" font-family="Arial,sans-serif" font-size="24" font-weight="800" fill="#17171b">Wyniki, które</text><text x="45" y="366" font-family="Arial,sans-serif" font-size="24" font-weight="800" fill="#17171b">zrobiłeś</text>
+  <rect x="45" y="390" width="112" height="108" rx="16" fill="#fff" stroke="#e9e7ec"/><rect x="171" y="390" width="112" height="108" rx="16" fill="#fff" stroke="#e9e7ec"/>
+  <text x="61" y="438" font-family="Arial,sans-serif" font-size="32" font-weight="800" fill="#17171b">14</text><text x="61" y="465" font-family="Arial,sans-serif" font-size="12" fill="#777">Ukończone</text><text x="61" y="481" font-family="Arial,sans-serif" font-size="12" fill="#777">treningi</text>
+  <text x="185" y="433" font-family="Arial,sans-serif" font-size="23" font-weight="800" fill="#17171b">217 godz.</text><text x="185" y="460" font-family="Arial,sans-serif" font-size="23" font-weight="800" fill="#17171b">9 min</text><text x="185" y="482" font-family="Arial,sans-serif" font-size="11" fill="#777">Łączny czas</text>
+  <rect x="45" y="512" width="112" height="108" rx="16" fill="#fff" stroke="#e9e7ec"/><rect x="171" y="512" width="112" height="108" rx="16" fill="#fff" stroke="#e9e7ec"/>
+  <text x="61" y="560" font-family="Arial,sans-serif" font-size="32" font-weight="800" fill="#17171b">14</text><text x="61" y="588" font-family="Arial,sans-serif" font-size="12" fill="#777">W tym miesiącu</text>
+  <text x="185" y="560" font-family="Arial,sans-serif" font-size="26" font-weight="800" fill="#17171b">1 dzień</text><text x="185" y="588" font-family="Arial,sans-serif" font-size="12" fill="#777">Aktualna seria</text>
+  <rect x="25" y="655" width="280" height="42" rx="14" fill="#fff" stroke="#e4e3e8"/><text x="165" y="682" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#222">Punkt startowy i progresje</text>
+ </g>
+ <rect x="127" y="8" width="76" height="18" rx="9" fill="#08090c"/>
+</g>
+<g transform="translate(470 45) rotate(6 165 350)" filter="url(#shadow)">
+ <rect x="-10" y="-10" width="350" height="720" rx="50" fill="url(#frame)"/><rect width="330" height="700" rx="40" fill="#111216"/>
+ <g clip-path="url(#rightClip)">
+  <rect width="330" height="700" fill="url(#screen)"/>
+  <text x="22" y="34" font-family="Arial,sans-serif" font-size="17" font-weight="700" fill="#111">17:55 ◐</text><text x="260" y="34" font-family="Arial,sans-serif" font-size="16" fill="#111">▮▮▮ 48%</text>
+  <rect x="0" y="55" width="330" height="645" fill="#fff"/>
+  <rect x="22" y="82" width="170" height="44" rx="22" fill="#fff" stroke="#dedee4" stroke-width="1.5"/><text x="107" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#222">← Wróć do panelu</text>
+  <rect x="215" y="82" width="94" height="44" rx="22" fill="#f3f3f6"/><text x="262" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#777">0/12 ćwiczeń</text>
+  <rect x="22" y="145" width="286" height="3" rx="2" fill="#d8d8dd"/>
+  <rect x="22" y="164" width="286" height="175" rx="20" fill="#fff" stroke="#d7d6dd" stroke-width="1.5"/>
+  <g stroke="#d8d8df" stroke-width="2" fill="none"><path d="M40 245h112M177 245h112"/></g>
+  <g fill="#1c1c20"><circle cx="67" cy="287" r="8"/><path d="M67 281l34-12 24 6 16 15-7 5-22-11-31 13z" /><path d="M73 292l-12 22h-8l9-27M129 289l12 24h8l-9-28" fill="#222"/></g>
+  <g fill="#1c1c20"><circle cx="207" cy="292" r="8"/><path d="M206 286l28-7 23 12 20 9-5 7-25-10-25 7z"/><path d="M218 298l-13 18h-8l10-25M266 301l12 16h8l-9-24" fill="#222"/></g>
+  <text x="24" y="382" font-family="Arial,sans-serif" font-size="29" font-weight="800" fill="#17171b">Pompki negatywne</text>
+  <rect x="22" y="402" width="82" height="38" rx="19" fill="#f3f3f6"/><text x="63" y="427" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#333">3 serii</text>
+  <rect x="113" y="402" width="104" height="38" rx="19" fill="#f3f3f6"/><text x="165" y="427" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" fill="#333">3–6 powt.</text>
+  <g font-family="Arial,sans-serif" font-weight="700" fill="#222" text-anchor="middle">
+   <rect x="22" y="458" width="88" height="90" rx="16" fill="#f8f8fa" stroke="#e2e1e8"/><text x="66" y="493" font-size="23">☷</text><text x="66" y="519" font-size="13">Zobacz plan</text><text x="66" y="537" font-size="10" font-weight="400">12 ćwiczeń</text>
+   <rect x="121" y="458" width="88" height="90" rx="16" fill="#f8f8fa" stroke="#e2e1e8"/><text x="165" y="493" font-size="23">▷</text><text x="165" y="526" font-size="14">Technika</text>
+   <rect x="220" y="458" width="88" height="90" rx="16" fill="#f8f8fa" stroke="#e2e1e8"/><text x="264" y="493" font-size="23">⇄</text><text x="264" y="519" font-size="13">Zmień</text><text x="264" y="537" font-size="13">ćwiczenie</text>
+  </g>
+  <text x="22" y="584" font-family="Arial,sans-serif" font-size="19" font-weight="800" fill="#17171b">Wyniki serii</text>
+  <rect x="22" y="597" width="286" height="48" rx="14" fill="#f7f7f9" stroke="#d9d8df"/><text x="36" y="627" font-family="Arial,sans-serif" font-size="13" fill="#777">Seria 1</text><text x="160" y="629" font-family="Arial,sans-serif" font-size="21" font-weight="800" fill="#222">−  3  +</text>
+  <rect x="22" y="657" width="286" height="40" rx="14" fill="url(#pink)"/><text x="165" y="682" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#fff">Zakończ serię i przejdź do przerwy</text>
+ </g>
+ <rect x="127" y="8" width="76" height="18" rx="9" fill="#08090c"/>
+</g>
+</svg>
