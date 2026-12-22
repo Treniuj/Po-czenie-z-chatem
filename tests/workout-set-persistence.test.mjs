@@ -45,3 +45,44 @@ test('set values are stored as whole numbers within the database range', () => {
 test('time-based exercises keep their unit', () => {
   assert.equal(buildWorkoutSetMutation({ ...base, rawValue: '45', targetUnit: 'seconds' }).row.value_unit, 'seconds');
 });
+
+test('unlinked extra exercises update by workout, exercise and set without a NULL conflict target', () => {
+  const mutation = buildWorkoutSetMutation({
+    ...base,
+    planWorkoutExerciseId: null,
+    exerciseId: 'extra-exercise',
+    rawValue: '8',
+  });
+  assert.equal(mutation.kind, 'upsert-unlinked');
+  assert.deepEqual(mutation.filters, {
+    workout_id: 'workout-1',
+    plan_workout_exercise_id: null,
+    exercise_id: 'extra-exercise',
+    set_number: 2,
+  });
+  assert.deepEqual(mutation.row, {
+    workout_id: 'workout-1',
+    plan_workout_exercise_id: null,
+    exercise_id: 'extra-exercise',
+    set_number: 2,
+    reps: 8,
+    value_unit: 'reps',
+  });
+  assert.equal('onConflict' in mutation, false);
+});
+
+test('deleting an unlinked exercise set scopes to its exercise too', () => {
+  const mutation = buildWorkoutSetMutation({
+    ...base,
+    planWorkoutExerciseId: null,
+    exerciseId: 'extra-exercise',
+    rawValue: '',
+  });
+  assert.equal(mutation.kind, 'delete');
+  assert.deepEqual(mutation.filters, {
+    workout_id: 'workout-1',
+    plan_workout_exercise_id: null,
+    exercise_id: 'extra-exercise',
+    set_number: 2,
+  });
+});
