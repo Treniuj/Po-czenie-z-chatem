@@ -33,6 +33,11 @@ const fmtTime = (seconds) => {
   return String(Math.floor(safe / 60)).padStart(2, '0') + ':' + String(safe % 60).padStart(2, '0');
 };
 
+function getWorkoutSetKey(exercise, setNumber) {
+  const identity = exercise?.id ?? `exercise:${exercise?.exercise?.id ?? 'unknown'}`;
+  return identity + ':' + setNumber;
+}
+
 const PROGRESSION_IDS = {
   podciaganie: ['dc635b2c-3def-4728-bdc4-42061d5c6544','8df7f261-d5ad-44f8-ab70-39bb4675b59d','da80ce1a-c212-4e85-ace5-5b5c85cb1d75','cbd9a559-dc87-4acc-aec0-fb04b8839043','f561c802-aaa7-40e4-b2db-4099b23a8298','3405570e-2471-417b-8889-10b3b57ed22b','6f854935-736c-4fb5-9bbc-3e682e80754c','9437fa1f-11b0-4253-893e-adbe6024b032'],
   pompki: ['4dea66a6-70dc-4119-8ccc-e2a191149010','f904c3e8-33d2-4604-ba9f-b1b5d71db9f0','12f63cfa-e18b-40fe-b35e-d5e98de219dc','5d68787b-b6a9-48c2-843a-c4212cc14713','69d2ad9d-5e24-40ba-907b-7f62111c4241','ad732a92-eec2-4bc5-8694-0d3f64a46597','770e593c-5f6b-4877-83ab-4193e9ece9bc','ce00e7c3-f849-4edc-a408-a8ba61cb99af'],
@@ -261,7 +266,10 @@ export default function TreningPage() {
     if (setsError) throw setsError;
     const mapped = {};
     (savedSets || []).forEach((item) => {
-      mapped[item.plan_workout_exercise_id + ':' + item.set_number] = item.reps;
+      const key = item.plan_workout_exercise_id
+        ? item.plan_workout_exercise_id + ':' + item.set_number
+        : 'exercise:' + item.exercise_id + ':' + item.set_number;
+      mapped[key] = item.reps;
     });
     setSets(mapped);
     try {
@@ -712,7 +720,7 @@ export default function TreningPage() {
     setState(current => ({ ...current, error: '' }));
     try {
       const setNumber = mode === 'circuit' || currentExercise.progression_category === 'nogi' ? circuitRound : currentSetNumber;
-      const key = currentExercise.id + ':' + setNumber;
+      const key = getWorkoutSetKey(currentExercise, setNumber);
       const rawValue = setDrafts[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10;
       const numericValue = Number(rawValue);
       if (rawValue === '' || !Number.isFinite(numericValue) || numericValue <= 0) {
@@ -881,10 +889,10 @@ export default function TreningPage() {
   }
 
   async function saveSet(exercise, setNumber, rawValue) {
-    const key = exercise.id + ':' + setNumber;
+    const key = getWorkoutSetKey(exercise, setNumber);
     const mutation = buildWorkoutSetMutation({
       workoutId: activeWorkout?.id,
-      planWorkoutExerciseId: exercise.id,
+      planWorkoutExerciseId: exercise.id ?? null,
       exerciseId: exercise.exercise.id,
       setNumber,
       rawValue,
@@ -895,12 +903,35 @@ export default function TreningPage() {
 
     const previousWrite = pendingSetWritesRef.current.get(key) || Promise.resolve(true);
     const writePromise = previousWrite.catch(() => false).then(async () => {
-      const result = mutation.kind === 'delete'
-        ? await sb.from('workout_sets').delete()
+      let result;
+      if (mutation.kind === 'delete') {
+        let query = sb.from('workout_sets').delete()
           .eq('workout_id', mutation.filters.workout_id)
-          .eq('plan_workout_exercise_id', mutation.filters.plan_workout_exercise_id)
+          .eq('set_number', mutation.filters.set_number);
+        query = mutation.filters.plan_workout_exercise_id == null
+          ? query.is('plan_workout_exercise_id', null).eq('exercise_id', mutation.filters.exercise_id)
+          : query.eq('plan_workout_exercise_id', mutation.filters.plan_workout_exercise_id);
+        result = await query;
+      } else if (mutation.kind === 'upsert-unlinked') {
+        const existing = await sb.from('workout_sets').select('id')
+          .eq('workout_id', mutation.filters.workout_id)
+          .is('plan_workout_exercise_id', null)
+          .eq('exercise_id', mutation.filters.exercise_id)
           .eq('set_number', mutation.filters.set_number)
-        : await sb.from('workout_sets').upsert(mutation.row, { onConflict: mutation.onConflict });
+          .maybeSingle();
+        if (existing.error) {
+          result = { error: existing.error };
+        } else if (existing.data?.id) {
+          result = await sb.from('workout_sets').update({
+            reps: mutation.row.reps,
+            value_unit: mutation.row.value_unit,
+          }).eq('id', existing.data.id);
+        } else {
+          result = await sb.from('workout_sets').insert(mutation.row);
+        }
+      } else {
+        result = await sb.from('workout_sets').upsert(mutation.row, { onConflict: mutation.onConflict });
+      }
 
       if (result.error) {
         setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Wpisany wynik pozostał w polu — spróbuj ponownie.' }));
