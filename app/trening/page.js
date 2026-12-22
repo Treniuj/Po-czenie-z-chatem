@@ -261,7 +261,10 @@ export default function TreningPage() {
     if (setsError) throw setsError;
     const mapped = {};
     (savedSets || []).forEach((item) => {
-      mapped[item.plan_workout_exercise_id + ':' + item.set_number] = item.reps;
+      const key = item.plan_workout_exercise_id
+        ? item.plan_workout_exercise_id + ':' + item.set_number
+        : 'exercise:' + item.exercise_id + ':' + item.set_number;
+      mapped[key] = item.reps;
     });
     setSets(mapped);
     try {
@@ -712,7 +715,7 @@ export default function TreningPage() {
     setState(current => ({ ...current, error: '' }));
     try {
       const setNumber = mode === 'circuit' || currentExercise.progression_category === 'nogi' ? circuitRound : currentSetNumber;
-      const key = currentExercise.id + ':' + setNumber;
+      const key = getWorkoutSetKey(currentExercise, setNumber);
       const rawValue = setDrafts[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10;
       const numericValue = Number(rawValue);
       if (rawValue === '' || !Number.isFinite(numericValue) || numericValue <= 0) {
@@ -881,10 +884,10 @@ export default function TreningPage() {
   }
 
   async function saveSet(exercise, setNumber, rawValue) {
-    const key = exercise.id + ':' + setNumber;
+    const key = getWorkoutSetKey(exercise, setNumber);
     const mutation = buildWorkoutSetMutation({
       workoutId: activeWorkout?.id,
-      planWorkoutExerciseId: exercise.id,
+      planWorkoutExerciseId: exercise.id ?? null,
       exerciseId: exercise.exercise.id,
       setNumber,
       rawValue,
@@ -895,12 +898,35 @@ export default function TreningPage() {
 
     const previousWrite = pendingSetWritesRef.current.get(key) || Promise.resolve(true);
     const writePromise = previousWrite.catch(() => false).then(async () => {
-      const result = mutation.kind === 'delete'
-        ? await sb.from('workout_sets').delete()
+      let result;
+      if (mutation.kind === 'delete') {
+        let query = sb.from('workout_sets').delete()
           .eq('workout_id', mutation.filters.workout_id)
-          .eq('plan_workout_exercise_id', mutation.filters.plan_workout_exercise_id)
+          .eq('set_number', mutation.filters.set_number);
+        query = mutation.filters.plan_workout_exercise_id == null
+          ? query.is('plan_workout_exercise_id', null).eq('exercise_id', mutation.filters.exercise_id)
+          : query.eq('plan_workout_exercise_id', mutation.filters.plan_workout_exercise_id);
+        result = await query;
+      } else if (mutation.kind === 'upsert-unlinked') {
+        const existing = await sb.from('workout_sets').select('id')
+          .eq('workout_id', mutation.filters.workout_id)
+          .is('plan_workout_exercise_id', null)
+          .eq('exercise_id', mutation.filters.exercise_id)
           .eq('set_number', mutation.filters.set_number)
-        : await sb.from('workout_sets').upsert(mutation.row, { onConflict: mutation.onConflict });
+          .maybeSingle();
+        if (existing.error) {
+          result = { error: existing.error };
+        } else if (existing.data?.id) {
+          result = await sb.from('workout_sets').update({
+            reps: mutation.row.reps,
+            value_unit: mutation.row.value_unit,
+          }).eq('id', existing.data.id);
+        } else {
+          result = await sb.from('workout_sets').insert(mutation.row);
+        }
+      } else {
+        result = await sb.from('workout_sets').upsert(mutation.row, { onConflict: mutation.onConflict });
+      }
 
       if (result.error) {
         setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Wpisany wynik pozostał w polu — spróbuj ponownie.' }));
