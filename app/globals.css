@@ -5262,3 +5262,46 @@ body.training-modal-scroll-locked{
   .hero-visual.hero-phones{width:100%;margin:0 auto}
   .hero-visual.hero-phones img{width:100%;margin:0}
 }
+
+
+/* Cena promocyjna i pasek pod nawigacją — responsywny układ. */
+#launch-price{display:grid;gap:7px;min-width:0}
+.launch-price-line{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+#launch-price .launch-price-line strong{
+  display:inline-block;color:#e91e82;font-size:clamp(38px,5vw,46px);
+  font-weight:900;line-height:1;letter-spacing:-1.5px;
+  text-shadow:0 2px 0 rgba(233,30,130,.08);
+}
+#launch-price .launch-price-line del{
+  color:#777780;font-size:clamp(20px,3vw,25px);font-weight:700;
+  text-decoration-thickness:2px;text-decoration-color:#e91e82;
+}
+.launch-discount{
+  display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;
+  background:#ffe5f1;color:#bd145f;font-size:12px;font-weight:900;line-height:1.2;
+}
+.promo-banner{
+  position:relative;z-index:4;display:flex;align-items:center;justify-content:center;
+  flex-wrap:wrap;gap:7px 13px;width:100%;padding:11px 18px;
+  background:linear-gradient(100deg,#ffedf5 0%,#ffe1ef 50%,#fff0f7 100%);
+  border-bottom:1px solid #f5bfd7;color:#29232a;text-align:center;
+  font-size:14px;line-height:1.35;
+}
+.promo-banner-tag{
+  display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;
+  background:#ed2385;color:#fff;font-size:10px;font-weight:900;letter-spacing:1px;
+}
+.promo-banner>span:nth-child(2){font-weight:700}
+.promo-banner>span:nth-child(2)>strong{color:#d91673;font-size:16px;font-weight:900}
+.promo-banner del{text-decoration-thickness:2px;text-decoration-color:#e91e82;color:#6c6870}
+.promo-banner-deadline{color:#5d5159}
+.promo-banner-deadline strong{color:#b91562;font-weight:800}
+@media(max-width:600px){
+  .promo-banner{gap:5px 9px;padding:10px 12px;font-size:12px}
+  .promo-banner-tag{font-size:9px;padding:4px 7px}
+  .promo-banner-deadline{flex:0 0 100%;font-size:11px}
+  #launch-price{gap:6px}
+  .launch-price-line{gap:8px}
+  #launch-price .launch-price-line strong{font-size:39px}
+  #launch-price .launch-price-line del{font-size:21px}
+}
