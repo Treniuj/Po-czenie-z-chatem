@@ -80,10 +80,11 @@ export default function Rejestracja() {
   if (done) {
     return (
       <AuthShell>
-        <h1>Sprawdź skrzynkę</h1>
+        <h1>Sprawdź swoją skrzynkę e-mail</h1>
         <p className="hint">
-          Jeśli ten adres nie był wcześniej używany, wysłałem na niego wiadomość z linkiem
-          potwierdzającym. Kliknij go, a potem zaloguj się.
+          Jeśli konto wymaga potwierdzenia adresu, wysłaliśmy Ci wiadomość z linkiem.
+          Kliknij go, aby potwierdzić adres e-mail. Następnie zaloguj się.
+          Nie widzisz wiadomości? Sprawdź folder SPAM.
         </p>
         <Link className="btn" href={returnToCheckout ? '/logowanie/?next=checkout' : '/logowanie/'}>Przejdź do logowania</Link>
       </AuthShell>
