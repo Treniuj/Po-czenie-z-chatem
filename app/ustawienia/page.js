@@ -8,7 +8,7 @@ import { getSupabase } from '../../lib/supabase';
 export default function UstawieniaKonta() {
   const router = useRouter();
   const [user, setUser] = useState(null);
-  const [prefs, setPrefs] = useState({ notif_workout: true, notif_progress: true, notif_expiry: true, auto_pause_workout: true });
+  const [prefs, setPrefs] = useState({ notif_workout: true, notif_progress: true, notif_expiry: true, auto_pause_workout: true, rest_timer_sound: true });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savingWorkoutPrefs, setSavingWorkoutPrefs] = useState(false);
@@ -36,12 +36,15 @@ export default function UstawieniaKonta() {
         .select('notif_workout,notif_progress,notif_expiry,auto_pause_workout').eq('id', current.id).maybeSingle();
       if (!alive) return;
       setUser(current);
+      let restTimerSound = true;
+      try { restTimerSound = localStorage.getItem('treniuj_timer_sound') !== 'off'; } catch {}
       if (profileError) setError('Nie udało się wczytać ustawień powiadomień.');
       else setPrefs({
         notif_workout: profile?.notif_workout ?? true,
         notif_progress: profile?.notif_progress ?? true,
         notif_expiry: profile?.notif_expiry ?? true,
         auto_pause_workout: profile?.auto_pause_workout ?? true,
+        rest_timer_sound: restTimerSound,
       });
       setLoading(false);
     })();
@@ -61,9 +64,12 @@ export default function UstawieniaKonta() {
     e.preventDefault();
     setSavingWorkoutPrefs(true); setWorkoutPrefsError(''); setWorkoutPrefsMessage('');
     const { error: saveError } = await getSupabase().from('profiles').update({ auto_pause_workout: prefs.auto_pause_workout }).eq('id', user.id);
+    if (!saveError) {
+      try { localStorage.setItem('treniuj_timer_sound', prefs.rest_timer_sound ? 'on' : 'off'); } catch {}
+    }
     setSavingWorkoutPrefs(false);
     if (saveError) setWorkoutPrefsError('Nie udało się zapisać ustawienia. Spróbuj ponownie.');
-    else setWorkoutPrefsMessage('Zapisano ustawienie automatycznego wstrzymywania treningu.');
+    else setWorkoutPrefsMessage('Zapisano ustawienia treningu.');
   }
 
   async function changePassword(e) {
@@ -154,7 +160,8 @@ export default function UstawieniaKonta() {
             <h2>Automatyczne wstrzymywanie treningu</h2>
             <p className="hint">Po 10 minutach poza kartą trening zostanie wstrzymany. Jeśli nie wrócisz przez kolejne 2 godziny, trening zostanie automatycznie zapisany i zakończony. Czas nieobecności nie będzie doliczany.</p>
             <label className="check"><input type="checkbox" checked={!!prefs.auto_pause_workout} onChange={e => setPrefs(p => ({ ...p, auto_pause_workout: e.target.checked }))} /><span>Włącz automatyczne wstrzymywanie i kończenie treningu</span></label>
-            <button className="btn small" disabled={savingWorkoutPrefs}>{savingWorkoutPrefs ? 'Zapisuję…' : 'Zapisz ustawienie'}</button>
+            <label className="check"><input type="checkbox" checked={!!prefs.rest_timer_sound} onChange={e => setPrefs(p => ({ ...p, rest_timer_sound: e.target.checked }))} /><span>Odtwarzaj łagodny dźwięk po zakończeniu przerwy</span></label>
+            <button className="btn small" disabled={savingWorkoutPrefs}>{savingWorkoutPrefs ? 'Zapisuję…' : 'Zapisz ustawienia'}</button>
             {workoutPrefsMessage && <div className="msg ok" role="status">{workoutPrefsMessage}</div>}
             {workoutPrefsError && <div className="msg err" role="alert">{workoutPrefsError}</div>}
           </form>
