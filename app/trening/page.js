@@ -8,6 +8,8 @@ import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { signExerciseMediaRows } from '../../lib/exercise-media';
 import { WORKOUT_AUTO_PAUSE_MS, shouldAutoPause } from '../../lib/workout-auto-pause.mjs';
+
+const WORKOUT_AUTO_FINISH_MS = 2 * 60 * 60 * 1000;
 import { buildWorkoutSetMutation } from '../../lib/workout-set-persistence.mjs';
 import { calculateWorkoutDurationSeconds } from '../../lib/workout-duration.mjs';
 import { getCircuitNextStep, getCircuitPreviousStep, getCircuitPairRounds, isCircuitExerciseComplete, getCircuitTotalSets } from '../../lib/workout-circuit.mjs';
@@ -31,16 +33,6 @@ function getNextWorkoutId(workouts, lastCompletedWorkoutId) {
 const fmtTime = (seconds) => {
   const safe = Math.max(0, Math.floor(Number(seconds) || 0));
   return String(Math.floor(safe / 60)).padStart(2, '0') + ':' + String(safe % 60).padStart(2, '0');
-};
-
-const fmtWorkoutDuration = (seconds) => {
-  const safe = Math.max(0, Math.floor(Number(seconds) || 0));
-  if (safe >= 3600) {
-    const hours = Math.floor(safe / 3600);
-    const minutes = Math.floor((safe % 3600) / 60);
-    return hours + ' godz. ' + minutes + ' min';
-  }
-  return fmtTime(safe);
 };
 
 function getWorkoutSetKey(exercise, setNumber) {
@@ -103,6 +95,8 @@ export default function TreningPage() {
   const [busy, setBusy] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
   const autoPauseTimerRef = useRef(null);
+  const autoFinishTimerRef = useRef(null);
+  const finishWorkoutRef = useRef(null);
   const pendingSetWritesRef = useRef(new Map());
   const completionTriggeredRef = useRef(null);
   const autoCompletionAttemptedRef = useRef(null);
@@ -571,13 +565,19 @@ export default function TreningPage() {
 
     const storedAt = (() => {
       try {
-        return Number(localStorage.getItem(storageKey) || activeWorkout.session_data?.hiddenAt || 0);
+        const localHiddenAt = Number(localStorage.getItem(storageKey) || 0);
+        const persistedHiddenAt = Number(activeWorkout.session_data?.hiddenAt || 0);
+        const pausedAt = Date.parse(activeWorkout.session_data?.pausedAt || '');
+        return localHiddenAt || persistedHiddenAt || (activeWorkout.session_data?.autoPaused && Number.isFinite(pausedAt) ? pausedAt : 0);
       } catch {
-        return Number(activeWorkout.session_data?.hiddenAt || 0);
+        const pausedAt = Date.parse(activeWorkout.session_data?.pausedAt || '');
+        return Number(activeWorkout.session_data?.hiddenAt || 0) || (activeWorkout.session_data?.autoPaused && Number.isFinite(pausedAt) ? pausedAt : 0);
       }
     })();
 
-    if (activeWorkout.session_data?.autoPaused) {
+    if (storedAt && Date.now() - storedAt >= WORKOUT_AUTO_FINISH_MS) {
+      finishWorkoutRef.current?.();
+    } else if (activeWorkout.session_data?.autoPaused) {
       setAutoPaused(true);
     } else if (storedAt && shouldAutoPause(storedAt)) {
       pauseWorkout();
@@ -597,15 +597,22 @@ export default function TreningPage() {
       autoPauseTimerRef.current = window.setTimeout(() => {
         if (document.visibilityState === 'hidden') pauseWorkout();
       }, WORKOUT_AUTO_PAUSE_MS);
+      if (autoFinishTimerRef.current) window.clearTimeout(autoFinishTimerRef.current);
+      autoFinishTimerRef.current = window.setTimeout(() => {
+        if (document.visibilityState === 'hidden') finishWorkoutRef.current?.();
+      }, WORKOUT_AUTO_FINISH_MS);
     };
 
     const checkReturn = () => {
       if (document.visibilityState !== 'visible') return;
       if (autoPauseTimerRef.current) window.clearTimeout(autoPauseTimerRef.current);
       autoPauseTimerRef.current = null;
+      if (autoFinishTimerRef.current) window.clearTimeout(autoFinishTimerRef.current);
+      autoFinishTimerRef.current = null;
       let hiddenAt = 0;
       try { hiddenAt = Number(localStorage.getItem(storageKey) || activeWorkout.session_data?.hiddenAt || 0); } catch {}
-      if (hiddenAt && shouldAutoPause(hiddenAt)) pauseWorkout();
+      if (hiddenAt && Date.now() - hiddenAt >= WORKOUT_AUTO_FINISH_MS) finishWorkoutRef.current?.();
+      else if (hiddenAt && shouldAutoPause(hiddenAt)) pauseWorkout();
       else if (hiddenAt) clearHiddenMarker();
     };
 
@@ -977,6 +984,8 @@ export default function TreningPage() {
     }
   }
 
+  finishWorkoutRef.current = () => finishWorkout(null, true, sets);
+
   async function finishWorkout(setsOverride = null, force = false, draftsOverride = null) {
     if (!activeWorkout || (busy && !force)) return;
     const finalDrafts = draftsOverride || setDrafts;
@@ -1175,7 +1184,7 @@ export default function TreningPage() {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, marginBottom: 22 }}>
               <div style={{ background: 'var(--surface-secondary, #f5f5f7)', borderRadius: 14, padding: 18, textAlign: 'center' }}><strong style={{ display: 'block', fontSize: 28 }}>{completionSummary.finishedSetCount}</strong><span className="hint">Wykonane serie</span></div>
-              <div style={{ background: 'var(--surface-secondary, #f5f5f7)', borderRadius: 14, padding: 18, textAlign: 'center' }}><strong style={{ display: 'block', fontSize: 28 }}>{fmtWorkoutDuration(completionSummary.duration)}</strong><span className="hint">Czas treningu</span></div>
+              <div style={{ background: 'var(--surface-secondary, #f5f5f7)', borderRadius: 14, padding: 18, textAlign: 'center' }}><strong style={{ display: 'block', fontSize: 28 }}>{fmtTime(completionSummary.duration)}</strong><span className="hint">Czas treningu</span></div>
             </div>
             <label htmlFor="training-completion-note" style={{ display: 'block', fontWeight: 600, marginBottom: 9 }}>Notatka do treningu <span className="hint" style={{ fontWeight: 400 }}>(opcjonalnie)</span></label>
             <textarea id="training-completion-note" rows="4" value={note} onChange={event => setNote(event.target.value)} placeholder="Jak się dziś czułeś? Co chcesz zapamiętać?" style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', borderRadius: 14, padding: 14, border: '1px solid #dedee5', font: 'inherit', marginBottom: 18 }} />
