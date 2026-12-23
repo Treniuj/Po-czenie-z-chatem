@@ -181,6 +181,7 @@ footer a{margin-right:16px}
 .training-sets{display:grid;gap:8px;margin:18px 0}
 .training-set-row{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
 .training-set-row>span:first-child{font-weight:700;min-width:58px}
+.training-previous-result{margin-left:auto;color:#16803c;background:#ecfdf3;border:1px solid #bbf7d0;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:700;white-space:nowrap;}
 .training-set-row button,.training-timer button,.training-exercise-list li>div button{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:20px;cursor:pointer}
 .training-set-row input{width:70px;text-align:center;padding:7px;border:1px solid var(--line);border-radius:8px;font:700 18px inherit}
 .training-rep-label{color:var(--muted);font-size:13px}
