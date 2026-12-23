@@ -5591,3 +5591,9 @@ body.training-modal-scroll-locked{
 /* Historia treningu: długa notatka nie może rozpychać okna ani powodować poziomego przewijania. */
 .calendar-detail-note{box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden}
 .calendar-detail-note p{box-sizing:border-box;min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;overflow-x:hidden}
+
+
+/* Historia treningu: modal zakotwiczony w oknie przeglądarki, nie w kalendarzu */
+.calendar-detail-backdrop{position:fixed;inset:0;z-index:10070;min-height:100dvh;overflow-y:auto;overscroll-behavior:contain;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
+.calendar-detail-modal{width:min(760px,100%);max-height:calc(100dvh - 40px);overscroll-behavior:contain;border-radius:26px;}
+@media(max-width:600px){.calendar-detail-backdrop{align-items:center;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));}.calendar-detail-modal{width:100%;max-height:calc(100dvh - 32px);padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:24px;border:1px solid rgba(255,255,255,.85);}}
