@@ -77,6 +77,7 @@ export default function TreningPage() {
   const [exerciseOptions, setExerciseOptions] = useState([]);
   const [progressionPrefs, setProgressionPrefs] = useState(DEFAULT_PROGRESSION);
   const [sets, setSets] = useState({});
+  const [previousSets, setPreviousSets] = useState({});
   const [setDrafts, setSetDrafts] = useState({});
   const [pendingTransition, setPendingTransition] = useState(null);
   const [editingRestResult, setEditingRestResult] = useState(false);
@@ -277,6 +278,43 @@ export default function TreningPage() {
       mapped[key] = item.reps;
     });
     setSets(mapped);
+
+    // Wyniki pokazujemy wyłącznie z poprzedniego ukończonego treningu tej samej jednostki planu.
+    // Dodatkowo dopasowujemy konkretne ćwiczenie i jego wariant.
+    const previousResultMap = {};
+    try {
+      const exerciseIds = [...new Set(withOverrides.map(item => item.exercise?.id).filter(Boolean))];
+      if (workout.user_id && workout.plan_workout_id && exerciseIds.length) {
+        const { data: previousWorkouts, error: previousWorkoutsError } = await sb
+          .from('workouts')
+          .select('id, completed_at')
+          .eq('user_id', workout.user_id)
+          .eq('plan_workout_id', workout.plan_workout_id)
+          .eq('status', 'completed')
+          .neq('id', workout.id)
+          .order('completed_at', { ascending: false })
+          .limit(20);
+        if (!previousWorkoutsError && previousWorkouts?.length) {
+          const historyOrder = new Map(previousWorkouts.map((item, index) => [item.id, index]));
+          const { data: historySets, error: historySetsError } = await sb
+            .from('workout_sets')
+            .select('workout_id, plan_workout_exercise_id, exercise_id, set_number, reps, value_unit')
+            .in('workout_id', previousWorkouts.map(item => item.id))
+            .in('exercise_id', exerciseIds);
+          if (!historySetsError) {
+            (historySets || [])
+              .slice()
+              .sort((a, b) => (historyOrder.get(a.workout_id) ?? 999) - (historyOrder.get(b.workout_id) ?? 999))
+              .forEach(item => {
+                if (!item.plan_workout_exercise_id || item.reps == null) return;
+                const key = item.plan_workout_exercise_id + ':' + item.exercise_id + ':' + item.set_number;
+                if (!(key in previousResultMap)) previousResultMap[key] = { reps: item.reps, value_unit: item.value_unit };
+              });
+          }
+        }
+      }
+    } catch {}
+    setPreviousSets(previousResultMap);
     try {
       const savedDrafts = JSON.parse(localStorage.getItem('treniuj_workout_drafts_' + workout.id) || 'null');
       setSetDrafts(savedDrafts && typeof savedDrafts === 'object' ? savedDrafts : {});
@@ -1423,6 +1461,12 @@ export default function TreningPage() {
                     return (
                       <div className="training-set-row" key={key}>
                         <span>{mode === 'circuit' ? 'Runda ' : 'Seria '}{setNumber}</span>
+                        {previousSets[currentExercise.id + ':' + currentExercise.exercise.id + ':' + setNumber] && (
+                          <span className="training-previous-result">
+                            Ostatnio: {previousSets[currentExercise.id + ':' + currentExercise.exercise.id + ':' + setNumber].reps}
+                            {currentExercise.exercise.target_unit === 'seconds' ? ' s' : ' powt.'}
+                          </span>
+                        )}
                         <button disabled={busy || Number(setDrafts[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10) <= 0} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zmniejsz czas' : 'Zmniejsz powtórzenia'} onClick={() => setSetDrafts(current => ({ ...current, [key]: String(Math.max(0, Number(current[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10) - 1)) }))}>−</button>
                         <input disabled={busy || Boolean(pendingTransition)} aria-label={(currentExercise.exercise.target_unit === 'seconds' ? 'Czas w serii ' : 'Powtórzenia w serii ') + setNumber} type="number" inputMode="numeric" step="1" min="0" max="1000" value={setDrafts[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10} onChange={(e) => setSetDrafts(current => ({ ...current, [key]: e.target.value }))} />
                         <button disabled={busy || Boolean(pendingTransition) || Number(setDrafts[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10) >= 1000} aria-label={currentExercise.exercise.target_unit === 'seconds' ? 'Zwiększ czas' : 'Zwiększ powtórzenia'} onClick={() => setSetDrafts(current => ({ ...current, [key]: String(Math.min(1000, Number(current[key] ?? sets[key] ?? currentExercise.exercise.reps_min ?? 10) + 1)) }))}>+</button>
