@@ -35,3 +35,11 @@ test('push-up onboarding order matches the progression path shown in the exercis
     'ce00e7c3-f849-4edc-a408-a8ba61cb99af',
   ]);
 });
+
+test('core onboarding repetition values accept zero and reject invalid values', () => {
+  assert.equal(validateBaseline('0', '0'), true);
+  assert.equal(validateBaseline('15', '15'), true);
+  assert.equal(validateBaseline('', ''), false);
+  assert.equal(validateBaseline('1.5', '1.5'), false);
+  assert.equal(validateBaseline('101', '101'), false);
+});
