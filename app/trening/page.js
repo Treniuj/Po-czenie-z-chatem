@@ -1032,7 +1032,7 @@ export default function TreningPage() {
   const totalSets = mode === 'circuit'
     ? getCircuitTotalSets(orderedExercises, skipped)
     : exercises.reduce((sum, item) => sum + item.sets, 0);
-  const allExercisesDone = orderedExercises.length > 0 && orderedExercises.some(item => !skipped.includes(item.id)) && orderedExercises.every(item => mode === 'circuit'
+  const allExercisesDone = orderedExercises.length > 0 && orderedExercises.every(item => mode === 'circuit'
     ? isCircuitExerciseComplete(orderedExercises, item, sets, skipped)
     : skipped.includes(item.id) || Array.from({ length: item.sets }, (_, i) => Number(sets[item.id + ':' + (i + 1)] || 0) > 0).every(Boolean));
 
