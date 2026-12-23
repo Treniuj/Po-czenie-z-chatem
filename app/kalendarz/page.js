@@ -91,6 +91,7 @@ export default function KalendarzPage(){
  {duplicateWarning&&<div className="calendar-duplicate-backdrop" role="presentation" onClick={()=>setDuplicateWarning(false)}><section className="calendar-duplicate-modal" role="dialog" aria-modal="true" aria-labelledby="calendar-duplicate-title" onClick={e=>e.stopPropagation()}><div className="calendar-duplicate-icon" aria-hidden="true">💪</div><h3 id="calendar-duplicate-title">Masz już zaplanowany trening</h3><p>Na ten dzień masz już jeden trening. Możesz mimo to zaplanować drugi — to tylko przypomnienie.</p><div className="calendar-duplicate-actions"><button type="button" className="btn ghost small" onClick={()=>setDuplicateWarning(false)}>Wróć</button><button type="button" className="btn small" disabled={saving} onClick={()=>add(null,true)}>{saving?'Zapisuję…':'Zaplanuj drugi trening'}</button></div></section></div>}
  {detailWorkout&&<div className="calendar-detail-backdrop" role="presentation" onClick={()=>setDetailWorkout(null)}>
   <section className="calendar-detail-modal" role="dialog" aria-modal="true" aria-labelledby="calendar-detail-title" onClick={e=>e.stopPropagation()}>
+   <div className="calendar-detail-nav"><button type="button" onClick={()=>setDetailWorkout(null)}>← Wróć do kalendarza</button></div>
    <div className="calendar-history-top">
     <div className="calendar-history-session-card">
      <div className="calendar-history-session-copy">
