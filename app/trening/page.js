@@ -753,7 +753,7 @@ export default function TreningPage() {
         setPendingTransition(blockedTransition);
         setRestSeconds(duration);
         setTimer(duration); setTimerRunning(false); setTimerEndsAt(null); setTimerReset(true);
-        setState(current => ({ ...current, error: 'Wynik serii zapisany. Nie udało się zapisać przerwy — ponów próbę.' }));
+        setState(current => ({ ...current, error: 'Wynik serii zapisany. Nie udało się zapisać przerwy, ponów próbę.' }));
         return;
       }
       setPendingTransition(transition);
@@ -934,14 +934,14 @@ export default function TreningPage() {
       }
 
       if (result.error) {
-        setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Wpisany wynik pozostał w polu — spróbuj ponownie.' }));
+        setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Wpisany wynik pozostał w polu, spróbuj ponownie.' }));
         return false;
       }
       setSets(current => ({ ...current, [key]: nextValue }));
       setSetDrafts(current => { const next = { ...current }; delete next[key]; return next; });
       return true;
     }).catch(() => {
-      setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Wpisany wynik pozostał w polu — spróbuj ponownie.' }));
+      setState(current => ({ ...current, error: 'Nie udało się zapisać serii. Wpisany wynik pozostał w polu, spróbuj ponownie.' }));
       return false;
     });
 
@@ -1124,7 +1124,7 @@ export default function TreningPage() {
   }
 
   if (state.loading) return <AuthShell wide><p className="hint">Ładuję trening…</p></AuthShell>;
-  if (state.locked) return <AuthShell wide><div className="training-card"><h1>Trening jest zablokowany</h1><p className="hint">Udostępnię Ci treningi po wykupieniu dostępu. Po zakupie zaloguj się na ten sam adres e-mail, którego użyłeś podczas zakupu, a następnie odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></div></AuthShell>;
+  if (state.locked) return <AuthShell wide><div className="training-card"><h1>Trening jest zablokowany</h1><p className="hint">Udostępnię Ci treningi po wykupieniu dostępu. Po zakupie zaloguj się na ten sam adres e-mail, którego użyłeś podczas zakupu, a następnie odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp, 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></div></AuthShell>;
 
   return (
     <AuthShell wide hideBrand={Boolean(activeWorkout)}>
@@ -1208,7 +1208,7 @@ export default function TreningPage() {
                   </button>
                 ))}
               </div>
-              {selectedWorkoutId && <details className="training-preview"><summary className="training-preview-summary"><span className="training-preview-copy"><strong>Podgląd ćwiczeń</strong><small>{previewLoading ? 'Ładowanie listy…' : (previewExercises.length ? previewExercises.length + ' ćwiczeń w tym treningu' : 'Sprawdź, co zawiera trening')}</small></span><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || '—'} min</span><span className="training-preview-chevron" aria-hidden="true">⌄</span></summary>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</details>}
+              {selectedWorkoutId && <details className="training-preview"><summary className="training-preview-summary"><span className="training-preview-copy"><strong>Podgląd ćwiczeń</strong><small>{previewLoading ? 'Ładowanie listy…' : (previewExercises.length ? previewExercises.length + ' ćwiczeń w tym treningu' : 'Sprawdź, co zawiera trening')}</small></span><span className="training-preview-time">{planWorkouts.find(x=>x.id===selectedWorkoutId)?.approx_minutes || ', '} min</span><span className="training-preview-chevron" aria-hidden="true">⌄</span></summary>{previewLoading ? <p className="hint">Ładuję ćwiczenia…</p> : previewExercises.length ? <ol>{previewExercises.map((row,i)=><li key={row.id}><span>{String(i+1).padStart(2,'0')}</span><div><strong>{row.exercise?.name || 'Ćwiczenie'}</strong></div></li>)}</ol> : <p className="hint">Nie dodano jeszcze ćwiczeń do tej jednostki.</p>}</details>}
               <div className="training-mode-picker" role="group" aria-label="Wybierz tryb treningu">
                 <button type="button" className={'training-mode-option' + (mode === 'standard' ? ' is-selected' : '')} aria-pressed={mode === 'standard'} onClick={() => setMode('standard')}>
                   <span className="training-mode-icon" aria-hidden="true"><span /></span>
@@ -1241,8 +1241,8 @@ export default function TreningPage() {
               <div className="training-exercise">
                 <div className="training-exercise-head training-exercise-head-compact">
                   <div className="training-media" aria-label={'Grafiki ćwiczenia: ' + currentExercise.exercise.name}>
-                    {currentExercise.exercise.photo1_url && <img src={currentExercise.exercise.photo1_url} alt={currentExercise.exercise.name + ' — pozycja początkowa'} loading="eager" />}
-                    {currentExercise.exercise.photo2_url && <img src={currentExercise.exercise.photo2_url} alt={currentExercise.exercise.name + ' — pozycja końcowa'} loading="eager" />}
+                    {currentExercise.exercise.photo1_url && <img src={currentExercise.exercise.photo1_url} alt={currentExercise.exercise.name + ', pozycja początkowa'} loading="eager" />}
+                    {currentExercise.exercise.photo2_url && <img src={currentExercise.exercise.photo2_url} alt={currentExercise.exercise.name + ', pozycja końcowa'} loading="eager" />}
                     {!currentExercise.exercise.photo1_url && !currentExercise.exercise.photo2_url && <div className="training-media-empty">Grafiki tego ćwiczenia będą dostępne wkrótce.</div>}
                   </div>
                   <div className="training-exercise-title-row">
@@ -1333,7 +1333,7 @@ export default function TreningPage() {
                   <div className="training-rest-result">
                     <div className="training-rest-result-heading"><strong>Zmień ilość powtórzeń</strong><span>Seria {pendingTransition.setNumber || Math.max(1, currentSetNumber - 1)}</span></div>
                     <div className="training-rest-result-value">
-                      <strong>{pendingTransition.resultValue ?? sets[(pendingTransition.exerciseId || currentExercise.id) + ':' + (pendingTransition.setNumber || Math.max(1, currentSetNumber - 1))] ?? '—'}</strong>
+                      <strong>{pendingTransition.resultValue ?? sets[(pendingTransition.exerciseId || currentExercise.id) + ':' + (pendingTransition.setNumber || Math.max(1, currentSetNumber - 1))] ?? ', '}</strong>
                       <span>{currentExercise.exercise.target_unit === 'seconds' ? 'sek.' : 'powt.'}</span>
                       <button type="button" className="training-rest-control-secondary" disabled={busy || pendingTransition.saveFailed} onClick={() => {
                         const exerciseId = pendingTransition.exerciseId || currentExercise.id;
