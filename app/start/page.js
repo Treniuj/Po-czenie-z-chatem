@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
-import { ONBOARDING_PATHS, recommendStartingVariants, validateBaseline } from '../../lib/training-onboarding.mjs';
+import { ONBOARDING_PATHS, validateBaseline } from '../../lib/training-onboarding.mjs';
 
 export default function StartTreninguPage() {
   const router = useRouter();
@@ -14,6 +14,9 @@ export default function StartTreninguPage() {
   const [error, setError] = useState('');
   const [pullups, setPullups] = useState('');
   const [pushups, setPushups] = useState('');
+  const [coreReps, setCoreReps] = useState('');
+  const [coreExercises, setCoreExercises] = useState([]);
+  const [coreExerciseId, setCoreExerciseId] = useState('');
   const [pullupVariant, setPullupVariant] = useState(ONBOARDING_PATHS.pullup[5].id);
   const [pushupVariant, setPushupVariant] = useState(ONBOARDING_PATHS.pushup[4].id);
   const [userId, setUserId] = useState('');
@@ -42,7 +45,14 @@ export default function StartTreninguPage() {
         if (profileError) throw profileError;
         if (profile?.onboarding_completed_at) { router.replace('/panel/'); return; }
         if (!profile) throw new Error('Nie znaleźliśmy profilu użytkownika. Wyloguj się i zaloguj ponownie.');
+        const { data: coreRows, error: coreError } = await sb.from('exercises')
+          .select('id,name,technique,video_url,category:categories(name)')
+          .eq('published', true).order('name');
+        if (coreError) throw coreError;
         if (cancelled) return;
+        const availableCore = (coreRows || []).filter(item => item.category?.name === 'Brzuch');
+        setCoreExercises(availableCore);
+        setCoreExerciseId(availableCore[0]?.id || '');
         setUserId(user.id);
         setPullupVariant(profile.progression_pullup_id || ONBOARDING_PATHS.pullup[5].id);
         setPushupVariant(profile.progression_pushup_id || ONBOARDING_PATHS.pushup[4].id);
@@ -55,17 +65,11 @@ export default function StartTreninguPage() {
     return () => { cancelled = true; };
   }, [router, sb]);
 
-  function updateRecommendations(nextPullups, nextPushups) {
-    const recommended = recommendStartingVariants(nextPullups, nextPushups);
-    setPullupVariant(recommended.progression_pullup_id);
-    setPushupVariant(recommended.progression_pushup_id);
-  }
-
   async function finish(withTest) {
     setError('');
     if (!userId) return;
-    if (withTest && !validateBaseline(pullups, pushups)) {
-      setError('Wpisz pełne liczby od 0 do 100. Jeśli nie wykonujesz jeszcze ćwiczenia, wpisz 0.');
+    if (withTest && (!validateBaseline(pullups, pushups) || !validateBaseline(coreReps, coreReps) || !coreExerciseId)) {
+      setError('Wybierz ćwiczenia i wpisz pełne liczby od 0 do 100. Jeśli nie wykonujesz jeszcze ćwiczenia, wpisz 0.');
       return;
     }
     setSaving(true);
@@ -73,6 +77,8 @@ export default function StartTreninguPage() {
     const update = withTest ? {
       baseline_pullup_reps: Number(pullups),
       baseline_pushup_reps: Number(pushups),
+      baseline_core_exercise_id: coreExerciseId,
+      baseline_core_reps: Number(coreReps),
       baseline_tested_at: now,
       progression_pullup_id: pullupVariant,
       progression_pushup_id: pushupVariant,
@@ -81,7 +87,7 @@ export default function StartTreninguPage() {
     const { error: saveError } = await sb.from('profiles').update(update).eq('id', userId);
     setSaving(false);
     if (saveError) {
-      setError('Nie udało się zapisać ustawień. Twoje wyniki nie zostały utracone, spróbuj ponownie.');
+      setError('Nie udało się zapisać ustawień. Spróbuj ponownie.');
       return;
     }
     router.replace('/panel/');
@@ -94,32 +100,61 @@ export default function StartTreninguPage() {
       <main className="onboarding">
         
         <h1>Sprawdź swój punkt startowy</h1>
-        <p className="hint">Na podstawie dwóch krótkich wyników dobiorę Ci warianty ćwiczeń. Możesz też pominąć test i ustawić poziom później w zakładce Progresje.</p>
+        <p className="hint">Najpierw wybierz ćwiczenie, potem wpisz liczbę poprawnych powtórzeń. Pokażę Ci też wskazówki techniczne i film, jeśli jest dostępny. Możesz pominąć test i ustawić poziom później w zakładce Progresje.</p>
         {error && <div className="msg err" role="alert">{error}</div>}
         <section className="onboarding-test-card">
           <div className="onboarding-number">01</div>
           <div className="onboarding-copy">
             <h2>Podciąganie</h2>
-            <p>Wpisz liczbę poprawnych klasycznych podciągnięć wykonanych bez pomocy gumy. Jeśli jeszcze nie wykonujesz żadnego, wpisz 0.</p>
-            <label htmlFor="baseline-pullups">Twoja liczba powtórzeń</label>
-            <input id="baseline-pullups" type="number" min="0" max="100" step="1" inputMode="numeric" value={pullups} onChange={e => { setPullups(e.target.value); updateRecommendations(e.target.value, pushups); }} />
-            <label htmlFor="baseline-pullup-variant">Proponowany przeze mnie wariant, możesz go zmienić</label>
+            <p>Wybierz wariant, który potrafisz wykonać. Następnie wpisz liczbę poprawnych powtórzeń.</p>
+            <label htmlFor="baseline-pullup-variant">Wybierz ćwiczenie</label>
             <select id="baseline-pullup-variant" value={pullupVariant} onChange={e => setPullupVariant(e.target.value)}>
               {ONBOARDING_PATHS.pullup.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name}</option>)}
             </select>
+            <label htmlFor="baseline-pullups">Liczba powtórzeń</label>
+            <input id="baseline-pullups" type="number" min="0" max="100" step="1" inputMode="numeric" value={pullups} onChange={e => setPullups(e.target.value)} />
+            <details className="onboarding-technique">
+              <summary>Obejrzyj technikę ćwiczenia</summary>
+              <p>{ONBOARDING_PATHS.pullup.find(item => item.id === pullupVariant)?.name}. Wykonuj ruch kontrolowanie, bez szarpania i tylko w zakresie, który potrafisz utrzymać poprawnie.</p>
+              <a href="/technika/" className="btn ghost small">Zobacz instrukcje i filmy w bibliotece</a>
+            </details>
           </div>
         </section>
         <section className="onboarding-test-card">
           <div className="onboarding-number">02</div>
           <div className="onboarding-copy">
             <h2>Pompki</h2>
-            <p>Wpisz liczbę poprawnych klasycznych pompek. Jeśli jeszcze nie wykonujesz żadnej, wpisz 0.</p>
-            <label htmlFor="baseline-pushups">Twoja liczba powtórzeń</label>
-            <input id="baseline-pushups" type="number" min="0" max="100" step="1" inputMode="numeric" value={pushups} onChange={e => { setPushups(e.target.value); updateRecommendations(pullups, e.target.value); }} />
-            <label htmlFor="baseline-pushup-variant">Proponowany przeze mnie wariant, możesz go zmienić</label>
+            <p>Wybierz wariant pompek, który potrafisz wykonać. Następnie wpisz liczbę poprawnych powtórzeń.</p>
+            <label htmlFor="baseline-pushup-variant">Wybierz ćwiczenie</label>
             <select id="baseline-pushup-variant" value={pushupVariant} onChange={e => setPushupVariant(e.target.value)}>
               {ONBOARDING_PATHS.pushup.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name}</option>)}
             </select>
+            <label htmlFor="baseline-pushups">Liczba powtórzeń</label>
+            <input id="baseline-pushups" type="number" min="0" max="100" step="1" inputMode="numeric" value={pushups} onChange={e => setPushups(e.target.value)} />
+            <details className="onboarding-technique">
+              <summary>Obejrzyj technikę ćwiczenia</summary>
+              <p>{ONBOARDING_PATHS.pushup.find(item => item.id === pushupVariant)?.name}. Napnij brzuch, utrzymuj stabilną pozycję ciała i wykonuj każde powtórzenie w kontrolowany sposób.</p>
+              <a href="/technika/" className="btn ghost small">Zobacz instrukcje i filmy w bibliotece</a>
+            </details>
+          </div>
+        </section>
+        <section className="onboarding-test-card">
+          <div className="onboarding-number">03</div>
+          <div className="onboarding-copy">
+            <h2>Brzuch</h2>
+            <p>Wybierz ćwiczenie na brzuch, które znasz i wpisz liczbę poprawnych powtórzeń lub sekund.</p>
+            <label htmlFor="baseline-core-exercise">Wybierz ćwiczenie</label>
+            <select id="baseline-core-exercise" value={coreExerciseId} onChange={e => setCoreExerciseId(e.target.value)}>
+              {coreExercises.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+            <label htmlFor="baseline-core-reps">Liczba powtórzeń lub sekund</label>
+            <input id="baseline-core-reps" type="number" min="0" max="100" step="1" inputMode="numeric" value={coreReps} onChange={e => setCoreReps(e.target.value)} />
+            {coreExercises.find(item => item.id === coreExerciseId)?.technique && <details className="onboarding-technique">
+              <summary>Obejrzyj technikę ćwiczenia</summary>
+              <p>{coreExercises.find(item => item.id === coreExerciseId).technique}</p>
+              <a href="/technika/" className="btn ghost small">Zobacz instrukcje i filmy w bibliotece</a>
+            </details>}
+            {!coreExercises.length && <p className="onboarding-note">Nie znaleźliśmy jeszcze opublikowanych ćwiczeń na brzuch. Możesz pominąć test i ustawić poziom później.</p>}
           </div>
         </section>
         <p className="onboarding-safety">Nie testuj się na siłę. Zapisz tylko powtórzenia wykonane poprawną techniką i przerwij, gdy tracisz kontrolę ruchu lub odczuwasz ból. Później możesz zmienić zapisane wyniki.</p>
