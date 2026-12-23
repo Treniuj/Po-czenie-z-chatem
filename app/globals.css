@@ -220,9 +220,11 @@ footer a{margin-right:16px}
   box-shadow:0 -8px 28px rgba(0,0,0,.08);backdrop-filter:blur(12px);
 }
 .floating-buy,
-.floating-buy *{font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.floating-buy *{font-family:inherit}
 .floating-buy>span{display:grid;line-height:1.25}
 .floating-buy>span strong{font-size:21px;font-weight:800;letter-spacing:-.3px}
+.floating-buy .floating-brand{font:inherit;font-weight:800;letter-spacing:inherit;white-space:nowrap}
+.floating-buy .floating-brand b{color:var(--pink);font-weight:900}
 .floating-buy>span small{color:var(--muted);font-size:13px;font-weight:500}
 .floating-buy .btn{white-space:nowrap;font-weight:700}
 body:has(.floating-buy){padding-bottom:82px}
