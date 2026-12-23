@@ -29,8 +29,18 @@ function getNextWorkoutId(workouts, lastCompletedWorkoutId) {
 }
 
 const fmtTime = (seconds) => {
-  const safe = Math.max(0, Number(seconds) || 0);
+  const safe = Math.max(0, Math.floor(Number(seconds) || 0));
   return String(Math.floor(safe / 60)).padStart(2, '0') + ':' + String(safe % 60).padStart(2, '0');
+};
+
+const fmtWorkoutDuration = (seconds) => {
+  const safe = Math.max(0, Math.floor(Number(seconds) || 0));
+  if (safe >= 3600) {
+    const hours = Math.floor(safe / 3600);
+    const minutes = Math.floor((safe % 3600) / 60);
+    return hours + ' godz. ' + minutes + ' min';
+  }
+  return fmtTime(safe);
 };
 
 function getWorkoutSetKey(exercise, setNumber) {
@@ -531,7 +541,7 @@ export default function TreningPage() {
       if (!error) setActiveWorkout(current => current ? { ...current, session_data: sessionData } : current);
     };
     const pauseWorkout = async () => {
-      if (pauseInFlight || autoPaused || pendingTransition) return;
+      if (pauseInFlight || autoPaused) return;
       pauseInFlight = true;
       const pausedRest = pendingTransition && timerRunning && timerEndsAt ? pauseRestTimer(timerEndsAt) : null;
       const persistedTransition = pausedRest ? { ...pendingTransition, remainingSeconds: pausedRest.remainingSeconds } : pendingTransition;
@@ -576,7 +586,7 @@ export default function TreningPage() {
     }
 
     const markHidden = () => {
-      if (document.visibilityState !== 'hidden' || autoPaused || pendingTransition) return;
+      if (document.visibilityState !== 'hidden' || autoPaused) return;
       const hiddenAt = Date.now();
       try { localStorage.setItem(storageKey, String(hiddenAt)); } catch {}
       const sessionData = { ...(activeWorkout.session_data || {}), hiddenAt };
@@ -595,7 +605,7 @@ export default function TreningPage() {
       autoPauseTimerRef.current = null;
       let hiddenAt = 0;
       try { hiddenAt = Number(localStorage.getItem(storageKey) || activeWorkout.session_data?.hiddenAt || 0); } catch {}
-      if (hiddenAt && shouldAutoPause(hiddenAt) && !pendingTransition) pauseWorkout();
+      if (hiddenAt && shouldAutoPause(hiddenAt)) pauseWorkout();
       else if (hiddenAt) clearHiddenMarker();
     };
 
@@ -1156,8 +1166,8 @@ export default function TreningPage() {
       )}
 
       {completionSummary && (
-        <div role="dialog" aria-modal="true" aria-labelledby="training-complete-title" style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(20,20,24,.58)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', padding: 'max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom))', overflow: 'hidden', overscrollBehavior: 'none' }}>
-          <section className="training-card" style={{ width: 'min(560px, 100%)', maxHeight: 'min(90vh, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px))', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch', margin: 'auto', textAlign: 'left' }}>
+        <div role="dialog" aria-modal="true" aria-labelledby="training-complete-title" style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(20,20,24,.58)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', boxSizing: 'border-box', padding: 'max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom))', overflow: 'hidden', overscrollBehavior: 'none' }}>
+          <section className="training-card" style={{ width: 'min(560px, 100%)', maxHeight: 'calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)', minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch', margin: '0 auto', textAlign: 'left' }}>
             <div style={{ textAlign: 'center', padding: '12px 0 20px' }}>
               <div aria-hidden="true" style={{ width: 64, height: 64, borderRadius: '50%', background: '#FCE7F1', color: '#EC2785', display: 'grid', placeItems: 'center', fontSize: 30, margin: '0 auto 14px' }}>🏆</div>
               <h2 id="training-complete-title">Trening ukończony!</h2>
@@ -1165,7 +1175,7 @@ export default function TreningPage() {
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, marginBottom: 22 }}>
               <div style={{ background: 'var(--surface-secondary, #f5f5f7)', borderRadius: 14, padding: 18, textAlign: 'center' }}><strong style={{ display: 'block', fontSize: 28 }}>{completionSummary.finishedSetCount}</strong><span className="hint">Wykonane serie</span></div>
-              <div style={{ background: 'var(--surface-secondary, #f5f5f7)', borderRadius: 14, padding: 18, textAlign: 'center' }}><strong style={{ display: 'block', fontSize: 28 }}>{fmtTime(completionSummary.duration)}</strong><span className="hint">Czas treningu</span></div>
+              <div style={{ background: 'var(--surface-secondary, #f5f5f7)', borderRadius: 14, padding: 18, textAlign: 'center' }}><strong style={{ display: 'block', fontSize: 28 }}>{fmtWorkoutDuration(completionSummary.duration)}</strong><span className="hint">Czas treningu</span></div>
             </div>
             <label htmlFor="training-completion-note" style={{ display: 'block', fontWeight: 600, marginBottom: 9 }}>Notatka do treningu <span className="hint" style={{ fontWeight: 400 }}>(opcjonalnie)</span></label>
             <textarea id="training-completion-note" rows="4" value={note} onChange={event => setNote(event.target.value)} placeholder="Jak się dziś czułeś? Co chcesz zapamiętać?" style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', borderRadius: 14, padding: 14, border: '1px solid #dedee5', font: 'inherit', marginBottom: 18 }} />
