@@ -1485,9 +1485,6 @@ export default function TreningPage() {
                 <div className="training-navigation training-navigation-actions">
                   <button type="button" className="training-skip training-skip-nav" disabled={busy || Boolean(pendingTransition)} onClick={() => toggleSkip(currentExercise.id)}>Pomiń ćwiczenie</button>
                   <button type="button" className="btn training-finish-set" disabled={busy || Boolean(pendingTransition)} onClick={confirmCurrentSet}>{busy ? 'Zapisywanie…' : 'Zakończ serię i przejdź do przerwy'}</button>
-                  {isLastExerciseStep
-                    ? <button className="btn small" type="button" disabled={busy || Boolean(pendingTransition)} onClick={finishWorkout}>{busy ? 'Zapisywanie…' : 'Zakończ trening'}</button>
-                    : null}
                 </div>
                 {allExercisesDone && <button type="button" className="btn" disabled={busy} onClick={() => { completionTriggeredRef.current = null; finishWorkout(); }}>Ponów zakończenie treningu</button>}
               </div>
