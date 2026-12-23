@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { getExerciseMediaStoragePath, signExerciseMediaRows } from '../../lib/exercise-media';
+import { sortCoreExercises, getCoreExerciseNumber } from '../../lib/core-exercise-order.mjs';
 
 const blankExercise = { name: '', category_id: '', technique: '', rest_seconds: 60, reps_min: 8, reps_max: 12, photo1_url: '', photo2_url: '', video_url: '' };
 
@@ -490,7 +491,7 @@ export default function AdminPage() {
         <form onSubmit={addUnit} className="admin-form"><label>Nazwa jednostki<input value={unitName} onChange={e => setUnitName(e.target.value)} required placeholder="np. Trening A"/></label><button className="btn" disabled={saving || !selectedPlan}>Dodaj jednostkę</button></form>
         <label>Jednostka<select value={selectedUnit} onChange={e => setSelectedUnit(e.target.value)}><option value="">Wybierz jednostkę</option>{units.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
         <form onSubmit={assign} className="admin-form">
-          <label>Ćwiczenie<select value={assignExercise} onChange={e => setAssignExercise(e.target.value)} required><option value="">Wybierz ćwiczenie</option>{exercises.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label>Ćwiczenie<select value={assignExercise} onChange={e => setAssignExercise(e.target.value)} required><option value="">Wybierz ćwiczenie</option>{sortCoreExercises(exercises).map(x => <option key={x.id} value={x.id}>{getCoreExerciseNumber(x.id) ? `${getCoreExerciseNumber(x.id)}. ` : ''}{x.name}</option>)}</select></label>
           <label>Liczba serii<input type="number" min="1" max="10" value={assignSets} onChange={e => setAssignSets(e.target.value)}/></label>
           <button className="btn" disabled={saving || !selectedUnit}>Dodaj do jednostki</button>
         </form>
@@ -509,9 +510,9 @@ export default function AdminPage() {
         <label>Film – adres URL<input type="url" value={exercise.video_url} onChange={e => setExercise(v => ({...v,video_url:e.target.value}))}/></label>
         <button className="btn" disabled={saving}>Zapisz ćwiczenie</button>
       </form></section>
-      <section className="training-card"><h2>Biblioteka ćwiczeń ({exercises.length})</h2>{exercises.map(x => <div className="admin-list-row" key={x.id}><span>{x.name}</span><span>{x.published ? 'Opublikowane' : 'Szkic'}</span><button className="btn small ghost" onClick={() => toggleExercise(x)} disabled={saving}>{x.published ? 'Ukryj' : 'Opublikuj'}</button></div>)}
+      <section className="training-card"><h2>Biblioteka ćwiczeń ({exercises.length})</h2>{sortCoreExercises(exercises).map(x => <div className="admin-list-row" key={x.id}><span>{getCoreExerciseNumber(x.id) ? `${getCoreExerciseNumber(x.id)}. ` : ''}{x.name}</span><span>{x.published ? 'Opublikowane' : 'Szkic'}</span><button className="btn small ghost" onClick={() => toggleExercise(x)} disabled={saving}>{x.published ? 'Ukryj' : 'Opublikuj'}</button></div>)}
         <h2>Progresje, regresje i zamienniki</h2><form onSubmit={addExerciseLink} className="admin-form">
-          <label>Ćwiczenie podstawowe<select value={linkBase} onChange={e => setLinkBase(e.target.value)} required><option value="">Wybierz ćwiczenie</option>{exercises.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+          <label>Ćwiczenie podstawowe<select value={linkBase} onChange={e => setLinkBase(e.target.value)} required><option value="">Wybierz ćwiczenie</option>{sortCoreExercises(exercises).map(x => <option key={x.id} value={x.id}>{getCoreExerciseNumber(x.id) ? `${getCoreExerciseNumber(x.id)}. ` : ''}{x.name}</option>)}</select></label>
           <label>Powiązane ćwiczenie<select value={linkRelated} onChange={e => setLinkRelated(e.target.value)} required><option value="">Wybierz ćwiczenie</option>{exercises.filter(x => x.id !== linkBase).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
           <label>Rodzaj relacji<select value={linkKind} onChange={e => setLinkKind(e.target.value)}><option value="alternative">Zamiennik</option><option value="easier">Łatwiejsza wersja</option><option value="harder">Trudniejsza wersja</option></select></label>
           <button className="btn" disabled={saving || !linkBase || !linkRelated}>Zapisz relację</button>
@@ -522,7 +523,8 @@ export default function AdminPage() {
     {tab === 'media' && <section className="training-card">
       <div className="admin-users-head"><div><h2>Materiały ćwiczeń</h2><p className="hint">Dodaj dwa obrazki, zapisz wersję roboczą, a następnie opublikuj je, aby pojawiły się w bibliotece i podczas treningu.</p></div><span className="badge">Grafiki</span></div>
       {categories.map(category => {
-        const items = exercises.filter(item => item.category_id === category.id && item.published);
+        const categoryItems = exercises.filter(item => item.category_id === category.id && item.published);
+        const items = category.name === 'Brzuch' ? sortCoreExercises(categoryItems) : categoryItems;
         if (!items.length) return null;
         return <div key={category.id} className="exercise-media-category"><h3>{category.name}</h3>
           <div className="exercise-media-grid">{items.map(item => {
