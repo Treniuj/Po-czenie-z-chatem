@@ -1118,7 +1118,10 @@ export default function TreningPage() {
   const completedSets = Object.values(sets).filter((value) => Number(value) > 0).length;
   const completedExercises = mode === 'circuit'
     ? exercises.filter(item => isCircuitExerciseComplete(orderedExercises, item, sets, skipped)).length
-    : exercises.filter(item => Array.from({length:item.sets},(_,i)=>Number(sets[item.id+':'+(i+1)]||0)>0).every(Boolean) && item.sets>0).length;
+    : exercises.filter(item => skipped.includes(item.id) || (
+        Number(item.sets) > 0 &&
+        Array.from({ length: Number(item.sets) }, (_, i) => Number(sets[getWorkoutSetKey(item, i + 1)] || 0) > 0).every(Boolean)
+      )).length;
   const totalSets = mode === 'circuit'
     ? getCircuitTotalSets(orderedExercises, skipped)
     : exercises.reduce((sum, item) => sum + item.sets, 0);
