@@ -111,7 +111,7 @@ export default function TreningPage() {
   const [notificationPermission, setNotificationPermission] = useState('default');
   const notifiedTimerEnd = useRef(null);
   const audioContextRef = useRef(null);
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [previewExercises, setPreviewExercises] = useState([]);
   const [previewLoading, setPreviewLoading] = useState(false);
   const previewRequestRef = useRef(0);
@@ -432,7 +432,7 @@ export default function TreningPage() {
 
   useEffect(() => {
     if ('Notification' in window) setNotificationPermission(Notification.permission);
-    try { setSoundEnabled(localStorage.getItem('treniuj_timer_sound') === 'on'); } catch {}
+    try { setSoundEnabled(localStorage.getItem('treniuj_timer_sound') !== 'off'); } catch { setSoundEnabled(true); }
   }, []);
 
   const playTimerSound = useCallback(async () => {
@@ -443,17 +443,18 @@ export default function TreningPage() {
       const ctx = audioContextRef.current || new AudioContextClass();
       audioContextRef.current = ctx;
       if (ctx.state === 'suspended') await ctx.resume();
-      [0, 0.28, 0.56].forEach((delay) => {
+      // Dwa ciche, łagodne tony zamiast ostrego alarmu.
+      [0, 0.24].forEach((delay, index) => {
         const oscillator = ctx.createOscillator();
         const gain = ctx.createGain();
         oscillator.type = 'sine';
-        oscillator.frequency.setValueAtTime(880, ctx.currentTime + delay);
+        oscillator.frequency.setValueAtTime(index === 0 ? 523.25 : 659.25, ctx.currentTime + delay);
         gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + delay + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + 0.20);
+        gain.gain.exponentialRampToValueAtTime(0.055, ctx.currentTime + delay + 0.035);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + 0.22);
         oscillator.connect(gain); gain.connect(ctx.destination);
         oscillator.start(ctx.currentTime + delay);
-        oscillator.stop(ctx.currentTime + delay + 0.22);
+        oscillator.stop(ctx.currentTime + delay + 0.24);
       });
     } catch {}
   }, [soundEnabled]);
@@ -497,7 +498,7 @@ export default function TreningPage() {
           notifiedTimerEnd.current = timerEndsAt;
           playTimerSound();
           if ('Notification' in window && Notification.permission === 'granted') { try { const notice = new Notification('Tren!uj · przerwa zakończona', { body: 'Czas wrócić do treningu!', tag: 'treniuj-rest-finished', requireInteraction: true }); notice.onclick = () => { window.focus(); notice.close(); }; } catch {} }
-          else if (document.visibilityState === 'visible') setState(s => ({ ...s, notificationMessage: 'Przerwa zakończona! Czas wrócić do ćwiczeń.' }));
+
         }
       }
     };
@@ -1227,7 +1228,6 @@ export default function TreningPage() {
       </div>
 
       {state.error && <div className="msg err" role="alert">{state.error}</div>}
-      {state.notificationMessage && <div className="msg" role="status">{state.notificationMessage}</div>}
       {autoPaused && activeWorkout && (
         <div className="training-pause-overlay" role="dialog" aria-modal="true" aria-labelledby="training-paused-title">
           <div className="training-pause-card">
