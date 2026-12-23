@@ -274,7 +274,7 @@ export default function PostepyPage() {
     if (deleteError) setError(deleteError.message); else await load();
   }
 
-  if (locked) return <AuthShell wide><section className="training-card"><h1>Postępy i cele są zablokowane</h1><p className="hint">Udostępniam Ci zapisywanie celów i śledzenie postępów po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp — 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
+  if (locked) return <AuthShell wide><section className="training-card"><h1>Postępy i cele są zablokowane</h1><p className="hint">Udostępniam Ci zapisywanie celów i śledzenie postępów po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp, 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
 
   return (
     <AuthShell wide>
@@ -308,10 +308,10 @@ export default function PostepyPage() {
             <div className="progress-section-heading"><div><h2>Sprawdź, jak daleko zaszedłeś</h2></div></div>
             <p className="progress-muted">Porównanie testu początkowego z najlepszą zapisaną pojedynczą serią klasycznego ćwiczenia. To zapis treningowy, nie deklaracja aktualnego maksimum.</p>
             <div className="progress-baseline-grid">
-              <article><span>Podciąganie klasyczne</span><strong>{baseline.pullup} <small>na starcie</small></strong><b>{stats.bestByExercise['9437fa1f-11b0-4253-893e-adbe6024b032'] ?? '—'} <small>najlepszy zapis</small></b>
+              <article><span>Podciąganie klasyczne</span><strong>{baseline.pullup} <small>na starcie</small></strong><b>{stats.bestByExercise['9437fa1f-11b0-4253-893e-adbe6024b032'] ?? ', '} <small>najlepszy zapis</small></b>
                 {stats.bestByExercise['9437fa1f-11b0-4253-893e-adbe6024b032'] != null && <em>{Math.max(0, stats.bestByExercise['9437fa1f-11b0-4253-893e-adbe6024b032'] - baseline.pullup) > 0 ? '+' : ''}{stats.bestByExercise['9437fa1f-11b0-4253-893e-adbe6024b032'] - baseline.pullup} powt. względem startu</em>}
               </article>
-              <article><span>Pompki klasyczne</span><strong>{baseline.pushup} <small>na starcie</small></strong><b>{stats.bestByExercise['ce00e7c3-f849-4edc-a408-a8ba61cb99af'] ?? '—'} <small>najlepszy zapis</small></b>
+              <article><span>Pompki klasyczne</span><strong>{baseline.pushup} <small>na starcie</small></strong><b>{stats.bestByExercise['ce00e7c3-f849-4edc-a408-a8ba61cb99af'] ?? ', '} <small>najlepszy zapis</small></b>
                 {stats.bestByExercise['ce00e7c3-f849-4edc-a408-a8ba61cb99af'] != null && <em>{Math.max(0, stats.bestByExercise['ce00e7c3-f849-4edc-a408-a8ba61cb99af'] - baseline.pushup) > 0 ? '+' : ''}{stats.bestByExercise['ce00e7c3-f849-4edc-a408-a8ba61cb99af'] - baseline.pushup} powt. względem startu</em>}
               </article>
             </div>
@@ -355,7 +355,7 @@ export default function PostepyPage() {
               <div className="progress-month-compare">
                 <div><span>Ten miesiąc</span><strong>{stats.currentMonthCount} treningów</strong></div>
                 <div><span>Poprzedni miesiąc · ten sam okres</span><strong>{stats.previousMonthCount} treningów</strong></div>
-                <p>{stats.currentMonthCount > stats.previousMonthCount ? 'Świetnie — masz już więcej treningów niż w analogicznym okresie poprzedniego miesiąca.' : stats.currentMonthCount === stats.previousMonthCount ? 'Utrzymujesz tempo z analogicznego okresu poprzedniego miesiąca.' : 'Masz jeszcze czas, by poprawić wynik z analogicznego okresu poprzedniego miesiąca.'}</p>
+                <p>{stats.currentMonthCount > stats.previousMonthCount ? 'Świetnie, masz już więcej treningów niż w analogicznym okresie poprzedniego miesiąca.' : stats.currentMonthCount === stats.previousMonthCount ? 'Utrzymujesz tempo z analogicznego okresu poprzedniego miesiąca.' : 'Masz jeszcze czas, by poprawić wynik z analogicznego okresu poprzedniego miesiąca.'}</p>
               </div>
             </section>
 
