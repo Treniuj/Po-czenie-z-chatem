@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { ONBOARDING_PATHS, validateBaseline } from '../../lib/training-onboarding.mjs';
+import { signExerciseMediaRows } from '../../lib/exercise-media';
 
 export default function StartTreninguPage() {
   const router = useRouter();
@@ -47,11 +48,11 @@ export default function StartTreninguPage() {
         if (profile?.onboarding_completed_at) { router.replace('/panel/'); return; }
         if (!profile) throw new Error('Nie znaleźliśmy profilu użytkownika. Wyloguj się i zaloguj ponownie.');
         const { data: coreRows, error: coreError } = await sb.from('exercises')
-          .select('id,name,technique,video_url,category:categories(name)')
+          .select('id,name,technique,photo1_url,photo2_url,video_url,category:categories(name)')
           .eq('published', true).order('name');
         if (coreError) throw coreError;
         if (cancelled) return;
-        const publishedExercises = coreRows || [];
+        const publishedExercises = await signExerciseMediaRows(sb, coreRows || []);
         const availableCore = publishedExercises.filter(item => item.category?.name === 'Brzuch');
         setExerciseDetails(publishedExercises);
         setCoreExercises(availableCore);
@@ -84,7 +85,8 @@ export default function StartTreninguPage() {
       <summary>Obejrzyj technikę ćwiczenia</summary>
       <p>{exercise?.technique || fallback}</p>
       {video && <div className="onboarding-video"><iframe src={video} title={`Technika: ${exercise?.name || 'ćwiczenie'}`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>}
-      {!exercise?.technique && !video && <a href="/technika/" className="btn ghost small">Otwórz bibliotekę techniki</a>}
+      {!video && (exercise?.photo1_url || exercise?.photo2_url) && <div className="onboarding-technique-images">{exercise.photo1_url && <figure><img src={exercise.photo1_url} alt={exercise.name + ' — pozycja początkowa'} loading="lazy"/><figcaption>Pozycja początkowa</figcaption></figure>}{exercise.photo2_url && <figure><img src={exercise.photo2_url} alt={exercise.name + ' — pozycja końcowa'} loading="lazy"/><figcaption>Pozycja końcowa</figcaption></figure>}</div>}
+      {!exercise?.technique && !video && !exercise?.photo1_url && !exercise?.photo2_url && <a href="/technika/" className="btn ghost small">Otwórz bibliotekę techniki</a>}
     </details>;
   }
 
