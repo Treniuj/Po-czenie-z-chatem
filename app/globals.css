@@ -5495,3 +5495,90 @@ body.training-modal-scroll-locked{
 .onboarding-technique-images img{display:block;width:100%;height:auto;max-height:230px;object-fit:contain;background:#fff}
 .onboarding-technique-images figcaption{padding:7px 9px;text-align:center;font-size:12px;font-weight:700;color:var(--muted,#777)}
 @media(max-width:520px){.onboarding-technique-images{gap:8px}.onboarding-technique-images img{max-height:160px}.onboarding-technique-images figcaption{font-size:11px}}
+
+
+/* Czytelny układ licznika serii i powtórzeń na telefonach oraz desktopie. */
+.training-main .training-set-row{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 40px minmax(76px,88px) 40px auto!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-width:0!important;
+  overflow:visible!important;
+}
+.training-main .training-set-row>span:first-child{
+  min-width:0!important;
+  white-space:nowrap!important;
+}
+.training-main .training-set-row button{
+  display:grid!important;
+  place-items:center!important;
+  width:40px!important;
+  min-width:40px!important;
+  height:40px!important;
+  padding:0!important;
+}
+.training-main .training-set-row input{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:76px!important;
+  height:46px!important;
+  padding:4px 8px!important;
+  text-align:center!important;
+  font-size:22px!important;
+  font-weight:750!important;
+  font-variant-numeric:tabular-nums!important;
+  appearance:textfield!important;
+  -moz-appearance:textfield!important;
+}
+.training-main .training-set-row input::-webkit-inner-spin-button,
+.training-main .training-set-row input::-webkit-outer-spin-button{
+  -webkit-appearance:none!important;
+  margin:0!important;
+}
+.training-main .training-set-row .training-rep-label{
+  min-width:38px!important;
+  white-space:nowrap!important;
+  text-align:left!important;
+  font-size:12px!important;
+}
+.training-main .training-set-row .training-previous-result{
+  position:absolute!important;
+  top:-11px!important;
+  right:12px!important;
+  z-index:1!important;
+  margin:0!important;
+  padding:3px 7px!important;
+  font-size:10px!important;
+  line-height:1.2!important;
+}
+@media(max-width:600px){
+  .training-main .training-set-row{
+    grid-template-columns:minmax(0,1fr) 34px minmax(70px,76px) 34px auto!important;
+    gap:6px!important;
+    padding:12px 10px!important;
+  }
+  .training-main .training-set-row button{
+    width:34px!important;
+    min-width:34px!important;
+    height:36px!important;
+  }
+  .training-main .training-set-row input{
+    min-width:70px!important;
+    height:44px!important;
+    font-size:21px!important;
+  }
+  .training-main .training-set-row>span:first-child{font-size:13px!important}
+}
+@media(max-width:360px){
+  .training-main .training-set-row{
+    grid-template-columns:minmax(0,1fr) 30px minmax(64px,68px) 30px auto!important;
+    gap:4px!important;
+    padding:10px 8px!important;
+  }
+  .training-main .training-set-row button{width:30px!important;min-width:30px!important;height:32px!important}
+  .training-main .training-set-row input{min-width:64px!important;height:40px!important;font-size:19px!important}
+  .training-main .training-set-row .training-rep-label{min-width:32px!important;font-size:11px!important}
+}
