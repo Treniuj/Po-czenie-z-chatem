@@ -130,6 +130,6 @@ export default function KalendarzPage(){
    {detailWorkout.note&&<div className="calendar-detail-note"><strong>Notatka do treningu</strong><p>{detailWorkout.note}</p></div>}
    <button className="btn calendar-history-close" onClick={()=>setDetailWorkout(null)}>Zamknij</button>
   </section>
- </div,document.body)}
+ </div>,document.body)}
  <details className="calendar-add-details"><summary>+ Zaplanuj trening</summary><form className="calendar-form" onSubmit={add}><h3>Wybierz trening</h3><label>Data treningu<input type="date" value={selected} onChange={e=>{const value=e.target.value;if(!value)return;setSelected(value);const d=new Date(value+'T12:00:00');setMonth(new Date(d.getFullYear(),d.getMonth(),1));setDuplicateWarning(false);}} /></label><label>Plan<select value={planId} onChange={e=>setPlanId(e.target.value)}>{plans.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Jednostka<select value={unitId} onChange={e=>setUnitId(e.target.value)}>{units.map(u=><option key={u.id} value={u.id}>{u.name} · {u.approx_minutes||'—'} min</option>)}</select></label><button className="btn" disabled={!unitId||saving}>{saving?'Zapisuję…':'Zaplanuj trening'}</button></form></details></section></div></AuthShell>;
 }
