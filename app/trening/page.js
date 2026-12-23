@@ -94,6 +94,7 @@ export default function TreningPage() {
   const [completionSummary, setCompletionSummary] = useState(null);
   const [busy, setBusy] = useState(false);
   const [autoPaused, setAutoPaused] = useState(false);
+  const [autoPauseWorkoutEnabled, setAutoPauseWorkoutEnabled] = useState(true);
   const autoPauseTimerRef = useRef(null);
   const autoFinishTimerRef = useRef(null);
   const finishWorkoutRef = useRef(null);
@@ -321,7 +322,7 @@ export default function TreningPage() {
         }
 
         const [{ data: profile, error: profileError }, { data: inProgress, error: activeError }] = await Promise.all([
-          sb.from('profiles').select('nickname, active_plan_id, progression_pullup_id, progression_pushup_id, progression_legs_id, progression_abs_id').eq('id', user.id).maybeSingle(),
+          sb.from('profiles').select('nickname, active_plan_id, progression_pullup_id, progression_pushup_id, progression_legs_id, progression_abs_id, auto_pause_workout').eq('id', user.id).maybeSingle(),
           sb.from('workouts').select('*').eq('user_id', user.id).eq('status', 'in_progress').order('updated_at', { ascending: false }).limit(1).maybeSingle(),
         ]);
         if (profileError) throw profileError;
@@ -356,6 +357,7 @@ export default function TreningPage() {
         if (cancelled) return;
         const savedProgressions = { ...DEFAULT_PROGRESSION, ...Object.fromEntries(Object.keys(DEFAULT_PROGRESSION).map(key => [key, profile?.[key] || DEFAULT_PROGRESSION[key]])) };
         setProgressionPrefs(savedProgressions);
+        setAutoPauseWorkoutEnabled(profile?.auto_pause_workout ?? true);
         const { data: libraryRows, error: libraryError } = await sb.from('exercises')
           .select('id,name,technique,rest_seconds,reps_min,reps_max,target_unit,photo1_url,photo2_url,video_url,category_id')
           .eq('published', true).order('name');
@@ -523,6 +525,10 @@ export default function TreningPage() {
       setAutoPaused(false);
       return;
     }
+    if (!autoPauseWorkoutEnabled) {
+      if (activeWorkout.session_data?.autoPaused || autoPaused) resumeAutoPausedWorkout();
+      return;
+    }
 
     const storageKey = 'treniuj_workout_hidden_' + activeWorkout.id;
     let pauseInFlight = false;
@@ -575,18 +581,25 @@ export default function TreningPage() {
       }
     })();
 
-    if (storedAt && Date.now() - storedAt >= WORKOUT_AUTO_FINISH_MS) {
-      finishWorkoutRef.current?.();
-    } else if (activeWorkout.session_data?.autoPaused) {
+    // Po automatycznym wstrzymaniu odliczamy pełne 2 godziny. Timeout
+    // jest odtwarzany także po ponownym wejściu na stronę lub przeładowaniu.
+    if (activeWorkout.session_data?.autoPaused && storedAt) {
+      const remaining = Math.max(0, storedAt + WORKOUT_AUTO_FINISH_MS - Date.now());
+      if (autoFinishTimerRef.current) window.clearTimeout(autoFinishTimerRef.current);
+      autoFinishTimerRef.current = window.setTimeout(() => finishWorkoutRef.current?.(), remaining);
       setAutoPaused(true);
     } else if (storedAt && shouldAutoPause(storedAt)) {
-      pauseWorkout();
+      if (Date.now() - storedAt >= WORKOUT_AUTO_FINISH_MS) {
+        pauseWorkout();
+      } else if (document.visibilityState === 'visible') {
+        pauseWorkout();
+      }
     } else if (storedAt && document.visibilityState === 'visible') {
       clearHiddenMarker();
     }
 
     const markHidden = () => {
-      if (document.visibilityState !== 'hidden' || autoPaused) return;
+      if (document.visibilityState !== 'hidden' || autoPaused || activeWorkout.session_data?.autoPaused) return;
       const hiddenAt = Date.now();
       try { localStorage.setItem(storageKey, String(hiddenAt)); } catch {}
       const sessionData = { ...(activeWorkout.session_data || {}), hiddenAt };
@@ -597,22 +610,15 @@ export default function TreningPage() {
       autoPauseTimerRef.current = window.setTimeout(() => {
         if (document.visibilityState === 'hidden') pauseWorkout();
       }, WORKOUT_AUTO_PAUSE_MS);
-      if (autoFinishTimerRef.current) window.clearTimeout(autoFinishTimerRef.current);
-      autoFinishTimerRef.current = window.setTimeout(() => {
-        if (document.visibilityState === 'hidden') finishWorkoutRef.current?.();
-      }, WORKOUT_AUTO_FINISH_MS);
     };
 
     const checkReturn = () => {
       if (document.visibilityState !== 'visible') return;
       if (autoPauseTimerRef.current) window.clearTimeout(autoPauseTimerRef.current);
       autoPauseTimerRef.current = null;
-      if (autoFinishTimerRef.current) window.clearTimeout(autoFinishTimerRef.current);
-      autoFinishTimerRef.current = null;
       let hiddenAt = 0;
       try { hiddenAt = Number(localStorage.getItem(storageKey) || activeWorkout.session_data?.hiddenAt || 0); } catch {}
-      if (hiddenAt && Date.now() - hiddenAt >= WORKOUT_AUTO_FINISH_MS) finishWorkoutRef.current?.();
-      else if (hiddenAt && shouldAutoPause(hiddenAt)) pauseWorkout();
+      if (hiddenAt && Date.now() - hiddenAt >= WORKOUT_AUTO_PAUSE_MS) pauseWorkout();
       else if (hiddenAt) clearHiddenMarker();
     };
 
@@ -627,8 +633,10 @@ export default function TreningPage() {
       window.removeEventListener('pagehide', markHidden);
       if (autoPauseTimerRef.current) window.clearTimeout(autoPauseTimerRef.current);
       autoPauseTimerRef.current = null;
+      if (autoFinishTimerRef.current) window.clearTimeout(autoFinishTimerRef.current);
+      autoFinishTimerRef.current = null;
     };
-  }, [activeWorkout?.id, activeWorkout?.session_data?.autoPaused, sb, autoPaused, timerRunning, timerEndsAt, pendingTransition]);
+  }, [activeWorkout?.id, activeWorkout?.session_data?.autoPaused, activeWorkout?.session_data?.pausedAt, sb, autoPaused, autoPauseWorkoutEnabled, timerRunning, timerEndsAt, pendingTransition]);
 
   useEffect(() => {
     const nodes = document.querySelectorAll('.training-success,.training-top');
@@ -1007,14 +1015,20 @@ export default function TreningPage() {
           throw new Error('Nie udało się zapisać wszystkich serii. Sprawdź połączenie i spróbuj ponownie.');
         }
       }
-      const duration = calculateWorkoutDurationSeconds(activeWorkout.started_at, Date.now(), activeWorkout.session_data || {});
+      const finishTime = Date.now();
+      const durationSessionData = { ...(activeWorkout.session_data || {}) };
+      if (durationSessionData.autoPaused && durationSessionData.pausedAt) {
+        const pausedAtMs = Date.parse(durationSessionData.pausedAt);
+        if (Number.isFinite(pausedAtMs)) durationSessionData.pausedDurationMs = (Number(durationSessionData.pausedDurationMs) || 0) + Math.max(0, finishTime - pausedAtMs);
+      }
+      const duration = calculateWorkoutDurationSeconds(activeWorkout.started_at, finishTime, durationSessionData);
       const { error } = await sb.from('workouts').update({
         status: 'completed',
         completed_at: new Date().toISOString(),
         duration_seconds: duration,
         note,
         mode,
-        session_data: { ...(activeWorkout.session_data || {}), activeExerciseId: exercises[activeIndex]?.id || null, skippedIds: skipped, restSeconds, circuitRound, pendingTransition: null },
+        session_data: { ...durationSessionData, activeExerciseId: exercises[activeIndex]?.id || null, skippedIds: skipped, restSeconds, circuitRound, pendingTransition: null, autoPaused: false, pausedAt: null, hiddenAt: null },
         updated_at: new Date().toISOString(),
       }).eq('id', activeWorkout.id);
       if (error) throw error;
