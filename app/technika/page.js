@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { signExerciseMediaRows } from '../../lib/exercise-media';
+import { sortCoreExercises } from '../../lib/core-exercise-order.mjs';
 
 function getYouTubeThumbnailUrl(url) {
   try {
@@ -112,7 +113,8 @@ export default function TechnikaPage() {
 
   const selectedGroup = GROUPS.find(g => g.key === group) || GROUPS[0];
   const selectedCategory = categories.find(c => c.name === selectedGroup.category);
-  const filtered = items.filter(x => x.category_id === selectedCategory?.id && x.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const filteredItems = items.filter(x => x.category_id === selectedCategory?.id && x.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const filtered = group === 'core' ? sortCoreExercises(filteredItems) : filteredItems;
   const counts = Object.fromEntries(GROUPS.map(g => {
     const id = categories.find(c => c.name === g.category)?.id;
     return [g.key, items.filter(x => x.category_id === id).length];
@@ -141,10 +143,10 @@ export default function TechnikaPage() {
           <label className="exercise-search"><span>Szukaj ćwiczenia</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Np. pompki, plank…" /></label>
         </div>
         {loading ? <p className="hint">Ładuję ćwiczenia…</p> : filtered.length ? <div className="exercise-grid">
-          {filtered.map(x => <details className="exercise-card exercise-accordion" key={x.id}>
+          {filtered.map((x, index) => <details className="exercise-card exercise-accordion" key={x.id}>
             <summary className="exercise-list-summary">
               <div>
-                <h3>{x.name}</h3>
+                <h3>{group === 'core' ? `${index + 1}. ` : ''}{x.name}</h3>
                 <p className="exercise-reps">{x.reps_min}–{x.reps_max} {x.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'}</p>
               </div>
               <span className="exercise-expand-icon" aria-hidden="true">⌄</span>
