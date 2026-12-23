@@ -19,6 +19,14 @@ export default function KalendarzPage(){
  const [planId,setPlanId]=useState(''),[unitId,setUnitId]=useState(''),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState('');
  const [detailWorkout,setDetailWorkout]=useState(null),[detailExercises,setDetailExercises]=useState([]),[detailLoading,setDetailLoading]=useState(false),[duplicateWarning,setDuplicateWarning]=useState(false);
  const [deleteConfirmWorkout,setDeleteConfirmWorkout]=useState(null),[deletingWorkout,setDeletingWorkout]=useState(false);
+ useEffect(()=>{
+  if(!deleteConfirmWorkout&&!duplicateWarning)return;
+  const bodyOverflow=document.body.style.overflow,htmlOverflow=document.documentElement.style.overflow;
+  const bodyOverscroll=document.body.style.overscrollBehavior,htmlOverscroll=document.documentElement.style.overscrollBehavior;
+  document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';
+  document.body.style.overscrollBehavior='none';document.documentElement.style.overscrollBehavior='none';
+  return()=>{document.body.style.overflow=bodyOverflow;document.documentElement.style.overflow=htmlOverflow;document.body.style.overscrollBehavior=bodyOverscroll;document.documentElement.style.overscrollBehavior=htmlOverscroll;};
+ },[deleteConfirmWorkout,duplicateWarning]);
  const load=useCallback(async()=>{
   const {data:{session}}=await sb.auth.getSession();if(!session?.user){router.replace('/logowanie/');return;}
   const {data:adminRow,error:adminError}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();if(adminError)throw adminError;
