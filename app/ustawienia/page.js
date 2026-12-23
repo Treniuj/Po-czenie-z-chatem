@@ -11,6 +11,9 @@ export default function UstawieniaKonta() {
   const [prefs, setPrefs] = useState({ notif_workout: true, notif_progress: true, notif_expiry: true, auto_pause_workout: true });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingWorkoutPrefs, setSavingWorkoutPrefs] = useState(false);
+  const [workoutPrefsMessage, setWorkoutPrefsMessage] = useState('');
+  const [workoutPrefsError, setWorkoutPrefsError] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [password, setPassword] = useState('');
@@ -52,6 +55,15 @@ export default function UstawieniaKonta() {
     setSaving(false);
     if (saveError) setError('Nie udało się zapisać ustawień. Spróbuj ponownie.');
     else setMessage('Zapisano preferencje. Wysyłka e-maili zostanie aktywowana po skonfigurowaniu nadawcy wiadomości.');
+  }
+
+  async function saveWorkoutPrefs(e) {
+    e.preventDefault();
+    setSavingWorkoutPrefs(true); setWorkoutPrefsError(''); setWorkoutPrefsMessage('');
+    const { error: saveError } = await getSupabase().from('profiles').update({ auto_pause_workout: prefs.auto_pause_workout }).eq('id', user.id);
+    setSavingWorkoutPrefs(false);
+    if (saveError) setWorkoutPrefsError('Nie udało się zapisać ustawienia. Spróbuj ponownie.');
+    else setWorkoutPrefsMessage('Zapisano ustawienie automatycznego wstrzymywania treningu.');
   }
 
   async function changePassword(e) {
@@ -137,7 +149,15 @@ export default function UstawieniaKonta() {
       <details className="settings-collapsible">
         <summary>Trening</summary>
         <div className="settings-collapsible-content">
-          <p className="hint">Zarządzaj swoim treningiem w odpowiednich miejscach platformy. Twoje zapisane wyniki i cele pozostają bez zmian.</p>
+          <p className="hint">Zarządzaj swoim treningiem. Twoje zapisane wyniki i cele pozostają bez zmian.</p>
+          <form onSubmit={saveWorkoutPrefs} className="settings-section">
+            <h2>Automatyczne wstrzymywanie treningu</h2>
+            <p className="hint">Po 10 minutach poza kartą trening zostanie wstrzymany. Jeśli nie wrócisz przez kolejne 2 godziny, trening zostanie automatycznie zapisany i zakończony. Czas nieobecności nie będzie doliczany.</p>
+            <label className="check"><input type="checkbox" checked={!!prefs.auto_pause_workout} onChange={e => setPrefs(p => ({ ...p, auto_pause_workout: e.target.checked }))} /><span>Włącz automatyczne wstrzymywanie i kończenie treningu</span></label>
+            <button className="btn small" disabled={savingWorkoutPrefs}>{savingWorkoutPrefs ? 'Zapisuję…' : 'Zapisz ustawienie'}</button>
+            {workoutPrefsMessage && <div className="msg ok" role="status">{workoutPrefsMessage}</div>}
+            {workoutPrefsError && <div className="msg err" role="alert">{workoutPrefsError}</div>}
+          </form>
           <div className="settings-quick-links">
             <a className="btn ghost small" href="/postepy/">Twoje cele i postępy</a>
             <a className="btn ghost small" href="/technika/">Biblioteka ćwiczeń i progresje</a>
@@ -150,9 +170,6 @@ export default function UstawieniaKonta() {
         <summary>Powiadomienia</summary>
         <div className="settings-collapsible-content">
       <form onSubmit={savePrefs} className="settings-section">
-        <h2>Automatyczne wstrzymywanie treningu</h2>
-        <p className="hint">Po 10 minutach poza kartą trening zostanie wstrzymany, a jeśli nie wrócisz przez kolejne 2 godziny — automatycznie zapisany i zakończony. Czas nieobecności nie będzie doliczany do czasu treningu.</p>
-        <label className="check"><input type="checkbox" checked={!!prefs.auto_pause_workout} onChange={e => setPrefs(p => ({ ...p, auto_pause_workout: e.target.checked }))} /><span>Włącz automatyczne wstrzymywanie i kończenie treningu</span></label>
         <h2>Preferencje powiadomień</h2>
         <p className="hint">Wybierz, o czym chcesz otrzymywać ode mnie wiadomości e-mail, gdy uruchomię ich wysyłkę.</p>
         {[
