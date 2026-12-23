@@ -5597,3 +5597,13 @@ body.training-modal-scroll-locked{
 .calendar-detail-backdrop{position:fixed;inset:0;z-index:10070;min-height:100dvh;overflow-y:auto;overscroll-behavior:contain;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
 .calendar-detail-modal{width:min(760px,100%);max-height:calc(100dvh - 40px);overscroll-behavior:contain;border-radius:26px;}
 @media(max-width:600px){.calendar-detail-backdrop{align-items:center;padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));}.calendar-detail-modal{width:100%;max-height:calc(100dvh - 32px);padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:24px;border:1px solid rgba(255,255,255,.85);}}
+
+
+/* Czytelna strzałka w akordeonie biblioteki ćwiczeń. */
+.exercise-expand-icon{width:34px;height:34px;flex-basis:34px;border:1px solid #f6d5e4;background:#fff5f9;color:var(--pink-dark);}
+.exercise-expand-icon svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease;}
+.exercise-accordion[open] .exercise-expand-icon svg{transform:rotate(180deg)}
+.exercise-accordion .exercise-expand-icon{transform:none}
+.exercise-accordion[open] .exercise-expand-icon{transform:none}
+.exercise-list-summary{user-select:none;-webkit-tap-highlight-color:transparent}
+.exercise-list-summary:focus-visible{outline:2px solid var(--pink-dark);outline-offset:-3px;border-radius:12px}
