@@ -5372,12 +5372,8 @@ body.training-modal-scroll-locked{
   }
   .hero .wrap>div:first-child{display:contents}
   .hero h1{display:none}
-  .hero .lead{grid-row:1;margin:0 0 2px;max-width:none;font-size:17px;line-height:1.48}
-  .hero .price{grid-row:2;gap:10px;width:100%;align-items:stretch}
-  .hero .price>.btn{align-self:flex-start}
-  .hero #launch-price{width:100%;min-width:0}
   .hero-visual.hero-phones{
-    grid-row:3;
+    grid-row:1;
     width:82%;
     max-width:430px;
     margin:0 auto;
@@ -5391,6 +5387,10 @@ body.training-modal-scroll-locked{
     margin:0 auto;
     filter:drop-shadow(0 10px 18px rgba(20,12,22,.10));
   }
+  .hero .lead{grid-row:2;margin:0 0 2px;max-width:none;font-size:17px;line-height:1.48}
+  .hero .price{grid-row:3;gap:10px;width:100%;align-items:stretch}
+  .hero .price>.btn{align-self:flex-start}
+  .hero #launch-price{width:100%;min-width:0}
   .hero .age-note{grid-row:4;margin-top:0}
 }
 @media(max-width:600px){
@@ -5422,4 +5422,22 @@ body.training-modal-scroll-locked{
   .promo-time-unit small{font-size:7px}
   .hero .lead{font-size:16px;line-height:1.45}
   .hero-visual.hero-phones img{width:100%;max-width:100%}
+}
+
+
+/* Ujednolicenie typografii przyklejonego paska zakupu na wszystkich ekranach. */
+.floating-buy,
+.floating-buy *{
+  font-family:inherit;
+  letter-spacing:inherit;
+}
+.floating-buy{font-size:14px;line-height:1.25}
+.floating-buy-info>strong{font-size:18px;font-weight:800;line-height:1.15;letter-spacing:-.35px}
+.floating-buy-info>small{font-size:12px;font-weight:400;line-height:1.25;letter-spacing:0}
+.floating-buy-info del{font-size:12px;font-weight:600;line-height:1.1}
+.floating-buy-info em{font-size:10px;font-weight:800;line-height:1.1}
+.floating-buy .btn{font-family:inherit;font-size:14px;font-weight:800;letter-spacing:0}
+@media(max-width:600px){
+  .floating-buy-info>strong{font-size:16px}
+  .floating-buy-info>small{font-size:11px}
 }
