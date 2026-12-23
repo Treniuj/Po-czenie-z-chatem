@@ -6,6 +6,7 @@ import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { ONBOARDING_PATHS, validateBaseline } from '../../lib/training-onboarding.mjs';
 import { signExerciseMediaRows } from '../../lib/exercise-media';
+import { sortCoreExercises } from '../../lib/core-exercise-order.mjs';
 
 export default function StartTreninguPage() {
   const router = useRouter();
@@ -53,7 +54,7 @@ export default function StartTreninguPage() {
         if (coreError) throw coreError;
         if (cancelled) return;
         const publishedExercises = await signExerciseMediaRows(sb, coreRows || []);
-        const availableCore = publishedExercises.filter(item => item.category?.name === 'Brzuch');
+        const availableCore = sortCoreExercises(publishedExercises.filter(item => item.category?.name === 'Brzuch'));
         setExerciseDetails(publishedExercises);
         setCoreExercises(availableCore);
         setCoreExerciseId(availableCore[0]?.id || '');
@@ -162,7 +163,7 @@ export default function StartTreninguPage() {
             <p>Wybierz ćwiczenie na brzuch, które znasz i wpisz liczbę poprawnych powtórzeń lub sekund.</p>
             <label htmlFor="baseline-core-exercise">Wybierz ćwiczenie</label>
             <select id="baseline-core-exercise" value={coreExerciseId} onChange={e => setCoreExerciseId(e.target.value)}>
-              {coreExercises.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+              {coreExercises.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name}</option>)}
             </select>
             <label htmlFor="baseline-core-reps">Liczba powtórzeń lub sekund</label>
             <input id="baseline-core-reps" type="number" min="0" max="100" step="1" inputMode="numeric" value={coreReps} onChange={e => setCoreReps(e.target.value)} />
