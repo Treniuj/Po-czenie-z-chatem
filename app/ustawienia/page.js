@@ -8,7 +8,7 @@ import { getSupabase } from '../../lib/supabase';
 export default function UstawieniaKonta() {
   const router = useRouter();
   const [user, setUser] = useState(null);
-  const [prefs, setPrefs] = useState({ notif_workout: true, notif_progress: true, notif_expiry: true });
+  const [prefs, setPrefs] = useState({ notif_workout: true, notif_progress: true, notif_expiry: true, auto_pause_workout: true });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -30,7 +30,7 @@ export default function UstawieniaKonta() {
       const { data: { user: current }, error: authError } = await sb.auth.getUser();
       if (authError || !current) { router.replace('/logowanie/'); return; }
       const { data: profile, error: profileError } = await sb.from('profiles')
-        .select('notif_workout,notif_progress,notif_expiry').eq('id', current.id).maybeSingle();
+        .select('notif_workout,notif_progress,notif_expiry,auto_pause_workout').eq('id', current.id).maybeSingle();
       if (!alive) return;
       setUser(current);
       if (profileError) setError('Nie udało się wczytać ustawień powiadomień.');
@@ -38,6 +38,7 @@ export default function UstawieniaKonta() {
         notif_workout: profile?.notif_workout ?? true,
         notif_progress: profile?.notif_progress ?? true,
         notif_expiry: profile?.notif_expiry ?? true,
+        auto_pause_workout: profile?.auto_pause_workout ?? true,
       });
       setLoading(false);
     })();
@@ -149,6 +150,9 @@ export default function UstawieniaKonta() {
         <summary>Powiadomienia</summary>
         <div className="settings-collapsible-content">
       <form onSubmit={savePrefs} className="settings-section">
+        <h2>Automatyczne wstrzymywanie treningu</h2>
+        <p className="hint">Po 10 minutach poza kartą trening zostanie wstrzymany, a jeśli nie wrócisz przez kolejne 2 godziny — automatycznie zapisany i zakończony. Czas nieobecności nie będzie doliczany do czasu treningu.</p>
+        <label className="check"><input type="checkbox" checked={!!prefs.auto_pause_workout} onChange={e => setPrefs(p => ({ ...p, auto_pause_workout: e.target.checked }))} /><span>Włącz automatyczne wstrzymywanie i kończenie treningu</span></label>
         <h2>Preferencje powiadomień</h2>
         <p className="hint">Wybierz, o czym chcesz otrzymywać ode mnie wiadomości e-mail, gdy uruchomię ich wysyłkę.</p>
         {[
