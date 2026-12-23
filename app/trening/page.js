@@ -540,7 +540,7 @@ export default function TreningPage() {
         .eq('id', activeWorkout.id);
       if (!error) setActiveWorkout(current => current ? { ...current, session_data: sessionData } : current);
     };
-    const pauseWorkout = async () => {
+    const pauseWorkout = async (pauseStartedAt = Date.now()) => {
       if (pauseInFlight || autoPaused) return;
       pauseInFlight = true;
       const pausedRest = pendingTransition && timerRunning && timerEndsAt ? pauseRestTimer(timerEndsAt) : null;
@@ -549,7 +549,7 @@ export default function TreningPage() {
         ...(activeWorkout.session_data || {}),
         hiddenAt: null,
         autoPaused: true,
-        pausedAt: new Date().toISOString(),
+        pausedAt: new Date(pauseStartedAt).toISOString(),
         ...(persistedTransition ? { pendingTransition: persistedTransition } : {}),
       };
       const { error } = await sb.from('workouts')
@@ -589,10 +589,11 @@ export default function TreningPage() {
       autoFinishTimerRef.current = window.setTimeout(() => finishWorkoutRef.current?.(), remaining);
       setAutoPaused(true);
     } else if (storedAt && shouldAutoPause(storedAt)) {
-      if (Date.now() - storedAt >= WORKOUT_AUTO_FINISH_MS) {
-        pauseWorkout();
+      const elapsedSinceHidden = Date.now() - storedAt;
+      if (elapsedSinceHidden >= WORKOUT_AUTO_PAUSE_MS + WORKOUT_AUTO_FINISH_MS) {
+        finishWorkoutRef.current?.();
       } else if (document.visibilityState === 'visible') {
-        pauseWorkout();
+        pauseWorkout(storedAt + WORKOUT_AUTO_PAUSE_MS);
       }
     } else if (storedAt && document.visibilityState === 'visible') {
       clearHiddenMarker();
@@ -608,7 +609,7 @@ export default function TreningPage() {
         .eq('id', activeWorkout.id);
       if (autoPauseTimerRef.current) window.clearTimeout(autoPauseTimerRef.current);
       autoPauseTimerRef.current = window.setTimeout(() => {
-        if (document.visibilityState === 'hidden') pauseWorkout();
+        if (document.visibilityState === 'hidden') pauseWorkout(hiddenAt + WORKOUT_AUTO_PAUSE_MS);
       }, WORKOUT_AUTO_PAUSE_MS);
     };
 
@@ -618,7 +619,7 @@ export default function TreningPage() {
       autoPauseTimerRef.current = null;
       let hiddenAt = 0;
       try { hiddenAt = Number(localStorage.getItem(storageKey) || activeWorkout.session_data?.hiddenAt || 0); } catch {}
-      if (hiddenAt && Date.now() - hiddenAt >= WORKOUT_AUTO_PAUSE_MS) pauseWorkout();
+      if (hiddenAt && Date.now() - hiddenAt >= WORKOUT_AUTO_PAUSE_MS) pauseWorkout(hiddenAt + WORKOUT_AUTO_PAUSE_MS);
       else if (hiddenAt) clearHiddenMarker();
     };
 
