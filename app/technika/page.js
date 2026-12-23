@@ -168,7 +168,7 @@ export default function TechnikaPage() {
           </div>
           <div className="beginner-goal-card">
             <div><span className="pull-extra-label">CEL OBECNEGO PROGRAMU</span><h3>Zbuduj solidne podstawy</h3><p>To cele etapu początkującego, a nie gwarantowany wynik ani termin. Kolejne poziomy będą osobnym rozszerzeniem Tren!uj.</p></div>
-            <div className="beginner-goal-stats"><div><strong>5–10</strong><span>podciągnięć</span></div><div><strong>10–15</strong><span>pompek</span></div></div>
+            <div className="beginner-goal-stats"><div><strong>5+</strong><span>podciągnięć</span></div><div><strong>10+</strong><span>pompek</span></div></div>
           </div>
           <div className="progression-path-switch" role="tablist" aria-label="Wybierz ścieżkę progresji">
             <button type="button" role="tab" aria-selected={pathCategory === 'podciaganie'} className={pathCategory === 'podciaganie' ? 'active' : ''} onClick={() => { setPathCategory('podciaganie'); setProgressionMessage(''); }}>Podciąganie</button>
