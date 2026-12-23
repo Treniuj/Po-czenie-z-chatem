@@ -530,14 +530,14 @@ export default function AdminPage() {
             return <article className="exercise-media-card" key={item.id}>
               <h4>{item.name}</h4>
               <div className="admin-two">
-                <label>Obrazek 1 — wybierz plik<input type="file" accept="image/webp,image/png,image/jpeg" onChange={e => uploadMediaFile(item, 'photo1_url', e.target.files?.[0])}/></label>
-                <label>Obrazek 2 — wybierz plik<input type="file" accept="image/webp,image/png,image/jpeg" onChange={e => uploadMediaFile(item, 'photo2_url', e.target.files?.[0])}/></label>
+                <label>Obrazek 1, wybierz plik<input type="file" accept="image/webp,image/png,image/jpeg" onChange={e => uploadMediaFile(item, 'photo1_url', e.target.files?.[0])}/></label>
+                <label>Obrazek 2, wybierz plik<input type="file" accept="image/webp,image/png,image/jpeg" onChange={e => uploadMediaFile(item, 'photo2_url', e.target.files?.[0])}/></label>
               </div>
               <div className="exercise-media-preview">
                 {['photo1_url','photo2_url'].map((field, index) => {
                   const url = draft[field] || (field === 'photo1_url' ? item.photo1_url : item.photo2_url);
                   return <div className="exercise-media-edit" key={field}>
-                    {url ? <img src={url} alt={`${item.name} — obrazek ${index + 1}`} /> : <div>Obrazek {index + 1} — brak</div>}
+                    {url ? <img src={url} alt={`${item.name}, obrazek ${index + 1}`} /> : <div>Obrazek {index + 1}, brak</div>}
                     {url && <button type="button" className="btn small ghost" onClick={() => setCropEditor({ itemId: item.id, field, url, zoom: 1, x: 50, y: 50 })}>Wykadruj obrazek {index + 1}</button>}
                   </div>;
                 })}
@@ -604,7 +604,7 @@ export default function AdminPage() {
       <div className="admin-users-head"><div><h2>Użytkownicy ({users.length})</h2><p className="hint">Lista kont, okresy dostępu i zapisane zakupy.</p></div><button className="btn small ghost" onClick={() => runSave(refreshUsers, 'Odświeżono listę użytkowników.')} disabled={saving || usersLoading}>Odśwież</button></div>
       {usersError && <div className="msg err" role="alert">{usersError}{usersError.includes('potwierdź ponownie logowanie') && <button type="button" className="btn small ghost" style={{display:'block',marginTop:10}} onClick={reauthenticateAdmin}>Zaloguj się ponownie</button>}</div>}
       {usersLoading ? <p className="hint">Ładuję użytkowników…</p> : <>
-      <div className="admin-form"><label>Wybierz użytkownika<select value={selectedUser} onChange={e => setSelectedUser(e.target.value)}><option value="">Wybierz konto</option>{users.map(u => <option key={u.id} value={u.id}>{u.nickname || u.email} — {u.email}</option>)}</select></label><button className="btn" onClick={grantAccess} disabled={saving || !selectedUser}>Nadaj 365 dni dostępu</button></div>
+      <div className="admin-form"><label>Wybierz użytkownika<select value={selectedUser} onChange={e => setSelectedUser(e.target.value)}><option value="">Wybierz konto</option>{users.map(u => <option key={u.id} value={u.id}>{u.nickname || u.email}, {u.email}</option>)}</select></label><button className="btn" onClick={grantAccess} disabled={saving || !selectedUser}>Nadaj 365 dni dostępu</button></div>
       <div className="admin-account-segments" role="group" aria-label="Filtr aktywności kont">
         <button type="button" className={userAccountFilter === 'active' ? 'active' : ''} onClick={() => setUserAccountFilter('active')}>Konta aktywne ({users.filter(u => u.is_active_account).length})</button>
         <button type="button" className={userAccountFilter === 'inactive' ? 'active' : ''} onClick={() => setUserAccountFilter('inactive')}>Konta nieaktywne ({users.filter(u => !u.is_active_account).length})</button>
