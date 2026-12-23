@@ -43,6 +43,7 @@ export default function TechnikaPage() {
   const router = useRouter();
   const sb = useMemo(() => getSupabase(), []);
   const [items, setItems] = useState([]);
+  const [openExerciseId, setOpenExerciseId] = useState(null);
   const [activeVideo, setActiveVideo] = useState(null);
   const [videoPortalReady, setVideoPortalReady] = useState(false);
   useEffect(() => { setVideoPortalReady(true); }, []);
@@ -143,13 +144,13 @@ export default function TechnikaPage() {
           <label className="exercise-search"><span>Szukaj ćwiczenia</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Np. pompki, plank…" /></label>
         </div>
         {loading ? <p className="hint">Ładuję ćwiczenia…</p> : filtered.length ? <div className="exercise-grid">
-          {filtered.map((x, index) => <details className="exercise-card exercise-accordion" key={x.id}>
-            <summary className="exercise-list-summary">
+          {filtered.map((x, index) => <details className="exercise-card exercise-accordion" key={x.id} open={openExerciseId === x.id}>
+            <summary className="exercise-list-summary" onClick={event => { event.preventDefault(); setOpenExerciseId(current => current === x.id ? null : x.id); }}>
               <div>
                 <h3>{group === 'core' ? `${index + 1}. ` : ''}{x.name}</h3>
                 <p className="exercise-reps">{x.reps_min}–{x.reps_max} {x.target_unit === 'seconds' ? 'sekund' : 'powtórzeń'}</p>
               </div>
-              <span className="exercise-expand-icon" aria-hidden="true">⌄</span>
+              <span className="exercise-expand-icon" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="m5 7.5 5 5 5-5" /></svg></span>
             </summary>
             <div className="exercise-details-content">
               {x.photo1_url || x.photo2_url ? <div className="training-media">{x.photo1_url && <img src={x.photo1_url} alt={x.name} loading="lazy" />}{x.photo2_url && <img src={x.photo2_url} alt={x.name + ' — drugi etap'} loading="lazy" />}</div> : null}
