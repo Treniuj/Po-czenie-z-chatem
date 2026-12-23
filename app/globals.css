@@ -5373,23 +5373,24 @@ body.training-modal-scroll-locked{
   .hero .wrap>div:first-child{display:contents}
   .hero h1{display:none}
   .hero .lead{grid-row:1;margin:0 0 2px;max-width:none;font-size:17px;line-height:1.48}
+  .hero .price{grid-row:2;gap:10px;width:100%;align-items:stretch}
+  .hero .price>.btn{align-self:flex-start}
+  .hero #launch-price{width:100%;min-width:0}
   .hero-visual.hero-phones{
-    grid-row:2;
-    width:100%;
-    max-width:none;
-    margin:0;
-    justify-self:stretch;
+    grid-row:3;
+    width:82%;
+    max-width:430px;
+    margin:0 auto;
+    justify-self:center;
   }
   .hero-visual.hero-phones img{
+    display:block;
     width:100%;
     max-width:100%;
     height:auto;
-    margin:0;
+    margin:0 auto;
     filter:drop-shadow(0 10px 18px rgba(20,12,22,.10));
   }
-  .hero .price{grid-row:3;gap:10px;width:100%;align-items:stretch}
-  .hero .price>.btn{align-self:flex-start}
-  .hero #launch-price{width:100%;min-width:0}
   .hero .age-note{grid-row:4;margin-top:0}
 }
 @media(max-width:600px){
