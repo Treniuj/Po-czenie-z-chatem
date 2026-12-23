@@ -957,9 +957,14 @@ export default function TreningPage() {
     if (busy) return;
     const previous = skipped;
     const next = skipped.includes(id) ? skipped.filter((item) => item !== id) : [...skipped, id];
+    setBusy(true);
     setSkipped(next);
-    const saved = await saveSession({ skippedIds: next });
-    if (!saved) setSkipped(previous);
+    try {
+      const saved = await saveSession({ skippedIds: next });
+      if (!saved) setSkipped(previous);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function finishWorkout(setsOverride = null, force = false, draftsOverride = null) {
