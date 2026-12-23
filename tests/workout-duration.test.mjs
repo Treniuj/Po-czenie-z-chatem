@@ -23,12 +23,12 @@ test('subtracts the currently active pause as well as previous pauses', () => {
 test('reconstructs the 10-minute pause when the browser slept through the auto-pause timer', () => {
   const hiddenAt = start + 600_000;
   const finishedAt = hiddenAt + 10 * 60_000 + 2 * 60 * 60_000 + 30 * 60_000;
-  assert.equal(calculateWorkoutDurationSeconds(start, finishedAt, { hiddenAt }), 600);
+  assert.equal(calculateWorkoutDurationSeconds(start, finishedAt, { hiddenAt }), 1200);
 });
 
 test('does not subtract a pause before the 10-minute threshold', () => {
   const hiddenAt = start + 600_000;
-  assert.equal(calculateWorkoutDurationSeconds(start, hiddenAt + 9 * 60_000, { hiddenAt }), 600);
+  assert.equal(calculateWorkoutDurationSeconds(start, hiddenAt + 9 * 60_000, { hiddenAt }), 1140);
 });
 
 test('never returns a negative duration', () => {
