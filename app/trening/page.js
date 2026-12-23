@@ -1017,18 +1017,31 @@ export default function TreningPage() {
       }
       const finishTime = Date.now();
       const durationSessionData = { ...(activeWorkout.session_data || {}) };
+      let pauseDurationToAdd = 0;
       if (durationSessionData.autoPaused && durationSessionData.pausedAt) {
         const pausedAtMs = Date.parse(durationSessionData.pausedAt);
-        if (Number.isFinite(pausedAtMs)) durationSessionData.pausedDurationMs = (Number(durationSessionData.pausedDurationMs) || 0) + Math.max(0, finishTime - pausedAtMs);
+        if (Number.isFinite(pausedAtMs)) pauseDurationToAdd = Math.max(0, finishTime - pausedAtMs);
       }
       const duration = calculateWorkoutDurationSeconds(activeWorkout.started_at, finishTime, durationSessionData);
+      const completedSessionData = {
+        ...durationSessionData,
+        pausedDurationMs: (Number(durationSessionData.pausedDurationMs) || 0) + pauseDurationToAdd,
+        activeExerciseId: exercises[activeIndex]?.id || null,
+        skippedIds: skipped,
+        restSeconds,
+        circuitRound,
+        pendingTransition: null,
+        autoPaused: false,
+        pausedAt: null,
+        hiddenAt: null,
+      };
       const { error } = await sb.from('workouts').update({
         status: 'completed',
         completed_at: new Date().toISOString(),
         duration_seconds: duration,
         note,
         mode,
-        session_data: { ...durationSessionData, activeExerciseId: exercises[activeIndex]?.id || null, skippedIds: skipped, restSeconds, circuitRound, pendingTransition: null, autoPaused: false, pausedAt: null, hiddenAt: null },
+        session_data: completedSessionData,
         updated_at: new Date().toISOString(),
       }).eq('id', activeWorkout.id);
       if (error) throw error;
