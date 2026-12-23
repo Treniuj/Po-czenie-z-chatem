@@ -16,6 +16,7 @@ export default function StartTreninguPage() {
   const [pushups, setPushups] = useState('');
   const [coreReps, setCoreReps] = useState('');
   const [coreExercises, setCoreExercises] = useState([]);
+  const [exerciseDetails, setExerciseDetails] = useState([]);
   const [coreExerciseId, setCoreExerciseId] = useState('');
   const [pullupVariant, setPullupVariant] = useState(ONBOARDING_PATHS.pullup[5].id);
   const [pushupVariant, setPushupVariant] = useState(ONBOARDING_PATHS.pushup[4].id);
@@ -50,7 +51,9 @@ export default function StartTreninguPage() {
           .eq('published', true).order('name');
         if (coreError) throw coreError;
         if (cancelled) return;
-        const availableCore = (coreRows || []).filter(item => item.category?.name === 'Brzuch');
+        const publishedExercises = coreRows || [];
+        const availableCore = publishedExercises.filter(item => item.category?.name === 'Brzuch');
+        setExerciseDetails(publishedExercises);
         setCoreExercises(availableCore);
         setCoreExerciseId(availableCore[0]?.id || '');
         setUserId(user.id);
@@ -64,6 +67,26 @@ export default function StartTreninguPage() {
     })();
     return () => { cancelled = true; };
   }, [router, sb]);
+
+  function getVideoEmbed(url) {
+    try {
+      const parsed = new URL(url);
+      const parts = parsed.pathname.split('/').filter(Boolean);
+      const id = parsed.hostname.includes('youtu.be') ? parts[0] : parsed.searchParams.get('v') || (['shorts', 'embed'].includes(parts[0]) ? parts[1] : null);
+      return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    } catch { return null; }
+  }
+
+  function Technique({ exerciseId, fallback }) {
+    const exercise = exerciseDetails.find(item => item.id === exerciseId);
+    const video = exercise?.video_url ? getVideoEmbed(exercise.video_url) : null;
+    return <details className="onboarding-technique">
+      <summary>Obejrzyj technikę ćwiczenia</summary>
+      <p>{exercise?.technique || fallback}</p>
+      {video && <div className="onboarding-video"><iframe src={video} title={`Technika: ${exercise?.name || 'ćwiczenie'}`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>}
+      {!exercise?.technique && !video && <a href="/technika/" className="btn ghost small">Otwórz bibliotekę techniki</a>}
+    </details>;
+  }
 
   async function finish(withTest) {
     setError('');
@@ -113,11 +136,7 @@ export default function StartTreninguPage() {
             </select>
             <label htmlFor="baseline-pullups">Liczba powtórzeń</label>
             <input id="baseline-pullups" type="number" min="0" max="100" step="1" inputMode="numeric" value={pullups} onChange={e => setPullups(e.target.value)} />
-            <details className="onboarding-technique">
-              <summary>Obejrzyj technikę ćwiczenia</summary>
-              <p>{ONBOARDING_PATHS.pullup.find(item => item.id === pullupVariant)?.name}. Wykonuj ruch kontrolowanie, bez szarpania i tylko w zakresie, który potrafisz utrzymać poprawnie.</p>
-              <a href="/technika/" className="btn ghost small">Zobacz instrukcje i filmy w bibliotece</a>
-            </details>
+            <Technique exerciseId={pullupVariant} fallback="Wykonuj ruch kontrolowanie, bez szarpania i tylko w zakresie, który potrafisz utrzymać poprawnie." />
           </div>
         </section>
         <section className="onboarding-test-card">
@@ -131,11 +150,7 @@ export default function StartTreninguPage() {
             </select>
             <label htmlFor="baseline-pushups">Liczba powtórzeń</label>
             <input id="baseline-pushups" type="number" min="0" max="100" step="1" inputMode="numeric" value={pushups} onChange={e => setPushups(e.target.value)} />
-            <details className="onboarding-technique">
-              <summary>Obejrzyj technikę ćwiczenia</summary>
-              <p>{ONBOARDING_PATHS.pushup.find(item => item.id === pushupVariant)?.name}. Napnij brzuch, utrzymuj stabilną pozycję ciała i wykonuj każde powtórzenie w kontrolowany sposób.</p>
-              <a href="/technika/" className="btn ghost small">Zobacz instrukcje i filmy w bibliotece</a>
-            </details>
+            <Technique exerciseId={pushupVariant} fallback="Napnij brzuch, utrzymuj stabilną pozycję ciała i wykonuj każde powtórzenie w kontrolowany sposób." />
           </div>
         </section>
         <section className="onboarding-test-card">
@@ -149,11 +164,7 @@ export default function StartTreninguPage() {
             </select>
             <label htmlFor="baseline-core-reps">Liczba powtórzeń lub sekund</label>
             <input id="baseline-core-reps" type="number" min="0" max="100" step="1" inputMode="numeric" value={coreReps} onChange={e => setCoreReps(e.target.value)} />
-            {coreExercises.find(item => item.id === coreExerciseId)?.technique && <details className="onboarding-technique">
-              <summary>Obejrzyj technikę ćwiczenia</summary>
-              <p>{coreExercises.find(item => item.id === coreExerciseId).technique}</p>
-              <a href="/technika/" className="btn ghost small">Zobacz instrukcje i filmy w bibliotece</a>
-            </details>}
+            {coreExerciseId && <Technique exerciseId={coreExerciseId} fallback="Wykonuj ćwiczenie powoli i kontroluj ruch." />}
             {!coreExercises.length && <p className="onboarding-note">Nie znaleźliśmy jeszcze opublikowanych ćwiczeń na brzuch. Możesz pominąć test i ustawić poziom później.</p>}
           </div>
         </section>
