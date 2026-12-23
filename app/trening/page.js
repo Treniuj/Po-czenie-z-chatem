@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { signExerciseMediaRows } from '../../lib/exercise-media';
+import { sortCoreExercises, getCoreExerciseNumber } from '../../lib/core-exercise-order.mjs';
 import { WORKOUT_AUTO_PAUSE_MS, shouldAutoPause } from '../../lib/workout-auto-pause.mjs';
 
 const WORKOUT_AUTO_FINISH_MS = 2 * 60 * 60 * 1000;
@@ -44,7 +45,7 @@ const PROGRESSION_IDS = {
   podciaganie: ['dc635b2c-3def-4728-bdc4-42061d5c6544','8df7f261-d5ad-44f8-ab70-39bb4675b59d','da80ce1a-c212-4e85-ace5-5b5c85cb1d75','cbd9a559-dc87-4acc-aec0-fb04b8839043','f561c802-aaa7-40e4-b2db-4099b23a8298','3405570e-2471-417b-8889-10b3b57ed22b','6f854935-736c-4fb5-9bbc-3e682e80754c','9437fa1f-11b0-4253-893e-adbe6024b032'],
   pompki: ['4dea66a6-70dc-4119-8ccc-e2a191149010','f904c3e8-33d2-4604-ba9f-b1b5d71db9f0','12f63cfa-e18b-40fe-b35e-d5e98de219dc','5d68787b-b6a9-48c2-843a-c4212cc14713','69d2ad9d-5e24-40ba-907b-7f62111c4241','ad732a92-eec2-4bc5-8694-0d3f64a46597','770e593c-5f6b-4877-83ab-4193e9ece9bc','ce00e7c3-f849-4edc-a408-a8ba61cb99af'],
   nogi: ['d79e391f-d0f6-4ebb-9886-21b743b8bd04','60117ca8-1a15-4c3f-8eb3-b463346a5097','003d34cb-1c64-4422-9d03-c3fbc152f7be','c5d84e3d-f56f-4ab9-9710-0a764117fe6a','64a4e85c-d164-4842-97c5-2625ff19ca77'],
-  brzuch: ['fd73fa04-a1d2-44ae-92e1-c40ef7382331','950c5739-0fcd-497d-ad63-3e616ace2766','6ed0f09a-6e62-4c87-86f3-f5c5645b29e4','ae3e289e-0298-45e4-820c-0f7c78da52b5','5726c337-d4aa-4c5d-85ec-a50fb3a3a243','1180ba11-0bd3-4f2c-a75a-d9133d9e42b0','8628dfd8-5553-4b56-a0f8-e03d27da3be8','8a2c38ad-3674-4511-be34-7dbab3f41092']
+  brzuch: ['8da837f5-f13c-41d2-bc25-8e86e80b1b67','fd73fa04-a1d2-44ae-92e1-c40ef7382331','1532ad59-c998-431e-9ab0-50a4ab4b89ac','6ed0f09a-6e62-4c87-86f3-f5c5645b29e4','2b9bc06d-bbe7-4f3e-910f-3715794ff891','1ed560a3-a93b-45ee-a218-dfb58134ebec','950c5739-0fcd-497d-ad63-3e616ace2766','46108649-a403-406d-b3ff-20b6ebf6cc56','ae3e289e-0298-45e4-820c-0f7c78da52b5']
 };
 const DEFAULT_PROGRESSION = {
   progression_pullup_id: '3405570e-2471-417b-8889-10b3b57ed22b',
@@ -1284,7 +1285,7 @@ export default function TreningPage() {
                 const {data:{user}}=await sb.auth.getUser();
                 if(user){const {error}=await sb.from('profiles').update({[field]:value}).eq('id',user.id);if(error)setState(s=>({...s,error:'Nie udało się zapisać wybranego poziomu.'}));}
               }}>
-                {(PROGRESSION_IDS[category] || []).map(id => {const item=exerciseOptions.find(x=>x.id===id);return item?<option key={id} value={id}>{item.name}</option>:null;})}
+                {(PROGRESSION_IDS[category] || []).map((id, index) => {const item=exerciseOptions.find(x=>x.id===id);return item?<option key={id} value={id}>{category === 'brzuch' ? `${index + 1}. ` : ''}{item.name}</option>:null;})}
               </select>
             </label>)}
             </div>
@@ -1371,7 +1372,7 @@ export default function TreningPage() {
                       <span>Zmień ćwiczenie</span>
                     </summary>
                     <div className="training-action-content">
-                      <label className="training-exercise-change"><span className="training-exercise-change-title">Wybierz inny wariant</span><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy || Boolean(pendingTransition)} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+                      <label className="training-exercise-change"><span className="training-exercise-change-title">Wybierz inny wariant</span><select aria-label="Wybierz inne ćwiczenie" value={currentExercise.exercise.id} disabled={busy || Boolean(pendingTransition)} onChange={e => changeExercise(currentExercise.id, e.target.value)}><option value={currentExercise.exercise.id}>{currentExercise.exercise.name} · aktualne</option>{sortCoreExercises(exerciseOptions.filter(item => item.category_id && item.category_id === currentExercise.exercise.category_id && item.id !== currentExercise.exercise.id)).map(item => <option key={item.id} value={item.id}>{getCoreExerciseNumber(item.id) ? `${getCoreExerciseNumber(item.id)}. ` : ''}{item.name}</option>)}</select></label>
                       
                     </div>
                   </details>
