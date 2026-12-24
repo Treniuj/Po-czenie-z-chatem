@@ -33,6 +33,30 @@ export default function NoweHaslo() {
 
     (async () => {
       try {
+        // Supabase may return a recovery session in the URL fragment (implicit flow).
+        // Restore it explicitly before checking the session so the form does not race
+        // the global auth listener during the redirect from the email link.
+        const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+        const hashType = hashParams.get('type');
+        if (recoveryFlow && hashType === 'recovery' && accessToken && refreshToken) {
+          const { data: restored, error: restoreError } = await sb.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (restoreError) throw restoreError;
+          if (!active) return;
+          if (!restored?.session) throw new Error('Nie udało się odtworzyć sesji odzyskiwania.');
+          setReady(true);
+          setChecking(false);
+          window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+          return;
+        }
+
+        const hashError = hashParams.get('error_description');
+        if (hashError) throw new Error(hashError.replace(/\\+/g, ' '));
+
         const code = params.get('code');
         if (code) {
           const { error: exchangeError } = await sb.auth.exchangeCodeForSession(code);
