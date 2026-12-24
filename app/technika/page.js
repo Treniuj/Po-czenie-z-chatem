@@ -2,7 +2,7 @@
 
 import { createPortal } from 'react-dom';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
@@ -44,9 +44,20 @@ export default function TechnikaPage() {
   const sb = useMemo(() => getSupabase(), []);
   const [items, setItems] = useState([]);
   const [openExerciseId, setOpenExerciseId] = useState(null);
+  const exerciseRefs = useRef({});
   const [activeVideo, setActiveVideo] = useState(null);
   const [videoPortalReady, setVideoPortalReady] = useState(false);
   useEffect(() => { setVideoPortalReady(true); }, []);
+  useEffect(() => {
+    if (!openExerciseId) return;
+    const exercise = exerciseRefs.current[openExerciseId];
+    if (!exercise) return;
+    const target = exercise.querySelector('.training-media') || exercise.querySelector('.exercise-details-content') || exercise;
+    const frame = requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [openExerciseId]);
   useEffect(() => {
     if (!activeVideo || !videoPortalReady) return;
     const previousOverflow = document.body.style.overflow;
@@ -144,7 +155,7 @@ export default function TechnikaPage() {
           <label className="exercise-search"><span>Szukaj ćwiczenia</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Np. pompki, plank…" /></label>
         </div>
         {loading ? <p className="hint">Ładuję ćwiczenia…</p> : filtered.length ? <div className="exercise-grid">
-          {filtered.map((x, index) => <details className="exercise-card exercise-accordion" key={x.id} open={openExerciseId === x.id}>
+          {filtered.map((x, index) => <details className="exercise-card exercise-accordion" key={x.id} ref={node => { if (node) exerciseRefs.current[x.id] = node; else delete exerciseRefs.current[x.id]; }} open={openExerciseId === x.id}>
             <summary className="exercise-list-summary" onClick={event => { event.preventDefault(); setOpenExerciseId(current => current === x.id ? null : x.id); }}>
               <div>
                 <h3>{group === 'core' ? `${index + 1}. ` : ''}{x.name}</h3>
