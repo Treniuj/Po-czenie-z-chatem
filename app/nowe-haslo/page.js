@@ -106,7 +106,15 @@ export default function NoweHaslo() {
     try {
       const { error: updateError } = await getSupabase().auth.updateUser({ password });
       if (updateError) {
-        setError('Nie udało się zmienić hasła. Poproś o nowy link i spróbuj ponownie.');
+        const code = updateError.code || '';
+        const message = (updateError.message || '').toLowerCase();
+        if (code === 'same_password' || message.includes('different from the old password')) {
+          setError('Wybierz hasło inne niż obecne.');
+        } else if (code === 'weak_password' || message.includes('password should be')) {
+          setError('To hasło jest zbyt słabe. Wybierz inne, trudniejsze hasło.');
+        } else {
+          setError('Nie udało się zmienić hasła. Link mógł wygasnąć — wyślij nowy.');
+        }
         return;
       }
       setDone(true);
