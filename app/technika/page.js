@@ -52,11 +52,22 @@ export default function TechnikaPage() {
     if (!openExerciseId) return;
     const exercise = exerciseRefs.current[openExerciseId];
     if (!exercise) return;
-    const target = exercise.querySelector('.training-media') || exercise.querySelector('.exercise-details-content') || exercise;
-    const frame = requestAnimationFrame(() => {
-      target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+    // Scroll the whole accordion card, not only its image. This keeps the
+    // exercise title visible and places the expanded content below it.
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => {
+      secondFrame = requestAnimationFrame(() => {
+        exercise.scrollIntoView({
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          block: 'start',
+          inline: 'nearest',
+        });
+      });
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(secondFrame);
+    };
   }, [openExerciseId]);
   useEffect(() => {
     if (!activeVideo || !videoPortalReady) return;
