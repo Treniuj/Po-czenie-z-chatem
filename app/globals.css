@@ -3907,6 +3907,7 @@ body.training-modal-scroll-locked{
 .exercise-accordion .exercise-list-summary .exercise-reps{margin:0;font-size:12px}
 .exercise-expand-icon{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#fff0f6;color:var(--pink-dark);font-size:21px;line-height:1;transition:transform .2s}
 .exercise-accordion[open] .exercise-expand-icon{transform:rotate(180deg)}
+.exercise-accordion{scroll-margin-top:16px}
 .exercise-details-content{padding:0 17px 17px;border-top:1px solid #f0edf1}
 .exercise-details-content .training-media{margin:14px 0}
 .exercise-details-content .exercise-technique{font-size:14px;line-height:1.65}
