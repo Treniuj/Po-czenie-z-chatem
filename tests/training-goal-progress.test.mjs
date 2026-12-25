@@ -51,3 +51,26 @@ test('classic exercise record is reported as the actual end-goal progress', () =
   assert.equal(result.finalBest, 11);
   assert.equal(result.percent, 73);
 });
+
+
+test('explicitly selected progression overrides a later recorded progression', () => {
+  const easierPullup = 'da80ce1a-c212-4e85-ace5-5b5c85cb1d75';
+  const laterPullup = '3405570e-2471-417b-8889-10b3b57ed22b';
+  const sets = [{ exercise_id: laterPullup, reps: 8, value_unit: 'reps' }];
+  const exercises = [
+    { id: easierPullup, name: 'Podciąganie australijskie', reps_max: 12, target_unit: 'reps' },
+    { id: laterPullup, name: 'Podciąganie z gumą', reps_max: 10, target_unit: 'reps' },
+  ];
+  const result = buildTrainingJourney('pullup', sets, exercises, easierPullup);
+  assert.equal(result.stageIndex, 2);
+  assert.equal(result.stageName, 'Podciąganie australijskie');
+  assert.equal(result.best, 0);
+});
+
+test('without an explicit selection, journey still detects the furthest recorded progression', () => {
+  const laterPullup = '3405570e-2471-417b-8889-10b3b57ed22b';
+  const sets = [{ exercise_id: laterPullup, reps: 8, value_unit: 'reps' }];
+  const result = buildTrainingJourney('pullup', sets, [{ id: laterPullup, name: 'Podciąganie z gumą', reps_max: 10 }], '');
+  assert.equal(result.stageIndex, 5);
+  assert.equal(result.stageName, 'Podciąganie z gumą');
+});
