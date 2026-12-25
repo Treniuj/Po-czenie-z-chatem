@@ -46,6 +46,7 @@ export default function PostepyPage() {
   const [workouts, setWorkouts] = useState([]);
   const [workoutSets, setWorkoutSets] = useState([]);
   const [profileProgressions, setProfileProgressions] = useState({});
+  const [savingProgression, setSavingProgression] = useState('');
   const [baseline, setBaseline] = useState({ pullup: null, pushup: null, testedAt: null });
   const [trendExerciseId, setTrendExerciseId] = useState('');
   const [exerciseId, setExerciseId] = useState('');
@@ -274,6 +275,25 @@ export default function PostepyPage() {
     if (deleteError) setError(deleteError.message); else await load();
   }
 
+  async function changeProgression(kind, exerciseId) {
+    const column = kind === 'pullup' ? 'progression_pullup_id' : 'progression_pushup_id';
+    setSavingProgression(kind);
+    setError('');
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session?.user) return router.replace('/logowanie/');
+      const { error: updateError } = await sb.from('profiles')
+        .update({ [column]: exerciseId })
+        .eq('id', session.user.id);
+      if (updateError) throw updateError;
+      setProfileProgressions(current => ({ ...current, [kind]: exerciseId }));
+    } catch (e) {
+      setError(e.message || 'Nie udało się zmienić wariantu ćwiczenia.');
+    } finally {
+      setSavingProgression('');
+    }
+  }
+
   if (locked) return <AuthShell wide><section className="training-card"><h1>Postępy i cele są zablokowane</h1><p className="hint">Udostępniam Ci zapisywanie celów i śledzenie postępów po wykupieniu dostępu. Po zakupie użyj tego samego adresu e-mail, co przy logowaniu, i odśwież tę stronę.</p>{checkoutUrl ? <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp, 89 zł / 365 dni</a> : <p className="hint">Link do płatności jest chwilowo niedostępny.</p>}<p><Link href="/panel/">Wróć do panelu</Link></p></section></AuthShell>;
 
   return (
@@ -324,7 +344,25 @@ export default function PostepyPage() {
               {[pullupJourney, pushupJourney].map((journey) => journey && (
                 <article className="progress-journey" key={journey.title}>
                   <div className="progress-journey-head"><div><h3>{journey.goalLabel}</h3></div><span className="progress-journey-step">ETAP {journey.stageIndex + 1}/7</span></div>
-                  <div className="progress-journey-current"><span>Najwyższy wybrany / zapisany wariant</span><strong>{journey.stageName}</strong></div>
+                  <div className="progress-journey-current">
+                    <span>Aktualny wariant</span>
+                    <strong>{journey.stageName}</strong>
+                    <label style={{ display: 'block', marginTop: 14, fontWeight: 700, fontSize: 13 }}>
+                      Zmień wariant
+                      <select
+                        value={profileProgressions[journey.title === 'Podciąganie' ? 'pullup' : 'pushup'] || journey.ids[journey.stageIndex]}
+                        onChange={event => changeProgression(journey.title === 'Podciąganie' ? 'pullup' : 'pushup', event.target.value)}
+                        disabled={savingProgression === (journey.title === 'Podciąganie' ? 'pullup' : 'pushup')}
+                        style={{ display: 'block', width: '100%', marginTop: 8, padding: '12px 14px', border: '1px solid #e5dce2', borderRadius: 12, background: '#fff', color: '#171717', font: 'inherit' }}
+                      >
+                        {journey.ids.map(id => {
+                          const option = exercises.find(item => item.id === id);
+                          return option ? <option key={id} value={id}>{option.name}</option> : null;
+                        })}
+                      </select>
+                    </label>
+                    {savingProgression === (journey.title === 'Podciąganie' ? 'pullup' : 'pushup') && <small>Zapisywanie wyboru…</small>}
+                  </div>
                   {journey.hasRecord ? <>
                     <div className="progress-journey-result"><strong>{journey.best} {journey.stageName.toLowerCase().includes('zwis') ? 's' : 'powt.'}</strong><span>Najlepszy zapis w tym wariancie</span></div>
                     <div className="progress-journey-track"><span style={{ width: journey.percent + '%' }} /></div>
