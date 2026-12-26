@@ -61,3 +61,21 @@ test('a new manual grant restores access after the revocation marker is removed'
   const rows = [{ source: 'manual', starts_at: '2026-12-01T00:00:00.000Z', ends_at: '2027-12-01T00:00:00.000Z' }];
   assert.equal(hasActiveAccess(rows, now), true);
 });
+
+
+test('legacy revoked marker blocks an older still-active Ecomfly period', () => {
+  const rows = [
+    { source: 'ecomfly', starts_at: '2026-12-23T10:35:44.679Z', ends_at: '2027-12-23T10:35:44.679Z' },
+    { source: 'revoked', starts_at: '2026-12-23T10:35:44.679Z', ends_at: '2026-12-26T10:43:20.620Z' },
+  ];
+  assert.equal(hasActiveAccess(rows, Date.parse('2026-12-26T11:00:00.000Z')), false);
+});
+
+test('a genuinely newer Ecomfly purchase restores access after a legacy revocation', () => {
+  const rows = [
+    { source: 'ecomfly', starts_at: '2026-12-23T10:35:44.679Z', ends_at: '2027-12-23T10:35:44.679Z' },
+    { source: 'revoked', starts_at: '2026-12-23T10:35:44.679Z', ends_at: '2026-12-26T10:43:20.620Z' },
+    { source: 'ecomfly', starts_at: '2026-12-26T11:00:00.000Z', ends_at: '2027-12-26T11:00:00.000Z' },
+  ];
+  assert.equal(hasActiveAccess(rows, Date.parse('2026-12-26T11:01:00.000Z')), true);
+});
