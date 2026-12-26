@@ -443,7 +443,7 @@ export default function AdminPage() {
     if (!accessEditor || saving) return;
     let body;
     if (accessEditMode === 'date') {
-      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(accessEditDate) || Number.isNaN(Date.parse(accessEditDate + 'T23:59:59'))) { setUsersError('Wybierz prawidłową datę.'); return; }
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(accessEditDate) || (() => { const d = new Date(accessEditDate + 'T12:00:00'); return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== accessEditDate; })()) { setUsersError('Wybierz prawidłową datę.'); return; }
       body = { action: 'edit_access', user_id: accessEditor.id, mode: 'date', ends_at: new Date(accessEditDate + 'T23:59:59').toISOString() };
     } else {
       const days = Number(accessEditDays);
