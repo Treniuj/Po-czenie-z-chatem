@@ -67,6 +67,13 @@ Deno.serve(async (req: Request) => {
       if (error) return new Response(JSON.stringify({ error: "Could not update expired access" }), { status: 500, headers: cors });
       return new Response(JSON.stringify({ access: false, expired: true }), { headers: cors });
     }
+    // A genuinely newer Ecomfly purchase supersedes an older manual admin override.
+    const { data: override } = await admin.from("access_periods").select("id,starts_at")
+      .eq("user_id", user.id).eq("source", "admin_override").maybeSingle();
+    if (override && starts.getTime() > Date.parse(override.starts_at)) {
+      const { error: clearOverrideError } = await admin.from("access_periods").delete().eq("id", override.id);
+      if (clearOverrideError) return new Response(JSON.stringify({ error: "Could not apply newer purchase access" }), { status: 500, headers: cors });
+    }
     const externalRef = [product, user.email.toLowerCase(), starts.toISOString()].join(":");
     const { error } = await admin.from("access_periods").upsert({
       user_id: user.id, starts_at: starts.toISOString(), ends_at: ends.toISOString(),
