@@ -79,3 +79,12 @@ test('a genuinely newer Ecomfly purchase restores access after a legacy revocati
   ];
   assert.equal(hasActiveAccess(rows, Date.parse('2026-12-26T11:01:00.000Z')), true);
 });
+
+
+test('read-only history does not grant paid training access to revoked or expired users', () => {
+  const revoked = [{ source: 'revoked', starts_at: '2026-12-01T00:00:00.000Z', ends_at: '2026-12-08T12:00:00.000Z' }];
+  const expired = [{ source: 'ecomfly', starts_at: '2025-01-01T00:00:00.000Z', ends_at: '2026-01-01T00:00:00.000Z' }];
+  assert.equal(canAccessPlatform({ accessRows: revoked, now }), false);
+  assert.equal(canAccessPlatform({ accessRows: expired, now }), false);
+  assert.equal(canAccessPlatform({ isAdmin: true, accessRows: [], now }), true);
+});

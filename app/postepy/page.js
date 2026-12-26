@@ -55,6 +55,7 @@ export default function PostepyPage() {
   const [dueDate, setDueDate] = useState('');
   const [saving, setSaving] = useState(false);
   const [locked, setLocked] = useState(false);
+  const [hasAccess, setHasAccess] = useState(false);
   const checkoutUrl = process.env.NEXT_PUBLIC_ECOMFLY_CHECKOUT_URL || 'https://ecomfly.shop/c/h7ktucjt';
 
   async function load() {
@@ -69,12 +70,12 @@ export default function PostepyPage() {
       if (accessError) throw accessError;
       const now = Date.now();
       const hasAccess = hasActiveAccess(accessRows, now);
-      if (!hasAccess) { setLocked(true); setLoading(false); return; }
+      setHasAccess(hasAccess);
     }
 
     const [{ data: goalRows, error: goalError }, { data: exerciseRows, error: exerciseError }, { data: profileRow, error: profileError }] = await Promise.all([
       sb.from('goals').select('id, target_reps, achieved_at, created_at, due_date, exercise:exercises(id,name,target_unit)').eq('user_id', session.user.id).order('created_at', { ascending: false }).range(0, PAGE_SIZE - 1),
-      sb.from('exercises').select('id,name,target_unit,reps_max').eq('published', true).order('name'),
+      hasAccess ? sb.from('exercises').select('id,name,target_unit,reps_max').eq('published', true).order('name') : Promise.resolve({data:[],error:null}),
       sb.from('profiles').select('progression_pullup_id,progression_pushup_id,baseline_pullup_reps,baseline_pushup_reps,baseline_tested_at').eq('id', session.user.id).maybeSingle()
     ]);
     if (goalError || exerciseError || profileError) throw goalError || exerciseError || profileError;
@@ -309,7 +310,7 @@ export default function PostepyPage() {
           <Link className="btn ghost small" href="/panel/">Wróć do panelu →</Link>
         </div>
 
-        {error && <div className="msg err" role="alert">{error}</div>}
+        {!hasAccess&&<div className="dashboard-access-detail"><div><h3>Dostęp do treningów jest nieaktywny</h3><p>Twoje wyniki, statystyki i cele pozostają dostępne do przeglądania. Zapisywanie zmian i nowe funkcje treningowe są zablokowane.</p></div><Link className="btn ghost small" href="/kalendarz/">Otwórz kalendarz →</Link></div>}{error && <div className="msg err" role="alert">{error}</div>}
         {loading ? <p className="hint">Ładuję Twoje wyniki…</p> : <>
           <section className="progress-overview">
             <div className="progress-overview-heading">
@@ -353,7 +354,7 @@ export default function PostepyPage() {
                       <select
                         value={profileProgressions[journey.title === 'Podciąganie' ? 'pullup' : 'pushup'] || journey.ids[journey.stageIndex]}
                         onChange={event => changeProgression(journey.title === 'Podciąganie' ? 'pullup' : 'pushup', event.target.value)}
-                        disabled={savingProgression === (journey.title === 'Podciąganie' ? 'pullup' : 'pushup')}
+                        disabled={!hasAccess || savingProgression === (journey.title === 'Podciąganie' ? 'pullup' : 'pushup')}
                         style={{ display: 'block', width: '100%', marginTop: 8, padding: '12px 14px', border: '1px solid #e5dce2', borderRadius: 12, background: '#fff', color: '#171717', font: 'inherit' }}
                       >
                         {journey.ids.map(id => {
@@ -461,7 +462,7 @@ export default function PostepyPage() {
                   <div className="progress-goal-top"><div><strong>{goal.exercise?.name || 'Ćwiczenie'}</strong><span>Cel: {formatValue(goal.target_reps, unit)}</span></div><span className="progress-goal-status">{goal.achieved_at ? 'Osiągnięty' : reachedByTraining ? 'Wynik osiągnięty' : 'W trakcie'}</span></div>
                   <div className="progress-goal-progress"><span style={{ width: percent + '%' }} /></div>
                   <div className="progress-goal-bottom"><span>Najlepszy zapis: {formatValue(best, unit)} · {percent}%</span>{goal.due_date && <span>Termin: {new Date(goal.due_date + 'T12:00:00').toLocaleDateString('pl-PL')}</span>}</div>
-                  <div className="progress-goal-actions">{!goal.achieved_at && <button className="btn small" onClick={() => completeGoal(goal.id)}>{reachedByTraining ? 'Potwierdź osiągnięcie' : 'Oznacz jako osiągnięty'}</button>}<button className="btn ghost small" onClick={() => removeGoal(goal.id)}>Usuń</button></div>
+                  {hasAccess&&<div className="progress-goal-actions">{!goal.achieved_at && <button className="btn small" onClick={() => completeGoal(goal.id)}>{reachedByTraining ? 'Potwierdź osiągnięcie' : 'Oznacz jako osiągnięty'}</button>}<button className="btn ghost small" onClick={() => removeGoal(goal.id)}>Usuń</button></div>}
                 </article>;
               })}
               {goalsHasMore && <button className="btn ghost" onClick={loadMoreGoals} disabled={loadingMoreGoals}>{loadingMoreGoals ? 'Ładuję…' : 'Pokaż starsze cele'}</button>}

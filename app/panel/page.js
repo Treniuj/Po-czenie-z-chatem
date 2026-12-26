@@ -155,6 +155,13 @@ export default function Panel() {
             </div>
             <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp <span>→</span></a>
           </section>
+          <section className="dashboard-quick-section">
+            <h2>Twoje zapisane dane</h2>
+            <div className="dashboard-quick-grid">
+              <a className="dashboard-quick-link" href="/kalendarz/"><span>▦</span><div><strong>Kalendarz i historia</strong><small>Przeglądaj ukończone treningi i ich szczegóły</small></div><b>→</b></a>
+              <a className="dashboard-quick-link" href="/postepy/"><span>↗</span><div><strong>Postępy i statystyki</strong><small>Sprawdzaj zapisane wyniki i rekordy</small></div><b>→</b></a>
+            </div>
+          </section>
           <footer className="dashboard-footer"><span>Tren!uj · Twój trening, Twoje tempo.</span><button className="btn ghost small" onClick={logout}>Wyloguj się</button></footer>
         </main>
       </AuthShell>
