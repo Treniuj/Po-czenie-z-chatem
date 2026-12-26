@@ -34,7 +34,7 @@ export default function KalendarzPage(){
   let access=[];
   if(!adminRow){
    const {error:syncError}=await sb.functions.invoke('ecomfly-access',{body:{}});if(syncError)throw new Error('Nie udało się potwierdzić dostępu. Spróbuj ponownie.');
-   const {data,error:accessError}=await sb.from('access_periods').select('starts_at,ends_at').eq('user_id',session.user.id);if(accessError)throw accessError;access=data||[];
+   const {data,error:accessError}=await sb.from('access_periods').select('starts_at,ends_at,source').eq('user_id',session.user.id);if(accessError)throw accessError;access=data||[];
   }
   if(!canAccessPlatform({isAdmin:Boolean(adminRow),accessRows:access,now:Date.now()}))throw new Error('Odblokuję kalendarz po aktywowaniu dostępu do Tren!uj.');
   const [{data:p,error:pe},{data:g,error:ge}]=await Promise.all([
