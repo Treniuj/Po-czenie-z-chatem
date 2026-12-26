@@ -127,7 +127,15 @@ Deno.serve(async (req: Request) => {
     const { data: targetAdmin, error: targetAdminError } = await admin.from("admins").select("user_id").eq("user_id", body.user_id).maybeSingle();
     if (targetAdminError) return new Response(JSON.stringify({ error: "Could not verify target account" }), { status: 500, headers: cors });
     if (targetAdmin) return new Response(JSON.stringify({ error: "Administrator accounts are protected" }), { status: 403, headers: cors });
-    const now = new Date().toISOString();
+    const nowDate = new Date();
+    const now = nowDate.toISOString();
+    const { error: clearOverrideError } = await admin.from("access_periods").delete().eq("user_id", body.user_id).eq("source", "admin_override");
+    if (clearOverrideError) return new Response(JSON.stringify({ error: "Could not clear previous access override" }), { status: 500, headers: cors });
+    const { error: overrideError } = await admin.from("access_periods").insert({
+      user_id: body.user_id, starts_at: now, ends_at: now, source: "admin_override",
+      external_ref: "admin-revoke:" + user.id + ":" + nowDate.getTime(),
+    });
+    if (overrideError) return new Response(JSON.stringify({ error: "Could not save access revocation" }), { status: 500, headers: cors });
     const { data: revoked, error } = await admin.from("access_periods")
       .update({ ends_at: now, source: "revoked" })
       .eq("user_id", body.user_id)
