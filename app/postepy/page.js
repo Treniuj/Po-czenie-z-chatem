@@ -75,7 +75,6 @@ export default function PostepyPage() {
       }
     }
     setHasAccess(accessActive);
-    }
 
     const [{ data: goalRows, error: goalError }, { data: exerciseRows, error: exerciseError }, { data: profileRow, error: profileError }] = await Promise.all([
       sb.from('goals').select('id, target_reps, achieved_at, created_at, due_date, exercise:exercises(id,name,target_unit)').eq('user_id', session.user.id).order('created_at', { ascending: false }).range(0, PAGE_SIZE - 1),
