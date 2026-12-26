@@ -66,11 +66,13 @@ export default function PostepyPage() {
     let accessActive = Boolean(adminRow);
     if (!adminRow) {
       const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
-      if (syncError) throw new Error('Nie udało się potwierdzić płatności. Odśwież stronę za chwilę.');
-      const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at, ends_at, source').eq('user_id', session.user.id).order('ends_at', { ascending: false });
-      if (accessError) throw accessError;
-      const now = Date.now();
-      accessActive = hasActiveAccess(accessRows, now);
+      if (!syncError) {
+        const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at, ends_at, source').eq('user_id', session.user.id).order('ends_at', { ascending: false });
+        if (accessError) throw accessError;
+        accessActive = hasActiveAccess(accessRows, Date.now());
+      } else {
+        accessActive = false;
+      }
     }
     setHasAccess(accessActive);
     }

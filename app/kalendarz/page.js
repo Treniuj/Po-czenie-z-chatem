@@ -33,8 +33,9 @@ export default function KalendarzPage(){
   const {data:adminRow,error:adminError}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();if(adminError)throw adminError;
   let access=[];
   if(!adminRow){
-   const {error:syncError}=await sb.functions.invoke('ecomfly-access',{body:{}});if(syncError)throw new Error('Nie udało się potwierdzić dostępu. Spróbuj ponownie.');
-   const {data,error:accessError}=await sb.from('access_periods').select('starts_at,ends_at,source').eq('user_id',session.user.id);if(accessError)throw accessError;access=data||[];
+   const {error:syncError}=await sb.functions.invoke('ecomfly-access',{body:{}});
+   if(!syncError){const {data,error:accessError}=await sb.from('access_periods').select('starts_at,ends_at,source').eq('user_id',session.user.id);if(accessError)throw accessError;access=data||[];}
+   else setError('Nie udało się potwierdzić płatności. Kalendarz pozostaje dostępny tylko do odczytu.');
   }
   const allowed=canAccessPlatform({isAdmin:Boolean(adminRow),accessRows:access,now:Date.now()});
   const [{data:p,error:pe},{data:g,error:ge}]=await Promise.all([
