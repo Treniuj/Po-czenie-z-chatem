@@ -7,6 +7,7 @@ import { getSupabase } from '../../lib/supabase';
 import { ONBOARDING_PATHS, validateBaseline } from '../../lib/training-onboarding.mjs';
 import { signExerciseMediaRows } from '../../lib/exercise-media';
 import { sortCoreExercises } from '../../lib/core-exercise-order.mjs';
+import { hasActiveAccess } from '../../lib/access-control.mjs';
 
 export default function StartTreninguPage() {
   const router = useRouter();
@@ -36,10 +37,10 @@ export default function StartTreninguPage() {
         if (!adminRow) {
           const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
           if (syncError) throw new Error('Nie udało się potwierdzić płatności. Odśwież stronę i spróbuj ponownie.');
-          const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at,ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(10);
+          const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at,ends_at,source').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(10);
           if (accessError) throw accessError;
           const now = Date.now();
-          const active = (accessRows || []).some(row => new Date(row.starts_at).getTime() <= now && new Date(row.ends_at).getTime() > now);
+          const active = hasActiveAccess(accessRows, now);
           if (!active) { router.replace('/panel/'); return; }
         }
         const { data: profile, error: profileError } = await sb.from('profiles')
