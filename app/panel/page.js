@@ -88,6 +88,9 @@ export default function Panel() {
       setAdmin(!!adminRow);
       setState({ loading: false, email: user.email, nickname: profile?.nickname, trainingLevel: profile?.training_level || 'Początkujący', access: paymentCheckFailed ? null : (effectiveAccess.find(row => new Date(row.starts_at).getTime() <= Date.now() && new Date(row.ends_at).getTime() > Date.now()) || null) });
 
+      // Fail closed: the dashboard itself is a paid area, not just its child pages.
+      if (!adminRow && !accessActive) return;
+
       try {
         const today = dateKey(new Date());
         const { start, end } = weekRange();
@@ -140,6 +143,24 @@ export default function Panel() {
   const { access } = state;
   const hasAccess = Boolean(access && new Date(access.ends_at) > new Date() && new Date(access.starts_at) <= new Date());
   const active = admin || hasAccess;
+
+  if (!admin && !hasAccess) {
+    return (
+      <AuthShell wide>
+        <main className="dashboard dashboard-home">
+          <section className="dashboard-access-detail">
+            <div>
+              <h1>Dostęp do Tren!uj jest nieaktywny</h1>
+              <p>{paymentMessage || 'Twoje uprawnienia zostały odebrane lub okres dostępu wygasł. Aby ponownie korzystać z treningów, aktywuj dostęp.'}</p>
+            </div>
+            <a className="btn" href={checkoutUrl} target="_blank" rel="noreferrer">Kup dostęp <span>→</span></a>
+          </section>
+          <footer className="dashboard-footer"><span>Tren!uj · Twój trening, Twoje tempo.</span><button className="btn ghost small" onClick={logout}>Wyloguj się</button></footer>
+        </main>
+      </AuthShell>
+    );
+  }
+
   const target = dashboard?.weeklyTarget || 3;
   const progress = Math.min(100, Math.round(((dashboard?.completedThisWeek || 0) / target) * 100));
   const next = dashboard?.nextWorkout;

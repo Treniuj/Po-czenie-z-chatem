@@ -47,3 +47,17 @@ test('without an administrator override normal Ecomfly access is unchanged', () 
   const rows = [{ source: 'ecomfly', starts_at: '2026-12-01T00:00:00.000Z', ends_at: '2027-01-01T00:00:00.000Z' }];
   assert.equal(hasActiveAccess(rows, now), true);
 });
+
+
+test('an Ecomfly sync cannot restore access while an expired administrator revocation marker exists', () => {
+  const rows = [
+    { source: 'ecomfly', starts_at: '2026-12-01T00:00:00.000Z', ends_at: '2027-12-01T00:00:00.000Z' },
+    { source: 'admin_override', starts_at: '2026-12-08T12:00:00.000Z', ends_at: '2026-12-08T12:00:00.000Z' },
+  ];
+  assert.equal(hasActiveAccess(rows, now), false);
+});
+
+test('a new manual grant restores access after the revocation marker is removed', () => {
+  const rows = [{ source: 'manual', starts_at: '2026-12-01T00:00:00.000Z', ends_at: '2027-12-01T00:00:00.000Z' }];
+  assert.equal(hasActiveAccess(rows, now), true);
+});
