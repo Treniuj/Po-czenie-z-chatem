@@ -485,7 +485,7 @@ export default function PostepyPage() {
                 <label>Termin (opcjonalnie)<input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} /></label>
                 <button className="btn" disabled={saving || !exerciseId}>{saving ? 'Zapisuję…' : 'Dodaj cel'}</button>
               </form> : <p className="hint">Biblioteka ćwiczeń nie zawiera jeszcze opublikowanych pozycji.</p>}
-            </div>
+            </div>}
           </section>
         </>}
       </main>
