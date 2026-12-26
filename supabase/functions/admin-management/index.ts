@@ -76,6 +76,9 @@ Deno.serve(async (req: Request) => {
     const ends = new Date(starts.getTime() + 365 * 24 * 60 * 60 * 1000);
     const { error } = await admin.from("access_periods").insert({ user_id: body.user_id, starts_at: starts.toISOString(), ends_at: ends.toISOString(), source: "manual" });
     if (error) return new Response(JSON.stringify({ error: "Could not grant access" }), { status: 500, headers: cors });
+    // A deliberate admin grant clears the persistent revocation marker only after the new period is saved.
+    const { error: clearOverrideError } = await admin.from("access_periods").delete().eq("user_id", body.user_id).eq("source", "admin_override");
+    if (clearOverrideError) return new Response(JSON.stringify({ error: "Access was saved but the previous revocation marker could not be cleared" }), { status: 500, headers: cors });
     return new Response(JSON.stringify({ success: true, ends_at: ends.toISOString() }), { headers: cors });
   }
 
