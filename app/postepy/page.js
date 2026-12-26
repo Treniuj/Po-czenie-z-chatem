@@ -7,6 +7,7 @@ import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { getGoalPageRange, hasNextPage } from '../../lib/tracking-pagination.mjs';
 import { buildTrainingJourney } from '../../lib/training-goal-progress.mjs';
+import { hasActiveAccess } from '../../lib/access-control.mjs';
 
 
 const PAGE_SIZE = 20;
@@ -64,10 +65,10 @@ export default function PostepyPage() {
     if (!adminRow) {
       const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
       if (syncError) throw new Error('Nie udało się potwierdzić płatności. Odśwież stronę za chwilę.');
-      const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at, ends_at').eq('user_id', session.user.id).order('ends_at', { ascending: false }).limit(10);
+      const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at, ends_at, source').eq('user_id', session.user.id).order('ends_at', { ascending: false }).limit(10);
       if (accessError) throw accessError;
       const now = Date.now();
-      const hasAccess = (accessRows || []).some(a => new Date(a.starts_at).getTime() <= now && new Date(a.ends_at).getTime() > now);
+      const hasAccess = hasActiveAccess(accessRows, now);
       if (!hasAccess) { setLocked(true); setLoading(false); return; }
     }
 
