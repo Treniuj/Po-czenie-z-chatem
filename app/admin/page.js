@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
+import { effectiveAccessRows } from '../../lib/access-control.mjs';
 import { getExerciseMediaStoragePath, signExerciseMediaRows } from '../../lib/exercise-media';
 import { sortCoreExercises, getCoreExerciseNumber } from '../../lib/core-exercise-order.mjs';
 
@@ -645,7 +646,8 @@ export default function AdminPage() {
       </div>
       <div className="admin-users-list">{users.filter(u => userAccountFilter === 'active' ? u.is_active_account : !u.is_active_account).map(u => {
         const now = Date.now();
-        const periods = Array.isArray(u.access) ? [...u.access].sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)) : [];
+        const allPeriods = Array.isArray(u.access) ? [...u.access].sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)) : [];
+        const periods = effectiveAccessRows(allPeriods).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
         const active = periods.filter(a => new Date(a.starts_at).getTime() <= now && new Date(a.ends_at).getTime() > now);
         const upcoming = periods.find(a => new Date(a.starts_at).getTime() > now);
         const latest = periods[periods.length - 1];
@@ -665,7 +667,7 @@ export default function AdminPage() {
               : upcoming ? <p>Dostęp od <strong>{new Date(upcoming.starts_at).toLocaleDateString('pl-PL')}</strong> do <strong>{new Date(upcoming.ends_at).toLocaleDateString('pl-PL')}</strong></p>
               : latest ? <p>Ostatni dostęp wygasł: <strong>{new Date(latest.ends_at).toLocaleDateString('pl-PL')}</strong></p>
               : <p>To konto nie ma przypisanego okresu dostępu.</p>}
-            {periods.length > 1 && <details><summary>Historia dostępu ({periods.length})</summary>{periods.map((a, i) => <p key={i}>{new Date(a.starts_at).toLocaleDateString('pl-PL')} – {new Date(a.ends_at).toLocaleDateString('pl-PL')} · {a.source || 'manual'}</p>)}</details>}
+            {allPeriods.length > 1 && <details><summary>Historia dostępu ({allPeriods.length})</summary>{allPeriods.map((a, i) => <p key={i}>{new Date(a.starts_at).toLocaleDateString('pl-PL')} – {new Date(a.ends_at).toLocaleDateString('pl-PL')} · {a.source || 'manual'}</p>)}</details>}
           </div>
           <small>Zakupy: {u.purchases?.length ? u.purchases.map((x,i) => <span key={i}>{x.amount_pln} zł · {x.status} </span>) : 'brak zapisanych zakupów'}</small>
           <div className="admin-two">
