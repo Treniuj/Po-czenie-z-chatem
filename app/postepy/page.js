@@ -37,6 +37,7 @@ function formatValue(value, unit) {
 
 export default function PostepyPage() {
   const router = useRouter();
+  const [openProgressSection, setOpenProgressSection] = useState(null);
   const sb = useMemo(() => getSupabase(), []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -332,7 +333,7 @@ export default function PostepyPage() {
             </div>
           </section>
 
-          <details className="progress-collapsible"><summary>Punkt startowy i progresje</summary><div className="progress-collapsible-content">
+          <details className="progress-collapsible" open={openProgressSection === 'baseline'}><summary onClick={(event) => { event.preventDefault(); setOpenProgressSection(current => current === 'baseline' ? null : 'baseline'); }}>Punkt startowy i progresje</summary><div className="progress-collapsible-content">
           {baseline.testedAt && <div className="progress-baseline">
             <div className="progress-section-heading"><div><h2>Sprawdź, jak daleko zaszedłeś</h2></div></div>
             <p className="progress-muted">Porównanie testu początkowego z najlepszą zapisaną pojedynczą serią klasycznego ćwiczenia. To zapis treningowy, nie deklaracja aktualnego maksimum.</p>
@@ -388,7 +389,7 @@ export default function PostepyPage() {
           </section>
           </div></details>
 
-          <details className="progress-collapsible"><summary>Aktywność i kamienie milowe</summary><div className="progress-collapsible-content">
+          <details className="progress-collapsible" open={openProgressSection === 'activity'}><summary onClick={(event) => { event.preventDefault(); setOpenProgressSection(current => current === 'activity' ? null : 'activity'); }}>Aktywność i kamienie milowe</summary><div className="progress-collapsible-content">
           <div className="progress-dashboard-grid">
             <section className="training-card progress-activity-card">
               <div className="progress-section-heading"><div><h2>Aktywność w ostatnich tygodniach</h2></div><span className="progress-section-icon">▥</span></div>
@@ -420,7 +421,7 @@ export default function PostepyPage() {
           </div>
           </div></details>
 
-          <details className="progress-collapsible"><summary>Rekordy i historia wyników</summary><div className="progress-collapsible-content">
+          <details className="progress-collapsible" open={openProgressSection === 'records'}><summary onClick={(event) => { event.preventDefault(); setOpenProgressSection(current => current === 'records' ? null : 'records'); }}>Rekordy i historia wyników</summary><div className="progress-collapsible-content">
           <section className="training-card progress-records-card">
             <div className="progress-section-heading"><div><h2>Rekordy osobiste</h2></div><span className="progress-section-icon">♛</span></div>
             <p className="progress-muted">Najwyższy zapisany wynik w pojedynczej serii danego ćwiczenia.</p>
