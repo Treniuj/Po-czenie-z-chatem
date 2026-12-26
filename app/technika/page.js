@@ -9,6 +9,7 @@ import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { signExerciseMediaRows } from '../../lib/exercise-media';
 import { sortCoreExercises } from '../../lib/core-exercise-order.mjs';
+import { hasActiveAccess } from '../../lib/access-control.mjs';
 
 function getYouTubeThumbnailUrl(url) {
   try {
@@ -104,10 +105,10 @@ export default function TechnikaPage() {
         if (!adminRow) {
           const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
           if (syncError) throw new Error('Nie udało się potwierdzić płatności. Odśwież stronę za chwilę.');
-          const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at,ends_at').eq('user_id', session.user.id).order('ends_at', { ascending: false }).limit(10);
+          const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at,ends_at,source').eq('user_id', session.user.id).order('ends_at', { ascending: false }).limit(10);
           if (accessError) throw accessError;
           const now = Date.now();
-          const hasAccess = (accessRows || []).some(a => new Date(a.starts_at).getTime() <= now && new Date(a.ends_at).getTime() > now);
+          const hasAccess = hasActiveAccess(accessRows, now);
           if (!hasAccess) { if (!cancelled) { setLocked(true); setLoading(false); } return; }
         }
         const [{ data: ex, error: ee }, { data: cats, error: ce }, { data: profile, error: pe }] = await Promise.all([
