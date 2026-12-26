@@ -70,9 +70,23 @@ Deno.serve(async (req: Request) => {
   if (body.action === "grant_access" && typeof body.user_id === "string") {
     const { data: target, error: targetError } = await admin.auth.admin.getUserById(body.user_id);
     if (targetError || !target?.user) return new Response(JSON.stringify({ error: "User not found" }), { status: 404, headers: cors });
-    const { data: periods, error: periodsError } = await admin.from("access_periods").select("ends_at").eq("user_id", body.user_id).gt("ends_at", new Date().toISOString()).order("ends_at", { ascending: false }).limit(1);
+    const { data: periods, error: periodsError } = await admin.from("access_periods")
+      .select("starts_at,ends_at,source").eq("user_id", body.user_id);
     if (periodsError) return new Response(JSON.stringify({ error: "Could not check current access" }), { status: 500, headers: cors });
-    const starts = periods?.[0]?.ends_at && new Date(periods[0].ends_at) > new Date() ? new Date(periods[0].ends_at) : new Date();
+    const latestRevocation = (periods || [])
+      .filter((period: any) => period.source === "revoked")
+      .map((period: any) => Date.parse(period.ends_at))
+      .filter(Number.isFinite)
+      .reduce((latest: number, value: number) => Math.max(latest, value), 0);
+    const validPeriods = (periods || []).filter((period: any) =>
+      period.source !== "revoked" && period.source !== "admin_override" &&
+      Date.parse(period.starts_at) > latestRevocation && Date.parse(period.ends_at) > Date.now()
+    );
+    const latestValidEnd = validPeriods
+      .map((period: any) => Date.parse(period.ends_at))
+      .filter(Number.isFinite)
+      .reduce((latest: number, value: number) => Math.max(latest, value), Date.now());
+    const starts = new Date(latestValidEnd);
     const ends = new Date(starts.getTime() + 365 * 24 * 60 * 60 * 1000);
     const { error } = await admin.from("access_periods").insert({ user_id: body.user_id, starts_at: starts.toISOString(), ends_at: ends.toISOString(), source: "manual" });
     if (error) return new Response(JSON.stringify({ error: "Could not grant access" }), { status: 500, headers: cors });
