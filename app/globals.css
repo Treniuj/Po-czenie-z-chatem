@@ -5608,3 +5608,8 @@ body.training-modal-scroll-locked{
 .exercise-accordion[open] .exercise-expand-icon{transform:none}
 .exercise-list-summary{user-select:none;-webkit-tap-highlight-color:transparent}
 .exercise-list-summary:focus-visible{outline:2px solid var(--pink-dark);outline-offset:-3px;border-radius:12px}
+
+
+/* FAQ: delikatnie szare tło kart, widoczne na białej sekcji. */
+.faq-section details{background:#f7f7f8!important;border-color:#e8e8eb!important}
+.faq-section details[open]{background:#f5f5f6!important;border-color:#e8a9c5!important;box-shadow:0 5px 18px rgba(0,0,0,.035)!important}
