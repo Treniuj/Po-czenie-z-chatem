@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
+import { effectiveAccessRows, hasActiveAccess } from '../../lib/access-control.mjs';
 
 const dateKey = (date) => {
   const d = new Date(date);
@@ -77,14 +78,15 @@ export default function Panel() {
 
       const [{ data: profile }, { data: access }] = await Promise.all([
         sb.from('profiles').select('nickname,training_level,onboarding_completed_at,active_plan_id').eq('id', user.id).maybeSingle(),
-        sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).lte('starts_at', new Date().toISOString()).gt('ends_at', new Date().toISOString()).order('ends_at', { ascending: false }).limit(1).maybeSingle(),
+        sb.from('access_periods').select('starts_at, ends_at, source').eq('user_id', user.id).order('ends_at', { ascending: false }),
       ]);
-      const accessActive = !paymentCheckFailed && access && new Date(access.starts_at).getTime() <= Date.now() && new Date(access.ends_at).getTime() > Date.now();
+      const effectiveAccess = effectiveAccessRows(access || []);
+      const accessActive = !paymentCheckFailed && hasActiveAccess(access || []);
       if (!cancelled && (adminRow || accessActive) && !profile?.onboarding_completed_at) { router.replace('/start/'); return; }
       if (cancelled) return;
 
       setAdmin(!!adminRow);
-      setState({ loading: false, email: user.email, nickname: profile?.nickname, trainingLevel: profile?.training_level || 'Początkujący', access: paymentCheckFailed ? null : (access || null) });
+      setState({ loading: false, email: user.email, nickname: profile?.nickname, trainingLevel: profile?.training_level || 'Początkujący', access: paymentCheckFailed ? null : (effectiveAccess.find(row => new Date(row.starts_at).getTime() <= Date.now() && new Date(row.ends_at).getTime() > Date.now()) || null) });
 
       try {
         const today = dateKey(new Date());
