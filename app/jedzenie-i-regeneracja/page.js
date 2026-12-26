@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
+import { hasActiveAccess } from '../../lib/access-control.mjs';
 
 export default function JedzeniePage(){
  const router=useRouter();const sb=useMemo(()=>getSupabase(),[]);
@@ -13,8 +14,8 @@ export default function JedzeniePage(){
  useEffect(()=>{(async()=>{const {data:{session}}=await sb.auth.getSession();if(!session?.user)return router.replace('/logowanie/');
  const {data:adminRow,error:adminError}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();if(adminError)throw adminError;
  if(!adminRow){const {error:syncError}=await sb.functions.invoke('ecomfly-access',{body:{}});if(syncError)throw new Error('Nie udało się potwierdzić płatności. Odśwież stronę za chwilę.');
- const {data:accessRows,error:accessError}=await sb.from('access_periods').select('starts_at,ends_at').eq('user_id',session.user.id).order('ends_at',{ascending:false}).limit(10);if(accessError)throw accessError;
- const now=Date.now();const hasAccess=(accessRows||[]).some(a=>new Date(a.starts_at).getTime()<=now&&new Date(a.ends_at).getTime()>now);if(!hasAccess){setLocked(true);setLoading(false);return;}}
+ const {data:accessRows,error:accessError}=await sb.from('access_periods').select('starts_at,ends_at,source').eq('user_id',session.user.id).order('ends_at',{ascending:false}).limit(10);if(accessError)throw accessError;
+ const now=Date.now();const hasAccess=hasActiveAccess(accessRows,now);if(!hasAccess){setLocked(true);setLoading(false);return;}}
  const {data,error:err}=await sb.from('content_items').select('id,kind,title,body,created_at').eq('published',true).order('created_at',{ascending:false});
  if(err)setError(err.message);else setItems(data||[]);setLoading(false);})().catch(e=>{setError(e.message||'Nie udało się wczytać materiałów.');setLoading(false);});},[sb,router]);
  const filtered=items.filter(x=>kind==='all'||x.kind===kind);
