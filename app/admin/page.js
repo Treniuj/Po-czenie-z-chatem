@@ -42,6 +42,10 @@ export default function AdminPage() {
   const [userAccountFilter, setUserAccountFilter] = useState('active');
   const [selectedUser, setSelectedUser] = useState('');
   const [userActionConfirm, setUserActionConfirm] = useState(null);
+  const [accessEditor, setAccessEditor] = useState(null);
+  const [accessEditMode, setAccessEditMode] = useState('date');
+  const [accessEditDate, setAccessEditDate] = useState('');
+  const [accessEditDays, setAccessEditDays] = useState('30');
   const [saving, setSaving] = useState(false);
   const [uploadingMedia, setUploadingMedia] = useState('');
   const [cropEditor, setCropEditor] = useState(null);
@@ -425,13 +429,39 @@ export default function AdminPage() {
     setMessage('Nadano 365 dni dostępu. Ważność do ' + new Date(data.ends_at).toLocaleDateString('pl-PL') + '.');
   }
 
+  function openAccessEditor(user) {
+    const periods = Array.isArray(user.access) ? user.access : [];
+    const override = periods.find(p => p.source === 'admin_override');
+    const active = periods.filter(p => p.source !== 'admin_override' && new Date(p.starts_at).getTime() <= Date.now() && new Date(p.ends_at).getTime() > Date.now()).sort((a,b) => new Date(b.ends_at)-new Date(a.ends_at));
+    const currentEnd = override?.ends_at || active[0]?.ends_at || periods.filter(p => p.source !== 'admin_override').sort((a,b) => new Date(b.ends_at)-new Date(a.ends_at))[0]?.ends_at;
+    const date = currentEnd ? new Date(currentEnd) : new Date();
+    const localDate = new Date(date.getTime() - date.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    setAccessEditor(user); setAccessEditMode('date'); setAccessEditDate(localDate); setAccessEditDays('30');
+  }
+
+  async function saveAccessEdit() {
+    if (!accessEditor || saving) return;
+    let body;
+    if (accessEditMode === 'date') {
+      if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(accessEditDate) || Number.isNaN(Date.parse(accessEditDate + 'T23:59:59'))) { setUsersError('Wybierz prawidłową datę.'); return; }
+      body = { action: 'edit_access', user_id: accessEditor.id, mode: 'date', ends_at: new Date(accessEditDate + 'T23:59:59').toISOString() };
+    } else {
+      const days = Number(accessEditDays);
+      if (!Number.isInteger(days) || days < 1 || days > 3650) { setUsersError('Podaj liczbę dni od 1 do 3650.'); return; }
+      body = { action: 'edit_access', user_id: accessEditor.id, mode: 'extend', days };
+    }
+    const description = accessEditMode === 'date' ? `ustawić wygaśnięcie na ${new Date(accessEditDate + 'T12:00:00').toLocaleDateString('pl-PL')}` : `przedłużyć dostęp o ${accessEditDays} dni`;
+    setUserActionConfirm({ action: 'edit_access', user: accessEditor, body, description });
+    setAccessEditor(null);
+  }
+
   async function performUserAction() {
     if (!userActionConfirm || saving) return;
     const { action, user } = userActionConfirm;
     setSaving(true); setUsersError(''); setError(''); setMessage('');
     try {
       const { data, error: invokeError } = await sb.functions.invoke('admin-management', {
-        body: { action, user_id: user.id }
+        body: action === 'edit_access' ? userActionConfirm.body : { action, user_id: user.id }
       });
       if (invokeError) {
         if (invokeError.context?.status === 401) setUsersError('Dla bezpieczeństwa potwierdź ponownie logowanie administratora.');
@@ -443,7 +473,9 @@ export default function AdminPage() {
       await refreshUsers();
       setMessage(action === 'revoke_access'
         ? 'Odebrano dostęp użytkownikowi: ' + (user.email || 'brak adresu e-mail') + '.'
-        : 'Usunięto konto użytkownika: ' + (user.email || 'brak adresu e-mail') + '.');
+        : action === 'edit_access'
+          ? 'Zmieniono dostęp użytkownikowi: ' + (user.email || 'brak adresu e-mail') + '.'
+          : 'Usunięto konto użytkownika: ' + (user.email || 'brak adresu e-mail') + '.');
     } catch (e) {
       setUsersError(e.message || 'Nie udało się wykonać operacji.');
     } finally {
@@ -637,6 +669,7 @@ export default function AdminPage() {
           </div>
           <small>Zakupy: {u.purchases?.length ? u.purchases.map((x,i) => <span key={i}>{x.amount_pln} zł · {x.status} </span>) : 'brak zapisanych zakupów'}</small>
           <div className="admin-two">
+            <button type="button" className="btn small ghost" onClick={() => openAccessEditor(u)} disabled={saving || status === 'admin'}>Edytuj dostęp</button>
             <button type="button" className="btn small ghost" onClick={() => setUserActionConfirm({ action: 'revoke_access', user: u })} disabled={saving || status === 'none' || status === 'admin'}>Odbierz dostęp</button>
             <button type="button" className="btn small ghost" style={{color:'#b42345',borderColor:'#efb6c4'}} onClick={() => setUserActionConfirm({ action: 'delete_user', user: u })} disabled={saving || status === 'admin'}>Usuń konto</button>
           </div>
@@ -653,6 +686,7 @@ export default function AdminPage() {
       <label>Treść<textarea rows="8" value={article.body} onChange={e => setArticle(v => ({...v,body:e.target.value}))} required/></label>
       <button className="btn" disabled={saving}>Dodaj materiał</button>
     </form></section>}
+    {accessEditor && typeof document !== 'undefined' && createPortal(<div className="admin-crop-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !saving) setAccessEditor(null); }}><section className="admin-crop-modal" role="dialog" aria-modal="true" aria-labelledby="access-edit-title" style={{width:'min(100%,480px)'}}><h2 id="access-edit-title">Edytuj dostęp</h2><p className="hint">{accessEditor.email}</p><div className="admin-form"><label>Rodzaj zmiany<select value={accessEditMode} onChange={e => setAccessEditMode(e.target.value)}><option value="date">Ustaw datę wygaśnięcia</option><option value="extend">Przedłuż o określony czas</option></select></label>{accessEditMode === 'date' ? <label>Data wygaśnięcia<input type="date" value={accessEditDate} onChange={e => setAccessEditDate(e.target.value)} required /></label> : <label>Przedłuż o (dni)<input type="number" min="1" max="3650" value={accessEditDays} onChange={e => setAccessEditDays(e.target.value)} required /></label>}</div><div className="admin-two"><button type="button" className="btn ghost" onClick={() => setAccessEditor(null)} disabled={saving}>Anuluj</button><button type="button" className="btn" onClick={saveAccessEdit} disabled={saving}>Zapisz zmiany</button></div></section></div>, document.body)}
     {userActionConfirm && typeof document !== 'undefined' && createPortal((() => {
       const target = userActionConfirm.user;
       const periods = Array.isArray(target.access) ? [...target.access].sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at)) : [];
@@ -667,19 +701,20 @@ export default function AdminPage() {
           ? `Brak aktywnego dostępu. Ostatni dostęp wygasł ${new Date(latest.ends_at).toLocaleDateString('pl-PL')}.`
           : 'To konto nie ma nadanego dostępu.';
       const deleting = userActionConfirm.action === 'delete_user';
+      const editing = userActionConfirm.action === 'edit_access';
       return <div className="admin-crop-backdrop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !saving) setUserActionConfirm(null); }}>
         <section className="admin-crop-modal" role="dialog" aria-modal="true" aria-labelledby="user-action-title" style={{width:'min(100%,480px)'}}>
-          <div><h2 id="user-action-title">{deleting ? 'Usunąć konto?' : 'Odebrać dostęp?'}</h2><p className="hint">{target.email || 'Brak adresu e-mail'}</p></div>
+          <div><h2 id="user-action-title">{deleting ? 'Usunąć konto?' : editing ? 'Potwierdzić zmianę dostępu?' : 'Odebrać dostęp?'}</h2><p className="hint">{target.email || 'Brak adresu e-mail'}</p></div>
           <div className={deleting ? 'msg err' : 'msg ok'} style={{margin:0}}>
             <strong>{accessDescription}</strong>
             <p>{deleting
               ? 'Konto, profil i historia treningów zostaną trwale usunięte. Dane transakcyjne zostaną zachowane bez przypisania do konta. Tej operacji nie można cofnąć.'
-              : 'Użytkownik straci dostęp do platformy. Konto, historia treningów i zapisane zakupy pozostaną.'}</p>
+               : editing ? `Czy na pewno chcesz ${userActionConfirm.description}? Zmiana od razu wpłynie na uprawnienia użytkownika.` : 'Użytkownik straci dostęp do platformy. Konto, historia treningów i zapisane zakupy pozostaną.'}</p>
           </div>
           <div className="admin-two">
             <button type="button" className="btn ghost" onClick={() => setUserActionConfirm(null)} disabled={saving}>Anuluj</button>
             <button type="button" className="btn" onClick={performUserAction} disabled={saving} style={deleting ? {background:'#c6284b',borderColor:'#c6284b'} : undefined}>
-              {saving ? 'Wykonuję…' : deleting ? 'Tak, usuń konto' : 'Tak, odbierz dostęp'}
+              {saving ? 'Wykonuję…' : deleting ? 'Tak, usuń konto' : editing ? 'Potwierdź zmianę' : 'Tak, odbierz dostęp'}
             </button>
           </div>
         </section>
