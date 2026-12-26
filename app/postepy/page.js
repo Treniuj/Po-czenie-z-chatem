@@ -63,19 +63,21 @@ export default function PostepyPage() {
     if (!session?.user) return router.replace('/logowanie/');
     const { data: adminRow, error: adminError } = await sb.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
     if (adminError) throw adminError;
+    let accessActive = Boolean(adminRow);
     if (!adminRow) {
       const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
       if (syncError) throw new Error('Nie udało się potwierdzić płatności. Odśwież stronę za chwilę.');
       const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at, ends_at, source').eq('user_id', session.user.id).order('ends_at', { ascending: false });
       if (accessError) throw accessError;
       const now = Date.now();
-      const hasAccess = hasActiveAccess(accessRows, now);
-      setHasAccess(hasAccess);
+      accessActive = hasActiveAccess(accessRows, now);
+    }
+    setHasAccess(accessActive);
     }
 
     const [{ data: goalRows, error: goalError }, { data: exerciseRows, error: exerciseError }, { data: profileRow, error: profileError }] = await Promise.all([
       sb.from('goals').select('id, target_reps, achieved_at, created_at, due_date, exercise:exercises(id,name,target_unit)').eq('user_id', session.user.id).order('created_at', { ascending: false }).range(0, PAGE_SIZE - 1),
-      hasAccess ? sb.from('exercises').select('id,name,target_unit,reps_max').eq('published', true).order('name') : Promise.resolve({data:[],error:null}),
+      accessActive ? sb.from('exercises').select('id,name,target_unit,reps_max').eq('published', true).order('name') : Promise.resolve({data:[],error:null}),
       sb.from('profiles').select('progression_pullup_id,progression_pushup_id,baseline_pullup_reps,baseline_pushup_reps,baseline_tested_at').eq('id', session.user.id).maybeSingle()
     ]);
     if (goalError || exerciseError || profileError) throw goalError || exerciseError || profileError;
@@ -246,6 +248,7 @@ export default function PostepyPage() {
 
   async function addGoal(e) {
     e.preventDefault();
+    if (!hasAccess) return;
     setSaving(true);
     setError('');
     try {
@@ -268,16 +271,19 @@ export default function PostepyPage() {
   }
 
   async function completeGoal(id) {
+    if (!hasAccess) return;
     const { error: updateError } = await sb.from('goals').update({ achieved_at: new Date().toISOString() }).eq('id', id);
     if (updateError) setError(updateError.message); else await load();
   }
 
   async function removeGoal(id) {
+    if (!hasAccess) return;
     const { error: deleteError } = await sb.from('goals').delete().eq('id', id);
     if (deleteError) setError(deleteError.message); else await load();
   }
 
   async function changeProgression(kind, exerciseId) {
+    if (!hasAccess) return;
     const column = kind === 'pullup' ? 'progression_pullup_id' : 'progression_pushup_id';
     setSavingProgression(kind);
     setError('');
@@ -468,7 +474,7 @@ export default function PostepyPage() {
               {goalsHasMore && <button className="btn ghost" onClick={loadMoreGoals} disabled={loadingMoreGoals}>{loadingMoreGoals ? 'Ładuję…' : 'Pokaż starsze cele'}</button>}
             </div> : <div className="progress-empty"><strong>Nie masz jeszcze celu</strong><span>Dodaj pierwszy cel poniżej i zacznij śledzić swój wynik.</span></div>}
 
-            <div className="progress-add-goal">
+            {hasAccess&&<div className="progress-add-goal">
               <h3>Dodaj nowy cel</h3>
               {exercises.length ? <form className="admin-form" onSubmit={addGoal}>
                 <label>Ćwiczenie<select value={exerciseId} onChange={e => setExerciseId(e.target.value)}>{exercises.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
