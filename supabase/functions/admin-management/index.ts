@@ -79,6 +79,47 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({ success: true, ends_at: ends.toISOString() }), { headers: cors });
   }
 
+
+  if (body.action === "edit_access" && typeof body.user_id === "string") {
+    const { data: target, error: targetError } = await admin.auth.admin.getUserById(body.user_id);
+    if (targetError || !target?.user) return new Response(JSON.stringify({ error: "User not found" }), { status: 404, headers: cors });
+    if (body.user_id === user.id) return new Response(JSON.stringify({ error: "Cannot edit your own administrator access" }), { status: 400, headers: cors });
+    const { data: targetAdmin, error: targetAdminError } = await admin.from("admins").select("user_id").eq("user_id", body.user_id).maybeSingle();
+    if (targetAdminError) return new Response(JSON.stringify({ error: "Could not verify target account" }), { status: 500, headers: cors });
+    if (targetAdmin) return new Response(JSON.stringify({ error: "Administrator accounts are protected" }), { status: 403, headers: cors });
+
+    const now = new Date();
+    const { data: periods, error: periodsError } = await admin.from("access_periods")
+      .select("starts_at,ends_at,source").eq("user_id", body.user_id);
+    if (periodsError) return new Response(JSON.stringify({ error: "Could not read access periods" }), { status: 500, headers: cors });
+    const currentOverride = (periods || []).find((p: any) => p.source === "admin_override");
+    let startsAt = now;
+    let endsAt: Date;
+    if (body.mode === "date") {
+      const parsed = typeof body.ends_at === "string" ? Date.parse(body.ends_at) : NaN;
+      if (!Number.isFinite(parsed)) return new Response(JSON.stringify({ error: "Invalid expiry date" }), { status: 400, headers: cors });
+      endsAt = new Date(parsed);
+    } else if (body.mode === "extend") {
+      const days = Number(body.days);
+      if (!Number.isInteger(days) || days < 1 || days > 3650) return new Response(JSON.stringify({ error: "Extension must be between 1 and 3650 days" }), { status: 400, headers: cors });
+      const latestEnd = (periods || []).filter((p: any) => p.source !== "admin_override")
+        .map((p: any) => Date.parse(p.ends_at)).filter(Number.isFinite).reduce((max: number, value: number) => Math.max(max, value), now.getTime());
+      const overrideEnd = currentOverride ? Date.parse(currentOverride.ends_at) : NaN;
+      startsAt = new Date(Math.max(now.getTime(), Number.isFinite(overrideEnd) ? overrideEnd : 0, latestEnd));
+      endsAt = new Date(startsAt.getTime() + days * 86400000);
+    } else {
+      return new Response(JSON.stringify({ error: "Unknown access edit mode" }), { status: 400, headers: cors });
+    }
+    const { error: deleteError } = await admin.from("access_periods").delete().eq("user_id", body.user_id).eq("source", "admin_override");
+    if (deleteError) return new Response(JSON.stringify({ error: "Could not replace manual access override" }), { status: 500, headers: cors });
+    const { error: insertError } = await admin.from("access_periods").insert({
+      user_id: body.user_id, starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(),
+      source: "admin_override", external_ref: "admin:" + user.id + ":" + now.getTime(),
+    });
+    if (insertError) return new Response(JSON.stringify({ error: "Could not save manual access override" }), { status: 500, headers: cors });
+    return new Response(JSON.stringify({ success: true, starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString() }), { headers: cors });
+  }
+
   if (body.action === "revoke_access" && typeof body.user_id === "string") {
     if (body.user_id === user.id) return new Response(JSON.stringify({ error: "Cannot revoke your own account access" }), { status: 400, headers: cors });
     const { data: target, error: targetError } = await admin.auth.admin.getUserById(body.user_id);
