@@ -105,7 +105,7 @@ export default function TechnikaPage() {
         if (!adminRow) {
           const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
           if (syncError) throw new Error('Nie udało się potwierdzić płatności. Odśwież stronę za chwilę.');
-          const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at,ends_at,source').eq('user_id', session.user.id).order('ends_at', { ascending: false }).limit(10);
+          const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at,ends_at,source').eq('user_id', session.user.id).order('ends_at', { ascending: false });
           if (accessError) throw accessError;
           const now = Date.now();
           const hasAccess = hasActiveAccess(accessRows, now);
