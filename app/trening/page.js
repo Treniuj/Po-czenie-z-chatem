@@ -8,6 +8,7 @@ import AuthShell from '../AuthShell';
 import { getSupabase } from '../../lib/supabase';
 import { signExerciseMediaRows } from '../../lib/exercise-media';
 import { sortCoreExercises, getCoreExerciseNumber } from '../../lib/core-exercise-order.mjs';
+import { hasActiveAccess } from '../../lib/access-control.mjs';
 import { WORKOUT_AUTO_PAUSE_MS, shouldAutoPause } from '../../lib/workout-auto-pause.mjs';
 
 const WORKOUT_AUTO_FINISH_MS = 2 * 60 * 60 * 1000;
@@ -353,10 +354,10 @@ export default function TreningPage() {
         if (!adminRow) {
           const { error: syncError } = await sb.functions.invoke('ecomfly-access', { body: {} });
           if (syncError) throw new Error('Nie udało się potwierdzić płatności. Odśwież stronę za chwilę.');
-          const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at, ends_at').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(10);
+          const { data: accessRows, error: accessError } = await sb.from('access_periods').select('starts_at, ends_at, source').eq('user_id', user.id).order('ends_at', { ascending: false }).limit(10);
           if (accessError) throw accessError;
           const now = Date.now();
-          const hasAccess = (accessRows || []).some((item) => new Date(item.starts_at).getTime() <= now && new Date(item.ends_at).getTime() > now);
+          const hasAccess = hasActiveAccess(accessRows, now);
           if (!hasAccess) { if (!cancelled) setState({ loading: false, locked: true, nickname: 'sportowcu', error: '' }); return; }
         }
 
