@@ -5613,3 +5613,35 @@ body.training-modal-scroll-locked{
 /* FAQ: delikatnie szare tło kart, widoczne na białej sekcji. */
 .faq-section details{background:#f7f7f8!important;border-color:#e8e8eb!important}
 .faq-section details[open]{background:#f5f5f6!important;border-color:#e8a9c5!important;box-shadow:0 5px 18px rgba(0,0,0,.035)!important}
+
+
+/* Postępy: mniej zagnieżdżonych ramek, czytelniejsza hierarchia kart. */
+.progress-page .progress-journey-card{
+  margin:4px 0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.progress-page .progress-journey{
+  min-width:0;
+  padding:clamp(16px,2.4vw,22px)!important;
+  border:0!important;
+  border-radius:18px!important;
+  background:#f8f7f9!important;
+  box-shadow:none!important;
+}
+.progress-page .progress-journey-current{
+  margin:16px 0!important;
+  padding:0 0 15px!important;
+  border:0!important;
+  border-bottom:1px solid #e9e5e9!important;
+  border-radius:0!important;
+  background:transparent!important;
+}
+@media(max-width:760px){
+  .progress-page .progress-journey-card{margin:2px 0!important}
+  .progress-page .progress-journey{padding:16px!important}
+  .progress-page .progress-journey-current{margin:14px 0!important;padding-bottom:13px!important}
+}
