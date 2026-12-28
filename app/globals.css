@@ -5806,3 +5806,78 @@ details[open] {
   .progress-page .beginner-goal-card,
   .progress-page .pull-extra-card{padding:16px!important}
 }
+
+
+/* Kalendarz: statusy pozostają wewnątrz kafelka także przy dwóch oznaczeniach. */
+.calendar-day{
+  box-sizing:border-box!important;
+  display:grid!important;
+  grid-template-columns:repeat(2,12px)!important;
+  grid-template-rows:minmax(0,1fr) 12px!important;
+  align-content:stretch!important;
+  align-items:center!important;
+  justify-content:center!important;
+  justify-items:center!important;
+  gap:0 3px!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:4px 2px!important;
+  overflow:hidden!important;
+}
+.calendar-day > span:first-child{
+  grid-column:1 / -1!important;
+  grid-row:1!important;
+  align-self:center!important;
+  width:auto!important;
+  min-width:0!important;
+  line-height:1!important;
+}
+.calendar-day .calendar-day-mark{
+  position:static!important;
+  grid-row:2!important;
+  width:12px!important;
+  min-width:12px!important;
+  height:12px!important;
+  min-height:12px!important;
+  margin:0!important;
+  padding:0!important;
+  border-width:1px!important;
+  border-radius:50%!important;
+  overflow:hidden!important;
+}
+.calendar-day .calendar-day-mark svg{
+  display:block!important;
+  width:8px!important;
+  height:8px!important;
+}
+.calendar-day:has(.calendar-day-mark.completed):not(:has(.calendar-day-mark.planned)) .calendar-day-mark.completed,
+.calendar-day:has(.calendar-day-mark.planned):not(:has(.calendar-day-mark.completed)) .calendar-day-mark.planned{
+  grid-column:1 / -1!important;
+}
+.calendar-day .calendar-goal-mark{
+  position:absolute!important;
+  top:3px!important;
+  right:3px!important;
+  z-index:1!important;
+  width:8px!important;
+  height:8px!important;
+  pointer-events:none!important;
+}
+.calendar-day .calendar-goal-mark svg{
+  width:8px!important;
+  height:8px!important;
+}
+@media(max-width:600px){
+  .calendar-day{
+    grid-template-columns:repeat(2,11px)!important;
+    grid-template-rows:minmax(0,1fr) 11px!important;
+    gap:0 2px!important;
+    padding:3px 1px!important;
+  }
+  .calendar-day .calendar-day-mark{
+    width:11px!important;
+    min-width:11px!important;
+    height:11px!important;
+    min-height:11px!important;
+  }
+}
