@@ -640,18 +640,32 @@ export default function TreningPage() {
       clearHiddenMarker();
     }
 
-    const markHidden = () => {
-      if (document.visibilityState !== 'hidden' || autoPaused || activeWorkout.session_data?.autoPaused) return;
-      const hiddenAt = Date.now();
-      try { localStorage.setItem(storageKey, String(hiddenAt)); } catch {}
+    const markHidden = (force = false) => {
+      if ((!force && document.visibilityState !== 'hidden') || autoPaused || activeWorkout.session_data?.autoPaused) return;
+      // pagehide bywa wywoływany, zanim visibilityState zmieni się na hidden.
+      // Zachowaj pierwszy moment ukrycia — kolejne zdarzenia nie mogą zerować 10-minutowego odliczania.
+      let hiddenAt = 0;
+      try {
+        hiddenAt = Number(localStorage.getItem(storageKey) || 0);
+        if (!hiddenAt) {
+          hiddenAt = Date.now();
+          localStorage.setItem(storageKey, String(hiddenAt));
+        }
+      } catch {
+        hiddenAt = Date.now();
+      }
       const sessionData = { ...(activeWorkout.session_data || {}), hiddenAt };
+      // Zaktualizuj też stan lokalny, żeby późniejszy zapis serii/sesji nie nadpisał znacznika.
+      setActiveWorkout(current => current?.id === activeWorkout.id
+        ? { ...current, session_data: { ...(current.session_data || {}), hiddenAt } }
+        : current);
       sb.from('workouts')
         .update({ session_data: sessionData, updated_at: new Date().toISOString() })
         .eq('id', activeWorkout.id);
       if (autoPauseTimerRef.current) window.clearTimeout(autoPauseTimerRef.current);
       autoPauseTimerRef.current = window.setTimeout(() => {
         if (document.visibilityState === 'hidden') pauseWorkout(hiddenAt + WORKOUT_AUTO_PAUSE_MS);
-      }, WORKOUT_AUTO_PAUSE_MS);
+      }, Math.max(0, hiddenAt + WORKOUT_AUTO_PAUSE_MS - Date.now()));
     };
 
     const checkReturn = () => {
@@ -666,13 +680,14 @@ export default function TreningPage() {
 
     document.addEventListener('visibilitychange', markHidden);
     document.addEventListener('visibilitychange', checkReturn);
-    window.addEventListener('pagehide', markHidden);
+    const pageHideHandler = () => markHidden(true);
+    window.addEventListener('pagehide', pageHideHandler);
     if (document.visibilityState === 'hidden') markHidden();
 
     return () => {
       document.removeEventListener('visibilitychange', markHidden);
       document.removeEventListener('visibilitychange', checkReturn);
-      window.removeEventListener('pagehide', markHidden);
+      window.removeEventListener('pagehide', pageHideHandler);
       if (autoPauseTimerRef.current) window.clearTimeout(autoPauseTimerRef.current);
       autoPauseTimerRef.current = null;
       if (autoFinishTimerRef.current) window.clearTimeout(autoFinishTimerRef.current);
