@@ -1,6 +1,7 @@
 import './globals.css';
 import CookieNotice from './CookieNotice';
 import AuthRecoveryRedirect from './AuthRecoveryRedirect';
+import AccordionScrollManager from './AccordionScrollManager';
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://treniuj.pl').replace(/\/+$/, '');
 
@@ -39,7 +40,7 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}<AuthRecoveryRedirect /><CookieNotice /></body>
+      <body>{children}<AccordionScrollManager /><AuthRecoveryRedirect /><CookieNotice /></body>
     </html>
   );
 }
