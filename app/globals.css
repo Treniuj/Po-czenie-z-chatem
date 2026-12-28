@@ -5613,3 +5613,43 @@ body.training-modal-scroll-locked{
 /* FAQ: delikatnie szare tło kart, widoczne na białej sekcji. */
 .faq-section details{background:#f7f7f8!important;border-color:#e8e8eb!important}
 .faq-section details[open]{background:#f5f5f6!important;border-color:#e8a9c5!important;box-shadow:0 5px 18px rgba(0,0,0,.035)!important}
+
+
+/* Wspólne zachowanie rozwijanych sekcji w całej platformie. */
+details[open] > :not(summary) {
+  animation: treniuj-accordion-reveal .28s ease both;
+}
+@keyframes treniuj-accordion-reveal {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+details > summary {
+  scroll-margin-block: 24px;
+}
+details[open] {
+  scroll-margin-block: 24px;
+}
+@supports selector(details::details-content) {
+  details {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: height .3s ease, opacity .22s ease, content-visibility .3s allow-discrete;
+  }
+  details[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  details[open] > :not(summary) {
+    animation: none;
+  }
+  details::details-content,
+  details[open]::details-content {
+    transition: none;
+  }
+}
