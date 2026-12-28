@@ -5645,3 +5645,32 @@ body.training-modal-scroll-locked{
   .progress-page .progress-journey{padding:16px!important}
   .progress-page .progress-journey-current{margin:14px 0!important;padding-bottom:13px!important}
 }
+
+
+/* Wspólne zachowanie rozwijanych sekcji w całej platformie. */
+details[open] > :not(summary) {
+  animation: treniuj-accordion-reveal .28s ease both;
+}
+@keyframes treniuj-accordion-reveal {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+details > summary,
+details[open] {
+  scroll-margin-block: 24px;
+}
+@supports selector(details::details-content) {
+  details { interpolate-size: allow-keywords; }
+  details::details-content {
+    height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: height .3s ease, opacity .22s ease, content-visibility .3s allow-discrete;
+  }
+  details[open]::details-content { height: auto; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  details[open] > :not(summary) { animation: none; }
+  details::details-content,
+  details[open]::details-content { transition: none; }
+}
