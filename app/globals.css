@@ -5674,3 +5674,135 @@ details[open] {
   details::details-content,
   details[open]::details-content { transition: none; }
 }
+
+
+/* =========================================================
+   SYSTEM WIZUALNY: mniej zagnieżdżonych ramek w całej aplikacji.
+   Główne karty zachowują swoją hierarchię; elementy wewnętrzne
+   używają tła i separatorów zamiast kolejnych obramowań.
+   ========================================================= */
+
+/* Biblioteka ćwiczeń: szczegóły nie tworzą kolejnych pudełek. */
+.exercise-details-content .training-media img,
+.exercise-details-content .onboarding-technique-images figure{
+  border:0!important;
+  border-radius:12px!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+.exercise-details-content .onboarding-technique{
+  border:0!important;
+  border-radius:12px!important;
+  background:#f7f7f8!important;
+  padding:13px 14px!important;
+}
+.exercise-details-content{
+  border-top:1px solid #f0edf1;
+}
+
+/* Progresje: etapy są wierszami na spokojnym tle, nie osobnymi kartami. */
+.progression-stage,
+.pull-progression-step{
+  border:0!important;
+  border-radius:14px!important;
+  background:#f7f7f8!important;
+  box-shadow:none!important;
+}
+.progression-stage.is-current{
+  background:#fff1f7!important;
+  box-shadow:inset 3px 0 0 var(--pink)!important;
+}
+.progression-stage-list,
+.pull-progression-list{
+  gap:7px!important;
+}
+.progression-technique{
+  border-top:1px solid #e8e5e9!important;
+}
+.progression-guidance{
+  background:#f3f2f4!important;
+}
+
+/* Karty z celami: jedna karta nadrzędna, statystyki bez ramek w środku. */
+.progress-page .beginner-goal-card,
+.progress-page .pull-extra-card{
+  border:0!important;
+  border-radius:16px!important;
+  background:#f7f6f8!important;
+  box-shadow:none!important;
+}
+.progress-page .beginner-goal-stats div,
+.progress-page .progress-baseline-grid article{
+  border:0!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  box-shadow:none!important;
+}
+.progress-page .beginner-goal-footnote{
+  border-top:1px solid #e9e5e9!important;
+}
+
+/* Trening: wskazówki i pola wyboru nie dostają dodatkowej ramki-karty. */
+.training-card .training-technique,
+.training-card .training-plan-length{
+  border:0!important;
+  border-radius:13px!important;
+  background:#f6f5f7!important;
+  box-shadow:none!important;
+}
+.training-main .training-exercise-list li{
+  border:0!important;
+  border-radius:10px!important;
+  background:#f7f7f8!important;
+  box-shadow:none!important;
+}
+.training-main .training-exercise-list li+li{
+  margin-top:5px!important;
+}
+.training-main .training-exercise-list li.is-current{
+  background:#fff0f6!important;
+  box-shadow:inset 3px 0 0 var(--pink)!important;
+}
+
+/* Historia treningu: rozwijane ćwiczenia jako lekkie wiersze. */
+.calendar-history-exercise{
+  border:0!important;
+  border-radius:0!important;
+  border-bottom:1px solid #eeeaf0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.calendar-history-exercise[open]{
+  border-color:#eeeaf0!important;
+  background:#f8f7f9!important;
+}
+.calendar-history-session-card{
+  box-shadow:none!important;
+}
+
+/* Ustawienia i sekcje zagnieżdżone. */
+.settings-collapsible-content .settings-section,
+.settings-section .settings-section{
+  border:0!important;
+  border-radius:12px!important;
+  background:#f6f5f7!important;
+  box-shadow:none!important;
+}
+
+/* Karty wewnątrz sekcji panelu nie dublują obramowania sekcji. */
+.dashboard-quick-section .dashboard-detail-card{
+  border:0!important;
+  border-radius:14px!important;
+  background:#f7f7f8!important;
+  box-shadow:none!important;
+}
+
+/* Mobile: zachowaj odstępy i czytelne stany aktywne. */
+@media(max-width:760px){
+  .progression-stage,
+  .pull-progression-step{padding:13px!important}
+  .progression-stage-list,
+  .pull-progression-list{gap:6px!important}
+  .progress-page .beginner-goal-card,
+  .progress-page .pull-extra-card{padding:16px!important}
+}
